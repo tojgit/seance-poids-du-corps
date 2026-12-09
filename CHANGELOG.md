@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- Ajout de 11 nouveaux exercices réels, ciblant les muscles des thèmes (pompes pieds surélevés, rowing inversé, curl marteau, hip thrust, fentes marchées, etc.).
+- Nouvelle liste « Exercices à exclure » sur l'écran de choix : les exercices cochés ne sont plus tirés. Le choix est mémorisé sur l'appareil.
+
 ## 1.0.3 — mises à jour
 - La page principale est toujours demandée au réseau, pour que les mises à jour apparaissent sans vider le cache.
 

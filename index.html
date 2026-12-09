@@ -130,6 +130,8 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .sum span{font-size:13px;color:var(--mut);line-height:1.4}
 .go{width:100%;background:var(--work);color:#fff;border:0;border-radius:14px;padding:16px;font:800 22px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:4px}
 .exl{font-size:13px;color:var(--mut);line-height:1.6;margin-top:10px}
+.excl summary{font:800 15px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:var(--mut);cursor:pointer;margin-bottom:8px}
+.eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
 .reroll{margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 14px;font:600 13px Inter;cursor:pointer}
 </style>
 </head>
@@ -145,6 +147,11 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
     <div class="themes" id="themes"></div>
     <div class="eqwrap" id="eqWrap"><div class="lbl">Matériel dispo</div>
     <div class="eqs" id="eqs"></div></div>
+    <details class="card excl"><summary>Exercices à exclure <span id="exclCount"></span></summary>
+      <p class="note">Touche un exercice pour ne plus le recevoir. Touche-le à nouveau pour le remettre.</p>
+      <div class="eqs" id="excl"></div>
+      <button class="reroll" id="exclReset">Tout réintégrer</button>
+    </details>
     <div class="lbl">Niveau du jour</div>
     <div class="levels" id="levels"></div>
     <div class="card">
@@ -273,7 +280,18 @@ const EX = {
   stQuad:{sides:true,name:"Étirement quadriceps",desc:"Debout, attrape ton pied derrière toi et rapproche le talon de la fesse. 15 s par jambe.",cues:["Genoux serrés","Bassin légèrement basculé vers l'avant","Appuie-toi à un mur si besoin"],easy:"Allongé sur le côté",hard:"—"},
   stIschio:{name:"Étirement ischios",desc:"Jambes tendues, penche le buste vers l'avant, dos droit, en direction des pieds.",cues:["Penche depuis les hanches","Genoux souples","Expire pour aller un peu plus loin"],easy:"Une jambe à la fois",hard:"—"},
   stPec:{name:"Étirement pectoraux",desc:"Mains jointes dans le dos, bras tendus, ouvre la poitrine et éloigne doucement les mains du dos.",cues:["Épaules basses","Regard devant","Respire amplement"],easy:"Une main contre un cadre de porte",hard:"—"},
-  stDos:{name:"Posture de l'enfant",desc:"À genoux, assieds-toi sur les talons et allonge les bras devant toi au sol, front posé. Relâche tout le dos.",cues:["Laisse les épaules descendre","Respire dans le dos","Écarte les genoux si c'est plus confortable"],easy:"Coussin sous le front",hard:"—"}
+  stDos:{name:"Posture de l'enfant",desc:"À genoux, assieds-toi sur les talons et allonge les bras devant toi au sol, front posé. Relâche tout le dos.",cues:["Laisse les épaules descendre","Respire dans le dos","Écarte les genoux si c'est plus confortable"],easy:"Coussin sous le front",hard:"—"},
+  pompesPieds:{eq:"chair",name:"Pompes pieds surélevés",desc:"Pieds posés sur une chaise ou un banc, mains au sol un peu plus larges que les épaules. Descends la poitrine vers le sol en gardant le corps aligné, puis repousse.",cues:["Corps gainé de la tête aux talons","Coudes à environ 45° du corps","Contrôle la descente"],easy:"Pompes mains sur la chaise, pieds au sol",hard:"Pieds plus hauts, descente lente sur 3 secondes"},
+  pompesRotation:{name:"Pompe avec rotation",desc:"En position de pompe, descends puis pousse pour remonter. En haut, tourne le buste et ouvre un bras vers le plafond, puis reviens. Alterne les côtés.",cues:["Hanches alignées pendant la rotation","Bras d'appui bien ancré","La rotation vient du buste"],easy:"Pompes sur les genoux",hard:"Pieds surélevés sur une chaise"},
+  dipsSol:{name:"Dips au sol (triceps)",desc:"Assis au sol, mains posées derrière toi à côté des hanches, doigts vers l'avant. Décolle les fesses, plie les coudes pour descendre, puis repousse pour remonter.",cues:["Coudes qui pointent vers l'arrière, pas sur les côtés","Épaules loin des oreilles","Jambes tendues ou genoux pliés selon ton niveau"],easy:"Genoux pliés, fesses proches du sol",hard:"Jambes tendues, talons posés sur une chaise"},
+  rowingInverse:{eq:"bar",name:"Rowing inversé",desc:"Allongé sous une barre ou une table solide, saisis-la les mains écartées. Corps gainé, tire la poitrine vers la barre en serrant les omoplates, puis redescends lentement.",cues:["Corps droit comme une planche","Tire avec les coudes, pas avec les mains","Omoplates serrées en haut du mouvement"],easy:"Pieds au sol, corps plus incliné",hard:"Pieds posés au sol, plus à l'horizontale"},
+  curlMarteau:{eq:"db",name:"Curl marteau",desc:"Debout, un haltère dans chaque main, paumes face à face. Plie les coudes en gardant les bras le long du corps, puis redescends sans balancer le buste.",cues:["Coudes collés au corps","Ne balance pas le buste","Descente lente sur 2 secondes"],easy:"Un bras à la fois, appui sur la cuisse",hard:"Pause d'une seconde en haut de chaque répétition"},
+  extTriceps:{eq:"band",name:"Extension triceps au-dessus de la tête",desc:"Élastique ou haltère tenu à deux mains au-dessus de la tête. Plie les coudes derrière la tête en gardant les bras près des oreilles, puis tends les bras.",cues:["Coudes serrés, ils pointent vers le plafond","Gainage, pas de cambrure du dos","Le mouvement vient uniquement des coudes"],easy:"Coudes pliés à moitié seulement",hard:"Tempo lent : 3 secondes pour descendre"},
+  developpeEpaules:{eq:"db",name:"Développé épaules haltères",desc:"Assis sur une chaise ou debout, haltères à hauteur des épaules, paumes vers l'avant. Pousse les haltères vers le haut jusqu'à presque tendre les bras, puis redescends lentement.",cues:["Dos bien appuyé ou gainé","Ne cambre pas le bas du dos","Coudes légèrement devant les épaules"],easy:"Un bras à la fois, assis",hard:"Haltères plus lourds, pause en haut"},
+  soulevePDT:{eq:"kb",name:"Soulevé de terre roumain",desc:"Pieds écartés largeur de hanches, kettlebell devant toi. Pousse les fesses en arrière en gardant le dos plat, descends la kettlebell le long des jambes, puis remonte en serrant les fessiers.",cues:["Dos plat du début à la fin","Genoux légèrement fléchis, pas bloqués","C'est un mouvement de hanches, pas un squat"],easy:"Sans charge, mains le long des cuisses",hard:"Une jambe à la fois"},
+  hipThrust:{name:"Hip thrust au sol",desc:"Épaules appuyées sur une chaise ou un banc, pieds à plat au sol. Pousse les hanches vers le plafond en serrant les fessiers, tiens une seconde, puis redescends.",cues:["Menton rentré, regard vers le plafond","Pieds à plat, talons proches des fesses","Ne cambre pas le bas du dos"],easy:"Pont au sol, fesses sur le tapis",hard:"Une jambe tendue à chaque répétition"},
+  fentesMarchees:{name:"Fentes marchées",desc:"Enchaîne les fentes en avançant : descends le genou arrière vers le sol, puis fais un grand pas avec l'autre jambe. Le buste reste droit tout au long du mouvement.",cues:["Genou avant au-dessus de la cheville","Pas assez long pour garder l'équilibre","Buste droit, regard devant"],easy:"Fentes sur place, en tenant le dossier d'une chaise",hard:"Haltères ou kettlebell tenus le long du corps"},
+  planchePlusBras:{name:"Planche avec élévation de bras",desc:"En position de planche sur les avant-bras, lève un bras devant toi en gardant le bassin stable, puis change de bras. Les hanches ne tournent pas.",cues:["Bassin stable, pas de rotation","Épaules au-dessus des coudes","Respire calmement"],easy:"Planche sur les genoux",hard:"Planche sur les mains tendues"},
 };
 
 // ================= THÈMES & NIVEAUX =================
@@ -281,27 +299,27 @@ const EX = {
 // parmi ceux faisables avec le matériel coché.
 const THEMES={
   full:{name:"Full body",desc:"Tout le corps, équilibré",slots:[
-    ["squat","squatSumo","gobletSquat","thruster"],
+    ["squat","squatSumo","soulevePDT","gobletSquat","thruster"],
     ["pompes","pompesDiamant","upDown","floorPress","dips","pressKb"],
-    ["fentes","fentesArriere","fentesLat","fentesHalteres","bulgare","stepUp"],
-    ["pont","pontUneJambe","swing","sdtKb"],
-    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions"],
+    ["fentes","fentesArriere","fentesMarchees","fentesLat","fentesHalteres","bulgare","stepUp"],
+    ["pont","pontUneJambe","hipThrust","swing","sdtKb"],
+    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse"],
     ["mountain","burpees","jacks","inchworm","corde","skaters"],
     ["crunch","planche","deadBug","hollow","planteLat","velo","russianTwist"]],
     cool:[["stQuad","stIschio"],["stFessier","stIschio"],["stPec","stEpaule"],["stDos"]]},
   haut:{name:"Haut du corps",desc:"Pecs, épaules, bras, dos",slots:[
-    ["pompes","upDown","floorPress"],
-    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions"],
-    ["pike","pressKb","elevLat","pullApart"],
-    ["pompesDiamant","dips"],
-    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","pullApart"],
-    ["taps","inchworm","curl","curlElastique"],
-    ["planche","planteLat","hollow","taps"]],
+    ["pompes","pompesPieds","pompesRotation","upDown","floorPress"],
+    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse"],
+    ["pike","pressKb","developpeEpaules","extTriceps","elevLat","pullApart"],
+    ["pompesDiamant","dips","dipsSol"],
+    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse","pullApart"],
+    ["taps","inchworm","curl","curlMarteau","curlElastique"],
+    ["planche","planteLat","planchePlusBras","hollow","taps"]],
     cool:[["stPec"],["stEpaule"],["stDos"],["stIschio","stQuad"]]},
   bas:{name:"Bas du corps",desc:"Cuisses, fessiers, mollets",slots:[
-    ["squat","squatSumo","gobletSquat"],
-    ["fentes","fentesArriere","fentesHalteres","bulgare"],
-    ["pont","pontUneJambe","swing","sdtKb"],
+    ["squat","squatSumo","soulevePDT","gobletSquat"],
+    ["fentes","fentesArriere","fentesMarchees","fentesHalteres","bulgare"],
+    ["pont","pontUneJambe","hipThrust","swing","sdtKb"],
     ["fentesLat","marcheLat","stepUp","fentesArriere"],
     ["chaise","mollets"],
     ["squatSaute","fentesSautees","skaters","swing"]],
@@ -339,21 +357,25 @@ const EQSHORT={chair:"chaise",kb:"KB",db:"haltères",band:"élastique",bar:"barr
 const WARM_SLOTS=[["talons","jacks","corde"],["jacks","talons","corde"],["bras"],["hanches"],["squatLent","inchworm"]];
 
 // Tirage pondéré : le matériel coché est favorisé, les exercices de la séance précédente un peu moins probables
-function pick(cands,used,eq,recent){
-  const ok=cands.filter(k=>EX[k]&&!used.has(k)&&(!EX[k].eq||eq[EX[k].eq]));
+function pick(cands,used,eq,recent,ex=EXCL){
+  const ok=cands.filter(k=>EX[k]&&!used.has(k)&&!ex.has(k)&&(!EX[k].eq||eq[EX[k].eq]));
   if(!ok.length)return null;
   const w=ok.map(k=>(EX[k].eq?2.2:1)*(recent.has(k)?.35:1));
   let r=Math.random()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i];}
   return ok[ok.length-1];
 }
-function draw(th,eq,recent){
+function draw(th,eq,recent,ex=EXCL){
   recent=recent||new Set();
   const used=new Set(),circuit=[],warm=[],cool=[];
-  THEMES[th].slots.forEach(s=>{const k=pick(s,used,eq,recent);if(k){used.add(k);circuit.push(k);}});
-  const wu=new Set();(THEMES[th].warm||WARM_SLOTS).forEach(s=>{const k=pick(s,wu,eq,new Set());if(k){wu.add(k);warm.push(k);}});
-  const cu=new Set();THEMES[th].cool.forEach(s=>{const k=pick(s,cu,eq,new Set());if(k){cu.add(k);cool.push(k);}});
-  return {circuit,warm,cool,flow:!!THEMES[th].flow};
+  THEMES[th].slots.forEach(s=>{const k=pick(s,used,eq,recent,ex);if(k){used.add(k);circuit.push(k);}});
+  const wu=new Set();(THEMES[th].warm||WARM_SLOTS).forEach(s=>{const k=pick(s,wu,eq,new Set(),ex);if(k){wu.add(k);warm.push(k);}});
+  const cu=new Set();THEMES[th].cool.forEach(s=>{const k=pick(s,cu,eq,new Set(),ex);if(k){cu.add(k);cool.push(k);}});
+  let warn=false;
+  if(!circuit.length){circuit.push("pompes");warn=true;}
+  if(!warm.length){warm.push("jacks");warn=true;}
+  if(!cool.length){cool.push("stQuad");warn=true;}
+  return {circuit,warm,cool,flow:!!THEMES[th].flow,warn};
 }
 function build(d,lv){
   const L=LEVELS[lv],c=d.circuit,st=[];
@@ -471,6 +493,7 @@ const ANIM={
   stPec:{f:[po({E:[74,46],H:[70,60]}),po({head:[81,18],S:[81,30],E:[72,45],H:[63,55]})],p:4},
   stDos:{f:[po({K:[76,100],F:[56,100],P:[58,84],S:[86,93],head:[97,92],E:[104,99],H:[118,100]}),po({K:[76,100],F:[56,100],P:[58,82],S:[86,92],head:[97,91],E:[104,99],H:[118,100]})],p:4}
 };
+[["pompesPieds","pompes"],["pompesRotation","pompes"],["dipsSol","dips"],["rowingInverse","tractions"],["curlMarteau","curl"],["developpeEpaules","pressKb"],["hipThrust","pont"],["fentesMarchees","fentes"],["planchePlusBras","planche"]].forEach(([a,b])=>{if(ANIM[b]&&!ANIM[a])ANIM[a]=ANIM[b]});
 const BONES=[["S","E2","bk"],["E2","H2","bk"],["P","K2","bk"],["K2","F2","bk"],["S","P"],["P","K"],["K","F"],["S","E"],["E","H"]];
 function makeFig(svg){
   svg.innerHTML=`<line class="gr" x1="15" y1="103" x2="140" y2="103"/><g class="props"></g><g class="toolsBack"></g>`+BONES.map(b=>`<line class="${b[2]||""}"/>`).join("")+`<circle r="7" class="hd"/><g class="tools"></g>`;
@@ -513,6 +536,8 @@ let eq={chair:true};
 try{const s=JSON.parse(localStorage.getItem("pdc-choice")||"{}");if(THEMES[s.t])theme=s.t;if(LEVELS[s.l])level=s.l;if(s.e&&typeof s.e==="object")eq=s.e;}catch(e){}
 let recent=new Set();
 try{(JSON.parse(localStorage.getItem("pdc-last")||"[]")||[]).forEach(k=>recent.add(k))}catch(e){}
+let EXCL=new Set();try{EXCL=new Set(JSON.parse(localStorage.getItem("pdc-excl")||"[]"))}catch(e){}
+function saveEx(){try{localStorage.setItem("pdc-excl",JSON.stringify([...EXCL]))}catch(e){}}
 let cur=draw(theme,eq,recent),pending=cur;
 let steps=build(cur,level),TOTAL=totalOf(steps);
 const tagOf=k=>EX[k].eq?`<span class="tag">${EQSHORT[EX[k].eq]}</span>`:"";
@@ -671,6 +696,11 @@ function choose(){
   $("sumDur").textContent="≈ "+Math.round(tot/60)+" min";
   $("sumTxt").innerHTML=fl?`${cl.length} positions · ${FLOW[level].hold} s chacune<br>enchaînement calme, sans matériel`:`${cl.length} exercices · ${L.rounds} tours<br>${L.work} s effort / ${L.rest} s récup`;
   $("sumEx").innerHTML=cl.map(k=>EX[k].name+tagOf(k)).join(" · ")+(fl||cl.some(k=>EX[k].eq)?"":"<br>Poids du corps uniquement");
+  $("excl").innerHTML=Object.keys(EX).sort((a,b)=>EX[a].name.localeCompare(EX[b].name,"fr")).map(k=>`<button data-x="${k}" class="${EXCL.has(k)?"ex":""}">${EX[k].name}</button>`).join("");
+  $("excl").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.x;EXCL.has(k)?EXCL.delete(k):EXCL.add(k);saveEx();pending=draw(theme,eq,recent);choose()});
+  $("exclCount").textContent=EXCL.size?`(${EXCL.size} exclu${EXCL.size>1?"s":""})`:"";
+  $("exclReset").onclick=()=>{EXCL.clear();saveEx();pending=draw(theme,eq,recent);choose()};
+  if(pending.warn)$("sumEx").innerHTML+="<br><span style='color:var(--warm)'>Trop d'exercices exclus pour ce thème : un exercice de secours a été ajouté.</span>";
   selHeader();
 }
 $("rerollBtn").onclick=()=>{
