@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6
+
+- Le choix de la vue (évolution ou parties du corps) ressemble aux onglets de l'app, et se distingue des filtres. Les filtres ont leur titre.
+
 ## 1.1.5
 
 - L'évolution par semaine est empilée par zone du corps, avec une couleur par zone et une légende.

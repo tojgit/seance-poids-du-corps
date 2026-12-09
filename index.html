@@ -28,6 +28,8 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
 .tabs button{background:none;border:0;color:var(--mut);font:600 12px Inter;padding:7px 10px;border-radius:999px;cursor:pointer}
 .tabs button.on{background:var(--txt);color:var(--bg)}
+#stMode{width:100%}
+#stMode button{flex:1}
 .progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:6px}
 .progress i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-bottom:14px}
@@ -248,9 +250,13 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
   <section id="vStats" class="hidden">
     <button class="reroll" id="statsBack">← Retour à l'historique</button>
     <div class="lbl">Mes statistiques</div>
+    <div class="lbl">Vue</div>
+    <div class="tabs" id="stMode" style="margin-bottom:12px"></div>
+    <div class="lbl">Période</div>
     <div class="chips" id="stPeriod"></div>
+    <div class="lbl">Thème</div>
     <div class="chips" id="stTheme"></div>
-    <div class="chips" id="stMode"></div>
+    <div class="chips" id="stMetric"></div>
     <div class="card" id="stChart"></div>
     <p class="note" id="stNote"></p>
   </section>
@@ -1010,7 +1016,8 @@ function statsEntries(){
 function renderStats(){
   $("stPeriod").innerHTML=PERIODS.map(([d,n])=>`<button data-p="${d}" class="${ST.period===d?"on":""}">${n}</button>`).join("");
   $("stTheme").innerHTML=`<button data-t="all" class="${ST.theme==="all"?"on":""}">Tous les thèmes</button>`+Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" class="${ST.theme===k?"on":""}">${t.name}</button>`).join("");
-  $("stMode").innerHTML=[["evo","Évolution"],["zone","Par zone du corps"]].map(([k,n])=>`<button data-m="${k}" class="${ST.mode===k?"on":""}">${n}</button>`).join("")+(ST.mode==="evo"?[["min","Minutes"],["count","Séances"]].map(([k,n])=>`<button data-x="${k}" class="${ST.metric===k?"on":""}">${n}</button>`).join(""):"");
+  $("stMode").innerHTML=[["evo","Évolution"],["zone","Parties du corps"]].map(([k,n])=>`<button data-m="${k}" class="${ST.mode===k?"on":""}">${n}</button>`).join("");
+  $("stMetric").innerHTML=ST.mode==="evo"?[["min","Minutes"],["count","Séances"]].map(([k,n])=>`<button data-x="${k}" class="${ST.metric===k?"on":""}">${n}</button>`).join(""):"";
   const list=statsEntries();
   const total=Math.round(list.reduce((t,e)=>t+(e.dur||0),0)/60);
   $("stNote").textContent=list.length?`${list.length} séance${list.length>1?"s":""} · ${total} min sur la période.`:"Aucune séance sur cette période.";
@@ -1076,7 +1083,8 @@ function renderZones(list){
 }
 $("stPeriod").onclick=ev=>{const b=ev.target.closest("[data-p]");if(b){ST.period=+b.dataset.p;renderStats();}};
 $("stTheme").onclick=ev=>{const b=ev.target.closest("[data-t]");if(b){ST.theme=b.dataset.t;renderStats();}};
-$("stMode").onclick=ev=>{const m=ev.target.closest("[data-m]"),x=ev.target.closest("[data-x]");if(m){ST.mode=m.dataset.m;}if(x){ST.metric=x.dataset.x;}if(m||x)renderStats();};
+$("stMode").onclick=ev=>{const m=ev.target.closest("[data-m]");if(m){ST.mode=m.dataset.m;renderStats();}};
+$("stMetric").onclick=ev=>{const x=ev.target.closest("[data-x]");if(x){ST.metric=x.dataset.x;renderStats();}};
 function openStats(){
   ["vHist"].forEach(id=>$(id).classList.add("hidden"));
   $("vStats").classList.remove("hidden");renderStats();window.scrollTo(0,0);
