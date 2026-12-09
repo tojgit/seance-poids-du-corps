@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Séances poids du corps</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Séances">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1115;--card:#181b21;--line:#262a33;--txt:#eef0f3;--mut:#9aa1ad;
+  --warm:#f5a524;--work:#ef4f3b;--rest:#2fb380;--stretch:#5b8def;--acc:var(--work);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:520px;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
+h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;letter-spacing:.5px;text-transform:uppercase;line-height:1}
+h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;letter-spacing:0;margin-top:3px}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.tabs button{background:none;border:0;color:var(--mut);font:600 12px Inter;padding:7px 10px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:var(--txt);color:var(--bg)}
+.progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:6px}
+.progress i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-bottom:14px}
+.phase{display:inline-block;font:800 14px "Barlow Condensed";letter-spacing:1.5px;text-transform:uppercase;color:var(--bg);background:var(--acc);padding:4px 10px;border-radius:6px}
+.stage{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px}
+.ringbox{position:relative;width:min(48vw,200px);aspect-ratio:1;flex:none}
+.ringbox svg{transform:rotate(-90deg);width:100%;height:100%;display:block}
+.ringbox .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringbox .num b{font:800 clamp(54px,15vw,72px)/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.ringbox .num span{color:var(--mut);font-size:13px;margin-top:4px}
+.name{cursor:pointer;text-align:center;font:800 34px/1.05 "Barlow Condensed";text-transform:uppercase;margin:6px 0 4px}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:16px;transition:all .2s}
+.sub.flash{color:var(--bg);background:var(--warm);font:800 22px "Barlow Condensed";text-transform:uppercase;letter-spacing:1px;padding:6px 10px;border-radius:8px;animation:pulse .5s ease-in-out 4 alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+.eqwrap.off{opacity:.35;pointer-events:none}
+.controls{display:flex;justify-content:center;gap:14px;margin:8px 0 18px}
+.controls button{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.controls button.main{width:76px;height:76px;background:var(--acc);border:0;color:#fff}
+.controls svg{width:24px;height:24px;fill:currentColor}
+.controls .main svg{width:32px;height:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{font:800 15px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.card p{font-size:15px;line-height:1.5}
+.card ul{list-style:none;margin-top:10px}
+.card li{font-size:14px;line-height:1.45;padding-left:18px;position:relative;margin-bottom:6px}
+.card li:before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:2px;background:var(--acc)}
+.var{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.var div{background:var(--bg);border-radius:10px;padding:10px;font-size:13px;line-height:1.4;border:1px solid transparent}
+.var div.rec{border-color:var(--acc)}
+.var small{display:block;font:800 12px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.var div.rec small:after{content:" · conseillé";color:var(--acc)}
+.next{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:10px}
+.next b{font-weight:600;text-align:right}
+.next span{color:var(--mut)}
+.opts{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.opts label{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:999px;cursor:pointer}
+.blk{margin-bottom:18px}
+.blk h2{font:800 20px "Barlow Condensed";text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
+.blk h2 small{font:500 12px Inter;color:var(--mut);text-transform:none;text-align:right}
+.row{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}
+.row .dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+.row b{display:block;font-size:15px}
+.row span{font-size:13px;color:var(--mut);line-height:1.4}
+.row .t{margin-left:auto;font:600 14px Inter;color:var(--mut);white-space:nowrap}
+.note{font-size:13px;color:var(--mut);line-height:1.5;margin-top:8px}
+.fig{background:var(--bg);border-radius:12px;margin:-4px 0 14px;display:flex;justify-content:center}
+.mini{flex:1;max-width:220px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 6px 6px;flex-direction:column;align-items:center;cursor:pointer;color:var(--mut);font:600 11px Inter;position:relative}
+.mini svg{width:100%;height:auto}
+.mini span{margin-top:2px;letter-spacing:.3px}
+.mini:active{transform:scale(.97)}
+.sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheetBg.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s}
+.sheetBg.open .sheet{transform:none}
+.sheetHead{display:flex;justify-content:space-between;align-items:center}
+.sheetHead h3{margin:0;font:800 15px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.sheetHead button{background:var(--bg);border:1px solid var(--line);color:var(--txt);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.sheetName{font:800 28px/1.05 "Barlow Condensed";text-transform:uppercase;margin:6px 0 12px}
+.sheet .fig{margin:0 0 14px}
+.sheet .fig svg{width:100%;max-width:300px;height:auto}
+.sheet p{font-size:15px;line-height:1.5}
+.sheet ul{list-style:none;margin-top:10px}
+.sheet li{font-size:14px;line-height:1.45;padding-left:18px;position:relative;margin-bottom:6px}
+.sheet li:before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:2px;background:var(--acc)}
+.closeBig{display:block;width:100%;margin-top:16px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font:600 14px Inter;cursor:pointer}
+.fig svg{width:100%;max-width:300px;height:auto;display:block}
+.fig line{stroke:var(--txt);stroke-width:5;stroke-linecap:round}
+.fig line.bk{opacity:.4}
+.fig circle{fill:var(--txt)}
+.fig .gr{stroke:var(--line);stroke-width:2}
+.fig .pr{stroke:var(--mut);stroke-width:3;opacity:.6}
+.fig .kbb{fill:var(--warm)}
+.fig .kb{fill:none;stroke:var(--warm);stroke-width:2.5}
+.fig .db{fill:var(--warm)}
+.fig .band,.fig .rope{stroke:var(--warm);stroke-width:2.5;fill:none}
+.eqs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.eqs button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:9px 13px;font:600 13px Inter;cursor:pointer}
+.eqs button.on{border-color:var(--warm);color:var(--txt);background:#2a2418}
+.eqs button.on:before{content:"✓ ";color:var(--warm)}
+.tag{display:inline-block;font:600 10px Inter;color:var(--warm);border:1px solid var(--warm);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:2px;text-transform:uppercase;letter-spacing:.3px}
+.demo{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font:600 13px Inter;color:var(--txt);text-decoration:none;background:var(--bg);border:1px solid var(--line);padding:8px 12px;border-radius:999px}
+.demo:before{content:"▶";color:var(--acc);font-size:11px}
+.hidden{display:none!important}
+.done{text-align:center;padding:30px 0}
+.done b{font:800 44px "Barlow Condensed";text-transform:uppercase;display:block;margin-bottom:8px}
+/* choose */
+.lbl{font:800 14px "Barlow Condensed";letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin:4px 0 8px}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.themes button,.levels button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit}
+.themes button b,.levels button b{display:block;font:800 19px/1.1 "Barlow Condensed";text-transform:uppercase}
+.themes button span,.levels button span{font-size:12px;color:var(--mut);line-height:1.35;display:block;margin-top:4px}
+.themes button.on,.levels button.on{border-color:var(--txt);background:#20242c}
+.themes button:last-child:nth-child(odd){grid-column:span 2}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.levels button .fl{display:flex;gap:3px;margin-bottom:6px}
+.levels button .fl i{width:14px;height:5px;border-radius:2px;background:var(--line)}
+.levels button .fl i.f{background:var(--work)}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sum b{font:800 36px/1 "Barlow Condensed"}
+.sum span{font-size:13px;color:var(--mut);line-height:1.4}
+.go{width:100%;background:var(--work);color:#fff;border:0;border-radius:14px;padding:16px;font:800 22px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:4px}
+.exl{font-size:13px;color:var(--mut);line-height:1.6;margin-top:10px}
+.reroll{margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 14px;font:600 13px Inter;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="hTitle">Poids du corps<small id="hSub">Choisis ta séance</small></h1>
+    <div class="tabs"><button id="tChoose" class="on">Choisir</button><button id="tTimer">Minuteur</button><button id="tPlan">Détail</button></div>
+  </header>
+
+  <section id="vChoose">
+    <div class="lbl">Thème</div>
+    <div class="themes" id="themes"></div>
+    <div class="eqwrap" id="eqWrap"><div class="lbl">Matériel dispo</div>
+    <div class="eqs" id="eqs"></div></div>
+    <div class="lbl">Niveau du jour</div>
+    <div class="levels" id="levels"></div>
+    <div class="card">
+      <div class="sum"><div><b id="sumDur"></b></div><span id="sumTxt"></span></div>
+      <div class="exl" id="sumEx"></div>
+      <button class="reroll" id="rerollBtn">🎲 Autre combinaison</button>
+    </div>
+    <button class="go" id="goBtn">Lancer la séance</button>
+  </section>
+
+  <section id="vTimer" class="hidden">
+    <div class="progress"><i id="bar"></i></div>
+    <div class="meta"><span id="stepCount"></span><span id="totalLeft"></span></div>
+    <div style="text-align:center"><span class="phase" id="phase"></span></div>
+    <div class="stage">
+    <div class="ringbox">
+      <svg viewBox="0 0 240 240">
+        <circle cx="120" cy="120" r="108" fill="none" stroke="#262a33" stroke-width="12"/>
+        <circle id="ring" cx="120" cy="120" r="108" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" style="color:var(--acc)"/>
+      </svg>
+      <div class="num"><b id="sec">0</b><span id="secLbl">secondes</span></div>
+    </div>
+    <button class="mini fig" id="miniBtn" aria-label="Voir le détail du mouvement"><svg id="figMini" viewBox="15 0 125 108"></svg><span id="miniLbl">Détails ⤢</span></button>
+    </div>
+    <div class="name" id="name"></div>
+    <div class="sub" id="sub"></div>
+    <div class="controls">
+      <button id="prev" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+      <button id="play" class="main" aria-label="Démarrer"><svg id="icoPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg id="icoPause" class="hidden" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+      <button id="next" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="optSound" checked> Bips</label>
+      <label><input type="checkbox" id="optVib" checked> Vibration</label>
+      <label><input type="checkbox" id="optVoice" checked> Voix</label>
+    </div>
+    <div class="card" id="nextCard"><div class="next"><span>Ensuite</span><b id="nextName"></b></div></div>
+    <div class="sheetBg" id="sheet"><div class="sheet" id="howCard">
+      <div class="sheetHead"><h3 id="howTitle">Le mouvement</h3><button id="sheetClose" aria-label="Fermer">✕</button></div>
+      <div class="sheetName" id="sheetName"></div>
+      <div class="fig"><svg id="fig" viewBox="15 0 125 108" aria-label="Animation du mouvement"></svg></div>
+      <p id="desc"></p>
+      <ul id="cues"></ul>
+      <div class="var" id="vars"><div id="vEasy"><small>Plus facile</small><span id="easy"></span></div><div id="vHard"><small>Plus dur</small><span id="hard"></span></div></div>
+      <a class="demo" id="demo" target="_blank" rel="noopener">Voir une démo vidéo</a>
+      <button class="closeBig" id="sheetClose2">Revenir au minuteur</button>
+    </div></div>
+    <div class="done hidden" id="doneBox"><b>Séance terminée 💪</b><span style="color:var(--mut)">Bois un verre d'eau. Choisis une autre séance quand tu veux.</span></div>
+  </section>
+
+  <section id="vPlan" class="hidden"></section>
+</div>
+
+<script>
+// ================= EXERCICES =================
+const EX = {
+  talons:{name:"Montées de genoux",desc:"Course sur place en montant les genoux à hauteur de hanches, bras qui accompagnent le mouvement.",cues:["Reste sur l'avant du pied","Buste droit, regard devant","Accélère progressivement"],easy:"Marche rapide en montant les genoux",hard:"Genoux plus hauts, rythme rapide"},
+  jacks:{name:"Jumping jacks",desc:"Saute en écartant les pieds et en levant les bras au-dessus de la tête, puis reviens pieds joints, bras le long du corps.",cues:["Atterris en souplesse, genoux légèrement fléchis","Bras tendus mais pas verrouillés","Respire de façon régulière"],easy:"Sans saut : écarte une jambe après l'autre",hard:"Plus vite, ou en descendant en mini-squat"},
+  bras:{name:"Cercles de bras",desc:"Bras tendus sur les côtés, fais des cercles de plus en plus grands vers l'avant (30 s), puis vers l'arrière (30 s).",cues:["Épaules basses, loin des oreilles","Gaine légèrement le ventre","Mouvement ample et contrôlé"],easy:"Petits cercles seulement",hard:"Ajoute des rotations du buste"},
+  hanches:{name:"Cercles de hanches",desc:"Mains sur les hanches, dessine de grands cercles avec le bassin dans les deux sens, puis fais quelques cercles de genoux.",cues:["Pieds largeur de hanches","Mouvement lent et ample","Garde la tête stable"],easy:"Amplitude réduite",hard:"Enchaîne avec des balancés de jambe"},
+  squatLent:{name:"Squats lents",desc:"Squats en descendant sur 3 secondes et en remontant sur 1 seconde, pour préparer genoux et hanches.",cues:["Descends comme pour t'asseoir sur une chaise","Talons au sol","Bras devant pour l'équilibre"],easy:"Descends à mi-hauteur",hard:"Pause de 2 s en bas"},
+  squat:{name:"Squats",desc:"Pieds écartés largeur d'épaules, pointes légèrement ouvertes. Pousse les fesses en arrière et descends jusqu'à avoir les cuisses parallèles au sol, puis remonte en poussant dans les talons.",cues:["Genoux dans l'axe des pieds, ils ne rentrent pas vers l'intérieur","Dos droit, poitrine ouverte","Inspire en descendant, souffle en remontant"],easy:"Squat sur une chaise (tu t'assois et te relèves)",hard:"Squat avec pause de 2 s en bas, ou squat sauté"},
+  pompes:{name:"Pompes",desc:"Mains au sol un peu plus larges que les épaules, corps aligné de la tête aux talons. Descends la poitrine près du sol en pliant les coudes, puis repousse le sol.",cues:["Coudes à ~45° du corps, pas en croix","Ventre et fessiers serrés : fesses ni en l'air ni affaissées","Inspire en descendant, souffle en poussant"],easy:"Sur les genoux, ou mains sur un meuble/banc",hard:"Pieds surélevés ou descente lente sur 3 s"},
+  fentes:{name:"Fentes alternées",desc:"Grand pas en avant, descends jusqu'à ce que les deux genoux forment un angle droit, genou arrière proche du sol. Repousse avec la jambe avant pour revenir, puis change de jambe.",cues:["Genou avant au-dessus de la cheville","Buste vertical","Le poids est sur le talon avant"],easy:"Fentes arrière (pas en arrière), plus stables",hard:"Fentes sautées en changeant de jambe en l'air"},
+  pont:{name:"Pont fessier",desc:"Allongé sur le dos, genoux pliés, pieds à plat près des fesses. Soulève le bassin en serrant les fessiers jusqu'à aligner genoux, hanches et épaules, tiens 1 s, puis redescends.",cues:["Pousse dans les talons","Ne creuse pas le bas du dos","Souffle en montant"],easy:"Amplitude réduite, sans pause en haut",hard:"Sur une seule jambe (alterne à mi-temps)"},
+  mountain:{name:"Mountain climbers",desc:"En position de pompe bras tendus, ramène alternativement chaque genou vers la poitrine, rapidement, comme si tu courais au sol.",cues:["Épaules au-dessus des poignets","Bassin bas et stable","Rythme régulier"],easy:"Version lente, en reposant le pied à chaque fois",hard:"Plus vite, ou genou vers le coude opposé"},
+  crunch:{name:"Crunchs",desc:"Allongé sur le dos, genoux pliés, mains derrière les oreilles. Enroule le haut du dos pour décoller les omoplates du sol, puis redescends sans reposer complètement la tête.",cues:["Ne tire pas sur la nuque","Regard vers le plafond, menton dégagé","Souffle en montant"],easy:"Bras tendus vers les genoux",hard:"Jambes en l'air à 90°"},
+  planche:{name:"Gainage (planche)",desc:"En appui sur les avant-bras et la pointe des pieds, coudes sous les épaules. Garde le corps parfaitement droit et tiens la position.",cues:["Serre ventre et fessiers","Bassin aligné : ni creusé, ni en pont","Respire calmement"],easy:"Sur les genoux",hard:"Lève un bras ou une jambe en alternance"},
+  dips:{name:"Dips sur chaise",eq:"chair",desc:"Dos à une chaise stable (ou un canapé), mains sur le bord, doigts vers l'avant, jambes devant toi. Plie les coudes pour descendre les fesses vers le sol, puis pousse pour remonter.",cues:["Coudes vers l'arrière, pas sur les côtés","Dos proche de la chaise","Épaules basses, loin des oreilles"],easy:"Pieds plus près, genoux bien pliés",hard:"Jambes tendues, ou pieds surélevés"},
+  superman:{name:"Superman",desc:"Allongé sur le ventre, bras tendus devant. Décolle en même temps bras, poitrine et jambes du sol, tiens 2 s, puis redescends doucement.",cues:["Regarde le sol pour garder la nuque alignée","Serre les fessiers","Mouvement contrôlé, sans à-coups"],easy:"Lève seulement les bras, ou un bras + la jambe opposée",hard:"Tiens 5 s en haut à chaque répétition"},
+  taps:{name:"Planche toucher d'épaules",desc:"En position de pompe bras tendus, pieds un peu écartés. Touche ton épaule gauche avec la main droite, repose, puis l'inverse, sans faire tourner le bassin.",cues:["Bassin immobile : imagine un verre d'eau sur le dos","Ventre et fessiers serrés","Lentement, c'est plus efficace"],easy:"Sur les genoux",hard:"Pieds serrés, ou plus lentement"},
+  pike:{name:"Pompes piquées",desc:"Mains au sol, fesses en l'air : le corps forme un V inversé. Plie les coudes pour amener le sommet de la tête vers le sol, entre les mains, puis repousse. Cible les épaules.",cues:["Hanches hautes pendant tout le mouvement","Coudes vers l'arrière","Regarde vers tes pieds"],easy:"Amplitude réduite, genoux légèrement pliés",hard:"Pieds surélevés sur une chaise"},
+  chaise:{name:"La chaise (au mur)",desc:"Dos plaqué contre un mur, descends jusqu'à avoir les cuisses parallèles au sol, genoux à 90°, et tiens la position.",cues:["Genoux au-dessus des chevilles","Tout le dos contre le mur","Respire, ne bloque pas"],easy:"Descends moins bas",hard:"Sur une jambe en alternance, ou plus bas"},
+  fentesLat:{name:"Fentes latérales",desc:"Pieds écartés, fais un pas sur le côté et plie cette jambe en poussant les fesses en arrière, l'autre jambe reste tendue. Repousse pour revenir et alterne.",cues:["Pied de la jambe pliée bien à plat","Genou dans l'axe du pied","Buste droit, poitrine ouverte"],easy:"Descends moins bas",hard:"Enchaîne sans revenir au centre, plus bas"},
+  mollets:{name:"Montées sur pointes",desc:"Debout, pieds largeur de hanches, monte sur la pointe des pieds le plus haut possible, tiens 1 s, puis redescends lentement.",cues:["Corps bien droit","Descente lente sur 2 s","Appuie-toi au mur si besoin"],easy:"Mains au mur",hard:"Sur une jambe, ou talons dans le vide sur une marche"},
+  planteLat:{sides:true,name:"Gainage latéral",desc:"Allongé sur le côté, en appui sur l'avant-bras (coude sous l'épaule) et le côté du pied. Soulève le bassin pour aligner le corps et tiens. Change de côté à mi-temps.",cues:["Bassin haut, il ne s'affaisse pas","Épaule loin de l'oreille","Change de côté au milieu"],easy:"Genoux au sol",hard:"Lève la jambe du dessus"},
+  releves:{name:"Relevés de jambes",desc:"Allongé sur le dos, jambes tendues, mains sous les fesses. Monte les jambes jusqu'à la verticale, puis redescends lentement sans toucher le sol.",cues:["Bas du dos collé au sol","Descente lente et contrôlée","Souffle en montant"],easy:"Genoux pliés",hard:"Descends jusqu'à frôler le sol"},
+  velo:{name:"Crunch vélo",desc:"Allongé, mains derrière la tête, épaules décollées. Ramène un genou vers la poitrine en tournant le buste pour amener le coude opposé vers lui, puis alterne en pédalant.",cues:["C'est le buste qui tourne, pas juste le coude","Jambe tendue au-dessus du sol","Rythme lent et contrôlé"],easy:"Pieds plus hauts, mouvement plus lent",hard:"Jambe tendue plus proche du sol"},
+  burpees:{name:"Burpees",desc:"Debout, descends en squat et pose les mains au sol, lance les pieds en arrière en planche, ramène-les, puis saute en l'air bras tendus.",cues:["Dos gainé en position planche","Atterris en souplesse","Garde un rythme que tu peux tenir"],easy:"Sans saut, et recule les pieds un par un",hard:"Ajoute une pompe en planche"},
+  squatSaute:{name:"Squats sautés",desc:"Descends en squat, puis pousse fort pour sauter le plus haut possible. Atterris en douceur directement dans le squat suivant.",cues:["Atterris sur l'avant du pied puis le talon","Genoux dans l'axe","Bras qui aident à monter"],easy:"Squat sur la pointe des pieds, sans saut",hard:"Saute plus haut, genoux vers la poitrine"},
+  skaters:{name:"Patineur",desc:"Saute latéralement d'une jambe sur l'autre, comme un patineur de vitesse, en croisant la jambe libre derrière toi.",cues:["Atterris sur une jambe, genou fléchi","Bras qui balancent pour l'équilibre","Reste bas"],easy:"Pas chassé sans saut",hard:"Plus loin, plus vite"},
+  pompesDiamant:{name:"Pompes serrées",desc:"Comme une pompe classique, mais mains rapprochées sous la poitrine (index et pouces qui se touchent presque). Coudes le long du corps : cible les triceps.",cues:["Coudes qui frôlent les côtes","Corps gainé et aligné","Descente contrôlée"],easy:"Sur les genoux",hard:"Descente lente sur 3 s"},
+  swing:{name:"Swing kettlebell",eq:"kb",desc:"Pieds un peu plus larges que les hanches, kettlebell à deux mains. Plie les hanches pour faire passer la kettlebell entre les jambes, puis pousse fort les hanches vers l'avant pour la projeter jusqu'à hauteur de poitrine.",cues:["C'est un mouvement de hanches, pas un squat ni un lever de bras","Dos plat, regard devant","Serre les fessiers en haut"],easy:"Kettlebell plus légère, swing jusqu'au ventre",hard:"Plus lourde, ou à une main"},
+  gobletSquat:{name:"Goblet squat",eq:"kb",desc:"Tiens la kettlebell contre la poitrine par les poignées, coudes vers le bas. Descends en squat profond en gardant le buste droit, puis remonte en poussant dans les talons.",cues:["Coudes qui passent entre les genoux en bas","Talons au sol","Kettlebell collée au corps"],easy:"Squat moins profond, ou sans charge",hard:"Pause de 2 s en bas"},
+  rowingKb:{name:"Rowing kettlebell",eq:"kb",desc:"Penché en avant, dos plat, genoux légèrement fléchis, kettlebell à bout de bras. Tire-la vers le nombril en serrant les omoplates, puis redescends lentement.",cues:["Dos plat tout le long","Tire avec le coude, pas avec la main","Rapproche les omoplates en haut"],easy:"Une main sur une chaise pour soutenir le dos",hard:"Pause de 1 s en haut, descente lente"},
+  pressKb:{sides:true,name:"Développé épaule KB",eq:"kb",desc:"Kettlebell en position rack (contre l'épaule, poignet droit). Pousse-la au-dessus de la tête jusqu'à tendre le bras, puis redescends à l'épaule. Change de bras à mi-temps.",cues:["Ventre et fessiers serrés, ne cambre pas","Bras qui finit aligné avec l'oreille","Poignet droit"],easy:"Kettlebell plus légère",hard:"Ajoute une petite flexion de jambes (push press)"},
+  sdtKb:{name:"Soulevé de terre KB",eq:"kb",desc:"Kettlebell à deux mains devant les cuisses. Pousse les fesses en arrière et descends la kettlebell le long des jambes, jambes presque tendues, jusqu'à sentir l'étirement derrière les cuisses, puis remonte.",cues:["Dos plat, la charge reste près des jambes","Genoux légèrement fléchis, fixes","Serre les fessiers en remontant"],easy:"Amplitude réduite",hard:"Sur une jambe (alterne à mi-temps)"},
+  russianTwist:{name:"Russian twist KB",eq:"kb",desc:"Assis, buste incliné en arrière, genoux pliés, pieds au sol ou décollés. Tiens la kettlebell devant toi et fais-la passer d'un côté à l'autre en tournant le buste.",cues:["Dos droit, pas arrondi","C'est le buste qui tourne","Respire à chaque rotation"],easy:"Pieds au sol, sans charge",hard:"Pieds décollés"},
+  floorPress:{name:"Développé au sol",eq:"db",desc:"Allongé sur le dos, genoux pliés, un haltère dans chaque main, coudes posés au sol. Pousse les haltères vers le plafond jusqu'à tendre les bras, puis redescends jusqu'à ce que les coudes touchent le sol.",cues:["Coudes à ~45° du corps","Pause légère coudes au sol","Souffle en poussant"],easy:"Haltères plus légers",hard:"Descente lente sur 3 s"},
+  rowingHaltere:{sides:true,name:"Rowing haltère",eq:"db",desc:"Une main et un genou sur une chaise (ou penché, main sur la cuisse), dos plat. Tire l'haltère vers la hanche en gardant le coude près du corps, puis redescends. Change de côté à mi-temps.",cues:["Dos plat, il ne tourne pas","Tire le coude vers le plafond","Descente contrôlée"],easy:"Haltère plus léger",hard:"Pause de 1 s en haut"},
+  curl:{name:"Curl biceps",eq:"db",desc:"Debout, un haltère dans chaque main, paumes vers l'avant. Plie les coudes pour monter les haltères vers les épaules, puis redescends lentement.",cues:["Coudes collés au corps, ils ne bougent pas","Pas d'élan avec le dos","Descente sur 2 s"],easy:"En alternant les bras",hard:"Descente sur 4 s"},
+  elevLat:{name:"Élévations latérales",eq:"db",desc:"Debout, haltères le long du corps. Monte les bras sur les côtés jusqu'à hauteur d'épaules, coudes légèrement fléchis, puis redescends lentement.",cues:["Ne monte pas plus haut que les épaules","Épaules basses, pas de haussement","Charge légère, mouvement propre"],easy:"Haltères très légers ou bouteilles d'eau",hard:"Pause de 1 s en haut"},
+  fentesHalteres:{name:"Fentes haltères",eq:"db",desc:"Un haltère dans chaque main, bras le long du corps. Grand pas en avant, descends jusqu'à ce que les genoux forment un angle droit, puis reviens. Alterne les jambes.",cues:["Buste vertical","Genou avant au-dessus de la cheville","Haltères qui restent le long du corps"],easy:"Fentes arrière, plus stables",hard:"Haltères plus lourds"},
+  thruster:{name:"Thrusters",eq:"db",desc:"Haltères sur les épaules. Descends en squat, puis remonte en poussant fort et enchaîne directement en poussant les haltères au-dessus de la tête. Ramène-les aux épaules et recommence.",cues:["Un seul mouvement fluide : squat puis poussée","Talons au sol","Ventre serré en haut"],easy:"Haltères plus légers",hard:"Plus rapide, ou plus lourd"},
+  tirageElastique:{name:"Tirage élastique",eq:"band",desc:"Élastique accroché devant toi à hauteur de poitrine (poignée de porte, poteau). Bras tendus, tire les poignées vers toi en ramenant les coudes en arrière, puis reviens lentement.",cues:["Serre les omoplates à la fin","Buste droit, il ne recule pas","Retour lent, l'élastique ne claque pas"],easy:"Rapproche-toi du point d'attache",hard:"Recule pour plus de tension"},
+  pullApart:{name:"Écarté élastique",eq:"band",desc:"Bras tendus devant toi à hauteur d'épaules, élastique tenu à deux mains. Écarte les bras sur les côtés jusqu'à ce que l'élastique touche ta poitrine, puis reviens. Excellent pour la posture.",cues:["Bras tendus","Épaules basses","Serre les omoplates"],easy:"Mains plus écartées sur l'élastique",hard:"Mains plus rapprochées"},
+  curlElastique:{name:"Curl élastique",eq:"band",desc:"Debout sur le milieu de l'élastique, une poignée dans chaque main. Plie les coudes pour monter les mains vers les épaules, puis redescends lentement.",cues:["Coudes fixes contre le corps","Pas d'élan","Retour lent"],easy:"Pieds rapprochés (moins de tension)",hard:"Pieds écartés (plus de tension)"},
+  marcheLat:{name:"Marche latérale élastique",eq:"band",desc:"Élastique autour des cuisses, juste au-dessus des genoux. En demi-squat, fais des petits pas sur le côté en gardant la tension, quelques pas d'un côté puis de l'autre.",cues:["Reste bas pendant tout l'exercice","Genoux qui poussent vers l'extérieur","Pieds parallèles"],easy:"Moins bas, élastique plus léger",hard:"Plus bas, élastique sous les genoux"},
+  tractions:{name:"Tractions",eq:"bar",desc:"Suspendu à la barre, mains un peu plus larges que les épaules. Tire-toi vers le haut jusqu'à passer le menton au-dessus de la barre, puis redescends lentement bras tendus.",cues:["Pense à tirer les coudes vers les hanches","Pas d'élan avec les jambes","Descente complète et contrôlée"],easy:"Élastique sous les pieds, ou juste la descente lente (saute en haut)",hard:"Pause de 2 s en haut"},
+  genouxSuspendu:{name:"Relevés de genoux suspendu",eq:"bar",desc:"Suspendu à la barre, bras tendus. Remonte les genoux vers la poitrine en enroulant le bassin, puis redescends lentement sans te balancer.",cues:["Pas de balancier","Enroule le bassin vers toi","Descente lente"],easy:"Petite amplitude, ou simple suspension",hard:"Jambes tendues"},
+  corde:{name:"Corde à sauter",eq:"rope",desc:"Coudes près du corps, ce sont les poignets qui font tourner la corde. Petits sauts sur l'avant des pieds, juste assez pour laisser passer la corde.",cues:["Sauts petits et réguliers","Atterris sur l'avant du pied","Épaules relâchées"],easy:"Sans corde, en mimant le mouvement",hard:"Montées de genoux ou double sauts"},
+  stepUp:{name:"Montées sur chaise",eq:"chair",desc:"Face à une chaise stable (ou une marche), pose un pied entier dessus et monte en poussant sur cette jambe, sans t'aider de l'autre. Redescends et alterne.",cues:["Chaise bien stable, contre un mur","Pousse dans le talon de la jambe du haut","Buste droit"],easy:"Marche plus basse",hard:"Ajoute un genou levé en haut, ou des haltères"},
+  bulgare:{sides:true,name:"Fentes bulgares",eq:"chair",desc:"Dos à une chaise, pose le dessus du pied arrière sur l'assise. Descends en pliant la jambe avant jusqu'à ce que la cuisse soit presque parallèle au sol, puis remonte. Change de jambe à mi-temps.",cues:["Pied avant assez loin de la chaise","Genou avant dans l'axe du pied","Buste légèrement penché, dos droit"],easy:"Amplitude réduite, main au mur",hard:"Avec haltères ou kettlebell"},
+  squatSumo:{name:"Squat sumo",desc:"Pieds très écartés, pointes tournées vers l'extérieur. Descends en gardant le buste droit et les genoux qui s'ouvrent dans l'axe des pieds, puis remonte en serrant les fessiers.",cues:["Genoux vers l'extérieur","Buste bien vertical","Pousse dans les talons"],easy:"Descends moins bas",hard:"Pause de 2 s en bas, ou finis sur la pointe des pieds"},
+  fentesArriere:{name:"Fentes arrière",desc:"Debout, fais un grand pas en arrière et descends jusqu'à ce que le genou arrière frôle le sol. Repousse sur la jambe avant pour revenir, puis alterne.",cues:["Le poids reste sur la jambe avant","Buste droit","Genou avant stable, au-dessus de la cheville"],easy:"Amplitude réduite, main sur un mur",hard:"Enchaîne avec un genou levé en revenant"},
+  fentesSautees:{name:"Fentes sautées",desc:"En position de fente, saute et inverse les jambes en l'air pour atterrir en fente de l'autre côté. Enchaîne.",cues:["Atterris en douceur, genou fléchi","Buste droit","Garde un rythme régulier plutôt que rapide"],easy:"Fentes alternées sans saut",hard:"Plus vite, ou descends plus bas"},
+  pontUneJambe:{sides:true,name:"Pont fessier une jambe",desc:"Comme le pont fessier, mais une jambe tendue dans le prolongement du corps. Monte le bassin en poussant dans le talon au sol. Change de jambe à mi-temps.",cues:["Bassin bien horizontal, il ne penche pas","Pousse dans le talon","Serre le fessier en haut"],easy:"Pont classique à deux jambes",hard:"Pause de 2 s en haut"},
+  upDown:{name:"Planche haute-basse",desc:"En gainage sur les avant-bras, monte sur une main puis l'autre pour arriver en position de pompe bras tendus, puis redescends un bras après l'autre. Alterne le bras qui commence.",cues:["Bassin stable, il ne se balance pas","Pieds écartés pour plus de stabilité","Ventre serré"],easy:"Sur les genoux",hard:"Pieds serrés, plus vite"},
+  inchworm:{name:"Inchworm (la chenille)",desc:"Debout, penche-toi pour poser les mains au sol, puis avance les mains jusqu'à la position de pompe. Reviens en marchant avec les mains vers les pieds, puis redresse-toi.",cues:["Jambes le plus tendues possible","Corps gainé en position planche","Mouvement fluide"],easy:"Genoux pliés pour poser les mains",hard:"Ajoute une pompe en position planche"},
+  deadBug:{name:"Dead bug",desc:"Allongé sur le dos, bras tendus vers le plafond, genoux pliés à 90° au-dessus des hanches. Tends lentement un bras derrière toi et la jambe opposée vers l'avant sans toucher le sol, reviens et alterne.",cues:["Bas du dos plaqué au sol en permanence","Mouvement lent","Souffle en allongeant"],easy:"Bouge seulement les jambes",hard:"Plus lent, ou tiens 2 s en extension"},
+  hollow:{name:"Hollow hold",desc:"Allongé sur le dos, décolle les épaules et les jambes tendues du sol, bras tendus derrière la tête : le corps forme une banane. Tiens la position.",cues:["Bas du dos collé au sol","Plus les jambes sont basses, plus c'est dur","Respire calmement"],easy:"Genoux pliés, bras le long du corps",hard:"Jambes et bras plus bas"},
+  stFessier:{sides:true,name:"Étirement fessiers",desc:"Allongé sur le dos, pose la cheville droite sur le genou gauche, puis tire la cuisse gauche vers toi. 15 s par côté.",cues:["Tête et épaules au sol","Pousse doucement le genou croisé vers l'extérieur","Respire profondément"],easy:"Garde le pied au sol",hard:"—"},
+  stEpaule:{sides:true,name:"Étirement épaules",desc:"Ramène un bras tendu devant la poitrine et tire-le doucement avec l'autre main. 15 s par bras.",cues:["Épaule basse","Le bras reste à hauteur d'épaule","Ne tourne pas le buste"],easy:"Tire moins fort",hard:"—"},
+  chatVache:{name:"Chat-vache",desc:"À quatre pattes, mains sous les épaules, genoux sous les hanches. En inspirant, creuse le dos et lève la tête ; en expirant, arrondis le dos en rentrant le menton. Enchaîne lentement au rythme de ta respiration.",cues:["Le mouvement part du bassin","Bras tendus, épaules loin des oreilles","Respiration lente et ample"],easy:"Amplitude réduite",hard:"Plus lent, en marquant chaque position"},
+  birdDog:{name:"Bird dog",desc:"À quatre pattes, tends lentement un bras devant toi et la jambe opposée derrière, jusqu'à les aligner avec le dos. Tiens 2 s, reviens, puis change de côté.",cues:["Dos plat : imagine un verre d'eau posé dessus","Bassin qui ne bascule pas","Regard vers le sol"],easy:"Seulement la jambe, ou seulement le bras",hard:"Ramène coude et genou sous le ventre entre deux"},
+  chienTeteBas:{name:"Chien tête en bas",desc:"Depuis la position à quatre pattes, pousse dans les mains et monte les fesses vers le plafond : le corps forme un V inversé. Pédale doucement en pliant un genou puis l'autre.",cues:["Dos long : plie les genoux si besoin","Pousse le sol avec les mains","Talons qui descendent vers le sol"],easy:"Genoux bien pliés",hard:"Jambes tendues, talons au sol"},
+  fenteBasse:{sides:true,name:"Fente basse",desc:"Un pied devant, genou arrière posé au sol. Avance doucement le bassin vers l'avant jusqu'à sentir l'étirement à l'avant de la hanche arrière, bras levés. Change de côté à mi-temps.",cues:["Genou avant au-dessus de la cheville","Bassin qui descend, buste droit","Coussin sous le genou si besoin"],easy:"Mains sur la cuisse avant",hard:"Bras tendus au-dessus de la tête, buste légèrement en arrière"},
+  pigeon:{sides:true,name:"Pigeon",desc:"Depuis la position à quatre pattes, ramène un genou vers la main du même côté et pose le tibia au sol devant toi, l'autre jambe tendue derrière. Redresse-toi puis penche-toi doucement vers l'avant. Change de côté à mi-temps.",cues:["Bassin bien de face","Pas de douleur au genou : sinon, fais l'étirement allongé","Relâche à chaque expiration"],easy:"Coussin sous la fesse, ou étirement fessier allongé",hard:"Buste posé vers l'avant, avant-bras au sol"},
+  torsion:{sides:true,name:"Torsion allongée",desc:"Allongé sur le dos, bras en croix, genoux pliés. Laisse tomber doucement les genoux d'un côté et tourne la tête de l'autre. Change de côté à mi-temps.",cues:["Les deux épaules restent au sol","Relâche le bas du dos","Respire dans le ventre"],easy:"Coussin sous les genoux",hard:"Jambe du dessus tendue"},
+  papillon:{name:"Papillon",desc:"Assis, plantes des pieds l'une contre l'autre, genoux ouverts sur les côtés. Tiens tes pieds, dos droit, et laisse les genoux descendre doucement ; penche-toi un peu vers l'avant si c'est confortable.",cues:["Dos long, pas arrondi","Ne force pas sur les genoux","Expire pour descendre un peu plus"],easy:"Pieds plus éloignés du bassin",hard:"Penche le buste vers l'avant"},
+  cobra:{name:"Cobra",desc:"Allongé sur le ventre, mains sous les épaules. Pousse doucement pour décoller la poitrine en gardant le bassin au sol, épaules basses. Tiens quelques respirations puis redescends.",cues:["Bassin collé au sol","Épaules loin des oreilles","Coudes légèrement pliés"],easy:"Sphinx : appui sur les avant-bras",hard:"Bras plus tendus, si le dos est à l'aise"},
+  aiguille:{sides:true,name:"Fil de l'aiguille",desc:"À quatre pattes, ouvre un bras vers le plafond en tournant le buste, puis passe-le sous ton corps en posant l'épaule et la tempe au sol. Alterne lentement les deux mouvements. Change de côté à mi-temps.",cues:["Hanches au-dessus des genoux","Suis ta main du regard","Mouvement lent, respiré"],easy:"Amplitude réduite",hard:"Tiens 3 respirations en bas"},
+  squatProfond:{name:"Squat profond",desc:"Pieds écartés, pointes ouvertes, descends le plus bas possible et reste en bas, mains jointes devant la poitrine, coudes qui poussent doucement les genoux vers l'extérieur.",cues:["Talons au sol si possible","Dos le plus droit possible","Balance-toi doucement d'un pied sur l'autre"],easy:"Talons surélevés (livre, coussin) ou tiens-toi à un meuble",hard:"Bras tendus au-dessus de la tête"},
+  inclinaisonLat:{name:"Inclinaison latérale",desc:"Debout, bras au-dessus de la tête, penche-toi lentement d'un côté pour étirer le flanc, reviens au centre, puis de l'autre côté.",cues:["Ne penche pas vers l'avant","Grandis-toi avant de t'incliner","Respire dans le flanc étiré"],easy:"Une main sur la hanche",hard:"Tiens 3 respirations de chaque côté"},
+  respiration:{name:"Respiration allongée",desc:"Allongé sur le dos, bras le long du corps, yeux fermés. Inspire par le nez sur 4 temps en gonflant le ventre, expire lentement sur 6 temps. Relâche tout.",cues:["Le ventre monte, la poitrine bouge peu","Expiration plus longue que l'inspiration","Relâche mâchoire et épaules"],easy:"—",hard:"—",cd:60},
+  stQuad:{sides:true,name:"Étirement quadriceps",desc:"Debout, attrape ton pied derrière toi et rapproche le talon de la fesse. 15 s par jambe.",cues:["Genoux serrés","Bassin légèrement basculé vers l'avant","Appuie-toi à un mur si besoin"],easy:"Allongé sur le côté",hard:"—"},
+  stIschio:{name:"Étirement ischios",desc:"Jambes tendues, penche le buste vers l'avant, dos droit, en direction des pieds.",cues:["Penche depuis les hanches","Genoux souples","Expire pour aller un peu plus loin"],easy:"Une jambe à la fois",hard:"—"},
+  stPec:{name:"Étirement pectoraux",desc:"Mains jointes dans le dos, bras tendus, ouvre la poitrine et éloigne doucement les mains du dos.",cues:["Épaules basses","Regard devant","Respire amplement"],easy:"Une main contre un cadre de porte",hard:"—"},
+  stDos:{name:"Posture de l'enfant",desc:"À genoux, assieds-toi sur les talons et allonge les bras devant toi au sol, front posé. Relâche tout le dos.",cues:["Laisse les épaules descendre","Respire dans le dos","Écarte les genoux si c'est plus confortable"],easy:"Coussin sous le front",hard:"—"}
+};
+
+// ================= THÈMES & NIVEAUX =================
+// Chaque thème = des "créneaux" (types de mouvement). À chaque tirage, un exercice est pioché par créneau
+// parmi ceux faisables avec le matériel coché.
+const THEMES={
+  full:{name:"Full body",desc:"Tout le corps, équilibré",slots:[
+    ["squat","squatSumo","gobletSquat","thruster"],
+    ["pompes","pompesDiamant","upDown","floorPress","dips","pressKb"],
+    ["fentes","fentesArriere","fentesLat","fentesHalteres","bulgare","stepUp"],
+    ["pont","pontUneJambe","swing","sdtKb"],
+    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions"],
+    ["mountain","burpees","jacks","inchworm","corde","skaters"],
+    ["crunch","planche","deadBug","hollow","planteLat","velo","russianTwist"]],
+    cool:[["stQuad","stIschio"],["stFessier","stIschio"],["stPec","stEpaule"],["stDos"]]},
+  haut:{name:"Haut du corps",desc:"Pecs, épaules, bras, dos",slots:[
+    ["pompes","upDown","floorPress"],
+    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions"],
+    ["pike","pressKb","elevLat","pullApart"],
+    ["pompesDiamant","dips"],
+    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","pullApart"],
+    ["taps","inchworm","curl","curlElastique"],
+    ["planche","planteLat","hollow","taps"]],
+    cool:[["stPec"],["stEpaule"],["stDos"],["stIschio","stQuad"]]},
+  bas:{name:"Bas du corps",desc:"Cuisses, fessiers, mollets",slots:[
+    ["squat","squatSumo","gobletSquat"],
+    ["fentes","fentesArriere","fentesHalteres","bulgare"],
+    ["pont","pontUneJambe","swing","sdtKb"],
+    ["fentesLat","marcheLat","stepUp","fentesArriere"],
+    ["chaise","mollets"],
+    ["squatSaute","fentesSautees","skaters","swing"]],
+    cool:[["stQuad"],["stIschio"],["stFessier"],["stDos"]]},
+  abdos:{name:"Abdos & gainage",desc:"Sangle abdominale, lombaires",slots:[
+    ["crunch","velo","russianTwist"],
+    ["planche","hollow","upDown"],
+    ["planteLat","russianTwist","velo"],
+    ["releves","genouxSuspendu","deadBug"],
+    ["superman","pont"],
+    ["mountain","inchworm","upDown"],
+    ["hollow","deadBug","crunch","planche"]],
+    cool:[["stDos"],["stIschio"],["stFessier","stPec"],["stQuad"]]},
+  stretch:{name:"Étirements & gainage doux",desc:"Mobilité, souplesse, gainage tranquille",flow:true,
+    warm:[["bras"],["hanches"],["inclinaisonLat"]],
+    slots:[["chatVache"],["birdDog"],["chienTeteBas"],["fenteBasse"],["planche","upDown"],["pigeon","stFessier"],["planteLat"],["cobra"],["deadBug","hollow","pont"],["torsion"],["squatProfond","papillon"],["aiguille","stEpaule"],["superman","birdDog","pontUneJambe"],["stIschio","papillon"]],
+    cool:[["stDos"],["respiration"]]},
+  cardio:{name:"Cardio",desc:"Ça monte dans les tours",slots:[
+    ["jacks","corde","talons"],
+    ["squatSaute","fentesSautees","swing","thruster"],
+    ["mountain","upDown","inchworm"],
+    ["talons","skaters","stepUp","corde"],
+    ["burpees","thruster","squatSaute"],
+    ["skaters","jacks","fentesSautees","mountain"]],
+    cool:[["stQuad"],["stIschio"],["stFessier","stPec"],["stDos"]]}
+};
+const LEVELS={
+  doux:{name:"Doux",desc:"Reprise ou petite forme",work:30,rest:30,rounds:2,rr:60,f:1,rec:"easy"},
+  normal:{name:"Normal",desc:"La séance classique",work:40,rest:20,rounds:3,rr:90,f:2,rec:null},
+  intense:{name:"Intense",desc:"Grosse motivation",work:45,rest:15,rounds:4,rr:60,f:3,rec:"hard"}
+};
+const FLOW={doux:{hold:45},normal:{hold:60},intense:{hold:75}};
+const EQUIP={chair:"Chaise / banc",kb:"Kettlebell",db:"Haltères",band:"Élastique",bar:"Barre de traction",rope:"Corde à sauter"};
+const EQSHORT={chair:"chaise",kb:"KB",db:"haltères",band:"élastique",bar:"barre",rope:"corde"};
+const WARM_SLOTS=[["talons","jacks","corde"],["jacks","talons","corde"],["bras"],["hanches"],["squatLent","inchworm"]];
+
+// Tirage pondéré : le matériel coché est favorisé, les exercices de la séance précédente un peu moins probables
+function pick(cands,used,eq,recent){
+  const ok=cands.filter(k=>EX[k]&&!used.has(k)&&(!EX[k].eq||eq[EX[k].eq]));
+  if(!ok.length)return null;
+  const w=ok.map(k=>(EX[k].eq?2.2:1)*(recent.has(k)?.35:1));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i];}
+  return ok[ok.length-1];
+}
+function draw(th,eq,recent){
+  recent=recent||new Set();
+  const used=new Set(),circuit=[],warm=[],cool=[];
+  THEMES[th].slots.forEach(s=>{const k=pick(s,used,eq,recent);if(k){used.add(k);circuit.push(k);}});
+  const wu=new Set();(THEMES[th].warm||WARM_SLOTS).forEach(s=>{const k=pick(s,wu,eq,new Set());if(k){wu.add(k);warm.push(k);}});
+  const cu=new Set();THEMES[th].cool.forEach(s=>{const k=pick(s,cu,eq,new Set());if(k){cu.add(k);cool.push(k);}});
+  return {circuit,warm,cool,flow:!!THEMES[th].flow};
+}
+function build(d,lv){
+  const L=LEVELS[lv],c=d.circuit,st=[];
+  st.push({type:"prep",dur:10,ex:d.warm[0],label:"Prépare-toi"});
+  d.warm.forEach(k=>st.push({type:"warm",dur:60,ex:k,label:"Échauffement"}));
+  if(d.flow){
+    const F=FLOW[lv];
+    c.forEach(k=>{st.push({type:"rest",dur:10,ex:k,label:"Mise en place"});st.push({type:"flow",dur:F.hold,ex:k,label:"Position"});});
+    st.push({type:"rest",dur:10,ex:d.cool[0],label:"Mise en place"});
+    d.cool.forEach(k=>st.push({type:"stretch",dur:EX[k].cd||30,ex:k,label:"Retour au calme"}));
+    return st;
+  }
+  for(let r=1;r<=L.rounds;r++){
+    c.forEach((k,i)=>{
+      if(r===1&&i===0) st.push({type:"rest",dur:20,ex:k,label:"Transition",round:r});
+      st.push({type:"work",dur:L.work,ex:k,label:"Effort",round:r});
+      if(i<c.length-1) st.push({type:"rest",dur:L.rest,ex:c[i+1],label:"Récup",round:r});
+    });
+    if(r<L.rounds) st.push({type:"rest",dur:L.rr,ex:c[0],label:"Pause entre tours",round:r});
+  }
+  st.push({type:"rest",dur:20,ex:d.cool[0],label:"Transition"});
+  d.cool.forEach(k=>st.push({type:"stretch",dur:EX[k].cd||30,ex:k,label:"Retour au calme"}));
+  return st;
+}
+const totalOf=st=>st.reduce((a,s)=>a+s.dur,0);
+
+// ================= ANIMATIONS =================
+const BASE={R:[80,104],head:[80,18],S:[80,30],E:[80,45],H:[81,60],E2:[80,45],H2:[81,60],P:[80,60],K:[80,80],F:[81,100],K2:[80,80],F2:[81,100]};
+const po=o=>{const p=Object.assign({},BASE,o);if(o.E&&!o.E2)p.E2=o.E;if(o.H&&!o.H2)p.H2=o.H;if(o.K&&!o.K2)p.K2=o.K;if(o.F&&!o.F2)p.F2=o.F;return p};
+const mirror=p=>{const m={},sw={E:"E2",H:"H2",K:"K2",F:"F2",E2:"E",H2:"H",K2:"K",F2:"F"};for(const k in p){m[sw[k]||k]=[160-p[k][0],p[k][1]]}return m};
+const up=(p,d)=>{const m={};for(const k in p)m[k]=[p[k][0],p[k][1]-d];return m};
+const sqA=po({E:[92,32],H:[104,32]}), sqB=po({head:[86,37],S:[82,48],E:[96,48],H:[108,47],P:[66,74],K:[86,79],F:[81,100]});
+const PL={head:[121,66],S:[110,70],E:[110,85],H:[110,100],P:[75,82]};
+const plHigh=po({head:[121,66],S:[110,70],E:[110,85],H:[110,100],P:[75,84],K:[57,91],F:[40,98]});
+const circ=fn=>Array.from({length:8},(_,i)=>fn(i/8*2*Math.PI));
+const crouch=po({head:[98,54],S:[92,62],E:[98,80],H:[102,100],P:[70,80],K:[88,78],F:[81,100]});
+const skA=po({head:[68,28],S:[69,40],P:[66,68],K:[62,84],F:[60,100],K2:[74,86],F2:[86,96],E:[78,50],H:[88,56],E2:[62,50],H2:[54,58]});
+const QD={head:[114,68],S:[104,72],E:[104,86],H:[104,100],E2:[104,86],H2:[104,100],P:[72,80],K:[72,100],F:[50,100],K2:[72,100],F2:[50,100]};
+const INC=po({E:[76,18],H:[78,4],E2:[84,18],H2:[82,4],K:[77,80],F:[76,100],K2:[83,80],F2:[84,100]});
+const INCL=po({head:[71,21],S:[75,32],E:[66,20],H:[60,8],E2:[72,18],H2:[64,7],K:[77,80],F:[76,100],K2:[83,80],F2:[84,100]});
+const fLat0=po({E:[74,42],H:[80,48],K:[74,80],F:[70,100],K2:[86,80],F2:[90,100]});
+const fLatL=po({head:[70,36],S:[72,48],E:[66,58],H:[80,62],E2:[86,58],H2:[80,62],P:[72,76],K:[62,86],F:[58,100],K2:[86,88],F2:[100,100]});
+const ANIM={
+  squat:{f:[sqA,sqB],p:2.2},
+  squatLent:{f:[sqA,sqB],p:4},
+  pompes:{f:[plHigh,po({head:[121,84],S:[110,88],E:[99,93],H:[110,100],P:[75,92],K:[57,95],F:[40,98]})],p:2.2},
+  fentes:{f:[po({E:[70,46],H:[78,60]}),po({head:[80,36],S:[80,48],E:[70,64],H:[78,78],P:[80,78],K:[100,79],F:[101,100],K2:[76,98],F2:[57,100]})],p:2.4},
+  pont:{f:[po({head:[28,92],S:[42,97],E:[56,99],H:[70,100],P:[72,98],K:[88,80],F:[100,100]}),po({head:[28,92],S:[42,96],E:[56,99],H:[70,100],P:[72,80],K:[92,76],F:[100,100]})],p:2.2},
+  mountain:{f:[po(Object.assign({},PL,{K:[57,90],F:[40,98],K2:[92,90],F2:[78,97]})),po(Object.assign({},PL,{K2:[57,90],F2:[40,98],K:[92,90],F:[78,97]}))],p:.8},
+  crunch:{f:[po({head:[28,92],S:[42,97],E:[40,86],H:[30,88],P:[72,98],K:[88,80],F:[100,100]}),po({head:[42,76],S:[50,85],E:[52,72],H:[42,78],P:[72,98],K:[88,80],F:[100,100]})],p:2},
+  planche:{f:[po({head:[121,74],S:[110,79],E:[110,98],H:[126,98],P:[75,88],K:[57,93],F:[40,98]}),po({head:[121,73],S:[110,78],E:[110,98],H:[126,98],P:[75,87],K:[57,93],F:[40,98]})],p:3},
+  talons:{f:[po({head:[80,16],S:[80,28],P:[80,58],K:[96,64],F:[93,84],K2:[80,79],F2:[81,99],E:[74,43],H:[70,55],E2:[88,42],H2:[96,34]}),po({head:[80,16],S:[80,28],P:[80,58],K2:[96,64],F2:[93,84],K:[80,79],F:[81,99],E2:[74,43],H2:[70,55],E:[88,42],H:[96,34]})],p:.8},
+  jacks:{f:[po({E:[73,43],H:[70,57],E2:[87,43],H2:[90,57],K:[77,80],F:[76,100],K2:[83,80],F2:[84,100]}),po({head:[80,16],S:[80,28],P:[80,58],E:[68,20],H:[62,8],E2:[92,20],H2:[98,8],K:[72,79],F:[64,100],K2:[88,79],F2:[96,100]})],p:1},
+  bras:{f:circ(a=>po({E:[66+3*Math.cos(a),31+3*Math.sin(a)],H:[53+7*Math.cos(a),31+7*Math.sin(a)],E2:[94-3*Math.cos(a),31+3*Math.sin(a)],H2:[107-7*Math.cos(a),31+7*Math.sin(a)],K:[77,80],F:[76,100],K2:[83,80],F2:[84,100]})),p:2,lin:true},
+  hanches:{f:circ(a=>{const d=5*Math.cos(a),h=2*Math.sin(a);return po({head:[80-d*.3,18],S:[80-d*.3,30],P:[80+d,60+h],E:[70+d*.6,46],H:[75+d,58+h],E2:[90+d*.6,46],H2:[85+d,58+h],K:[76,80],F:[75,100],K2:[84,80],F2:[85,100]})}),p:3,lin:true},
+  dips:{f:[po({head:[73,30],S:[72,42],E:[71,56],H:[70,70],P:[78,72],K:[98,76],F:[100,100]}),po({head:[75,46],S:[73,58],E:[58,60],H:[70,70],P:[80,88],K:[98,82],F:[100,100]})],p:2.2,prop:[[46,70,72,70],[48,70,48,103],[70,70,70,103],[48,70,48,40]]},
+  superman:{f:[po({head:[112,95],S:[100,99],E:[115,99],H:[130,99],P:[70,99],K:[50,99],F:[30,99]}),po({head:[110,89],S:[98,95],E:[112,88],H:[126,83],P:[70,99],K:[50,96],F:[30,91]})],p:2.6},
+  taps:{f:[po(Object.assign({},PL,{K:[57,91],F:[40,98],P:[75,84],E2:[116,88],H2:[100,78]})),po(Object.assign({},PL,{K:[57,91],F:[40,98],P:[75,84],E:[116,88],H:[100,78]}))],p:1.6},
+  pike:{f:[po({P:[72,62],K:[60,82],F:[48,100],S:[96,82],E:[102,91],H:[108,100],head:[104,88]}),po({P:[72,62],K:[60,82],F:[48,100],S:[92,90],E:[100,86],H:[108,100],head:[98,98]})],p:2.4},
+  chaise:{f:[po({head:[65,36],S:[64,48],P:[64,76],K:[86,76],F:[86,100],E:[76,50],H:[90,50]}),po({head:[65,35],S:[64,47],P:[64,76],K:[86,76],F:[86,100],E:[76,49],H:[90,49]})],p:3,prop:[[59,6,59,103]]},
+  fentesLat:{f:[fLat0,fLatL,fLat0,mirror(fLatL)],p:4},
+  mollets:{f:[po({E:[70,46],H:[78,60],F:[83,100]}),po({head:[80,10],S:[80,22],E:[70,38],H:[78,52],P:[80,52],K:[80,72],F:[83,93]})],p:2.2},
+  planteLat:{f:[po({head:[119,76],S:[108,80],E:[108,100],H:[122,100],E2:[108,66],H2:[108,52],P:[74,90],K:[57,95],F:[40,100]}),po({head:[119,77],S:[108,81],E:[108,100],H:[122,100],E2:[108,67],H2:[108,53],P:[74,93],K:[57,97],F:[40,100]})],p:3},
+  releves:{f:[po({head:[28,92],S:[42,97],E:[56,99],H:[70,100],P:[72,98],K:[92,96],F:[112,94]}),po({head:[28,92],S:[42,97],E:[56,99],H:[70,100],P:[72,98],K:[76,78],F:[80,58]})],p:2.8},
+  velo:{f:[po({head:[38,80],S:[47,88],E:[54,74],H:[40,79],P:[72,98],K:[78,78],F:[96,80],K2:[92,92],F2:[112,90]}),po({head:[38,80],S:[47,88],E:[54,74],H:[40,79],P:[72,98],K2:[78,78],F2:[96,80],K:[92,92],F:[112,90]})],p:1.6},
+  burpees:{f:[po({}),crouch,plHigh,crouch,up(po({E:[88,19],H:[96,9],E2:[88,19],H2:[96,9]}),6)],p:3},
+  squatSaute:{f:[sqB,up(po({E:[90,22],H:[100,14]}),8)],p:1.2},
+  skaters:{f:[skA,mirror(skA)],p:1.4},
+  pompesDiamant:{f:[plHigh,po({head:[121,84],S:[110,88],E:[104,96],H:[110,100],P:[75,92],K:[57,95],F:[40,98]})],p:2.2},
+  swing:{f:[po({head:[103,38],S:[94,44],E:[93,59],H:[90,72],P:[70,62],K:[80,81],F:[81,100]}),po({E:[95,31],H:[110,32]})],p:1.6,tool:[["kb","H"]]},
+  gobletSquat:{f:[po({E:[88,44],H:[90,36]}),po({head:[86,37],S:[82,48],E:[90,60],H:[92,52],P:[66,74],K:[86,79],F:[81,100]})],p:2.6,tool:[["kb","H"]]},
+  rowingKb:{f:[po({head:[108,47],S:[98,52],E:[98,66],H:[98,80],P:[72,60],K:[82,80],F:[81,100]}),po({head:[108,47],S:[98,52],E:[84,48],H:[94,60],P:[72,60],K:[82,80],F:[81,100]})],p:2.2,tool:[["kb","H"]]},
+  pressKb:{f:[po({E:[88,42],H:[86,28]}),po({E:[83,15],H:[84,1]})],p:2.2,tool:[["kb","H"]]},
+  sdtKb:{f:[po({H:[84,62],E:[82,46]}),po({head:[108,46],S:[98,50],E:[98,64],H:[96,78],P:[72,60],K:[80,80],F:[81,100]})],p:2.6,tool:[["kb","H"]]},
+  russianTwist:{f:[po({head:[55,59],S:[60,70],E:[72,82],H:[82,74],P:[72,96],K:[90,80],F:[104,90]}),po({head:[55,59],S:[60,70],E:[66,84],H:[62,84],P:[72,96],K:[90,80],F:[104,90]})],p:1.6,tool:[["kb","H"]]},
+  floorPress:{f:[po({head:[28,92],S:[42,97],E:[50,99],H:[52,86],P:[72,98],K:[88,80],F:[100,100]}),po({head:[28,92],S:[42,97],E:[44,86],H:[44,72],P:[72,98],K:[88,80],F:[100,100]})],p:2.2,tool:[["db","H"]]},
+  rowingHaltere:{f:[po({head:[108,47],S:[98,52],E:[98,66],H:[98,80],E2:[96,62],H2:[94,72],P:[72,60],K:[82,80],F:[81,100]}),po({head:[108,47],S:[98,52],E:[84,48],H:[94,60],E2:[96,62],H2:[94,72],P:[72,60],K:[82,80],F:[81,100]})],p:2.2,tool:[["db","H"]]},
+  curl:{f:[po({}),po({E:[80,45],H:[93,36]})],p:2.2,tool:[["db","H"]]},
+  elevLat:{f:[po({E:[73,43],H:[70,57],E2:[87,43],H2:[90,57],K:[77,80],F:[76,100],K2:[83,80],F2:[84,100]}),po({E:[66,32],H:[52,33],E2:[94,32],H2:[108,33],K:[77,80],F:[76,100],K2:[83,80],F2:[84,100]})],p:2.4,tool:[["db","H"],["db","H2"]]},
+  fentesHalteres:{f:[po({}),po({head:[80,36],S:[80,48],E:[80,63],H:[81,78],P:[80,78],K:[100,79],F:[101,100],K2:[76,98],F2:[57,100]})],p:2.4,tool:[["db","H"]]},
+  thruster:{f:[po({head:[86,37],S:[82,48],E:[90,56],H:[88,44],P:[66,74],K:[86,79],F:[81,100]}),po({E:[83,15],H:[84,1]})],p:2,tool:[["db","H"]]},
+  tirageElastique:{f:[po({E:[95,38],H:[110,40]}),po({E:[70,44],H:[86,40]})],p:2.2,tool:[["band","H",[134,40]]],prop:[[136,8,136,103]]},
+  pullApart:{f:[po({E:[73,32],H:[78,32],E2:[87,32],H2:[82,32],K:[77,80],F:[76,100],K2:[83,80],F2:[84,100]}),po({E:[66,31],H:[52,32],E2:[94,31],H2:[108,32],K:[77,80],F:[76,100],K2:[83,80],F2:[84,100]})],p:2.2,tool:[["bandJ","H","H2"]]},
+  curlElastique:{f:[po({}),po({E:[80,45],H:[93,36]})],p:2.2,tool:[["bandJ","F","H"]]},
+  marcheLat:{f:[po({head:[80,26],S:[80,38],E:[70,52],H:[74,64],E2:[90,52],H2:[86,64],P:[80,66],K:[70,82],F:[66,100],K2:[90,82],F2:[94,100]}),po({head:[86,26],S:[86,38],E:[76,52],H:[80,64],E2:[96,52],H2:[92,64],P:[86,66],K:[80,82],F:[78,100],K2:[94,82],F2:[96,100]})],p:1.2,tool:[["bandJ","K","K2"]]},
+  tractions:{f:[po({head:[82,23],H:[82,6],E:[81,20],S:[80,34],P:[80,64],K:[81,84],F:[71,98]}),po({head:[84,3],H:[82,6],E:[72,16],S:[80,20],P:[80,50],K:[81,70],F:[71,84]})],p:2.6,prop:[[56,6,108,6]]},
+  genouxSuspendu:{f:[po({head:[82,23],H:[82,6],E:[81,20],S:[80,34],P:[80,64],K:[81,84],F:[78,100]}),po({head:[82,23],H:[82,6],E:[81,20],S:[80,34],P:[80,62],K:[98,58],F:[100,78]})],p:2.4,prop:[[56,6,108,6]]},
+  corde:{f:[po({E:[84,46],H:[90,58],R:[82,108]}),up(po({E:[84,46],H:[90,58],R:[40,60]}),4),po({E:[84,46],H:[90,58],R:[80,-6]}),po({E:[84,46],H:[90,58],R:[122,60]})],p:.9,lin:true,tool:[["rope"]]},
+  stepUp:{f:[po({K:[94,68],F:[100,86]}),po({head:[98,4],S:[98,16],E:[98,31],H:[99,46],E2:[98,31],H2:[99,46],P:[98,46],K:[98,66],F:[100,86],K2:[94,66],F2:[90,84]})],p:2.6,prop:[[92,86,120,86],[94,86,94,103],[118,86,118,103]]},
+  bulgare:{f:[po({head:[76,18],S:[76,30],E:[76,45],H:[77,60],P:[76,60],K:[82,80],F:[86,100],K2:[64,76],F2:[48,76]}),po({head:[78,32],S:[78,44],E:[78,58],H:[80,72],P:[76,74],K:[94,76],F:[92,100],K2:[68,92],F2:[48,76]})],p:2.6,prop:[[34,76,60,76],[36,76,36,103],[58,76,58,103]]},
+  squatSumo:{f:[po({E:[74,42],H:[80,46],E2:[86,42],H2:[80,46],K:[74,80],F:[69,100],K2:[86,80],F2:[91,100]}),po({head:[80,34],S:[80,46],P:[80,74],E:[73,56],H:[80,60],E2:[87,56],H2:[80,60],K:[64,82],F:[68,100],K2:[96,82],F2:[92,100]})],p:2.4},
+  fentesArriere:{f:[po({E:[70,46],H:[78,60]}),po({head:[82,36],S:[82,48],E:[72,64],H:[80,78],P:[82,78],K:[100,79],F:[90,100],K2:[70,97],F2:[52,100]})],p:2.4},
+  fentesSautees:{f:[po({head:[80,36],S:[80,48],P:[80,78],K:[100,79],F:[101,100],K2:[76,98],F2:[57,100],E:[92,56],H:[100,48],E2:[70,60],H2:[64,72]}),up(po({E:[86,40],H:[92,30],E2:[74,40],H2:[68,30]}),6),po({head:[80,36],S:[80,48],P:[80,78],K2:[100,79],F2:[101,100],K:[76,98],F:[57,100],E2:[92,56],H2:[100,48],E:[70,60],H:[64,72]}),up(po({E:[86,40],H:[92,30],E2:[74,40],H2:[68,30]}),6)],p:2},
+  pontUneJambe:{f:[po({head:[28,92],S:[42,97],E:[56,99],H:[70,100],P:[72,98],K:[88,80],F:[100,100],K2:[90,90],F2:[108,84]}),po({head:[28,92],S:[42,96],E:[56,99],H:[70,100],P:[72,80],K:[92,76],F:[100,100],K2:[92,74],F2:[110,68]})],p:2.4},
+  upDown:{f:[po({head:[121,74],S:[110,79],E:[110,98],H:[126,98],P:[75,88],K:[57,93],F:[40,98]}),plHigh],p:2},
+  inchworm:{f:[po({R:[46,104],head:[46,18],S:[46,30],E:[46,45],H:[47,60],P:[46,60],K:[46,80],F:[47,100]}),po({head:[72,90],S:[66,80],E:[64,90],H:[62,100],P:[46,60],K:[46,80],F:[47,100]}),po({head:[127,68],S:[116,72],E:[116,86],H:[116,100],P:[82,86],K:[64,93],F:[47,100]}),po({head:[72,90],S:[66,80],E:[64,90],H:[62,100],P:[46,60],K:[46,80],F:[47,100]})],p:5},
+  deadBug:{f:[po({head:[28,92],S:[42,97],E:[44,86],H:[44,72],P:[72,98],K:[74,80],F:[92,80]}),po({head:[28,92],S:[42,97],E:[32,90],H:[18,92],E2:[44,86],H2:[44,72],P:[72,98],K:[92,92],F:[112,94],K2:[74,80],F2:[92,80]}),po({head:[28,92],S:[42,97],E:[44,86],H:[44,72],P:[72,98],K:[74,80],F:[92,80]}),po({head:[28,92],S:[42,97],E2:[32,90],H2:[18,92],E:[44,86],H:[44,72],P:[72,98],K2:[92,92],F2:[112,94],K:[74,80],F:[92,80]})],p:4.5},
+  hollow:{f:[po({head:[34,84],S:[44,90],E:[32,84],H:[20,80],P:[72,98],K:[92,94],F:[112,88]}),po({head:[34,85],S:[44,91],E:[32,85],H:[20,81],P:[72,98],K:[92,95],F:[112,89]})],p:3},
+  stFessier:{f:[po({head:[28,92],S:[42,97],E:[60,90],H:[80,84],P:[72,98],K:[86,80],F:[98,100],K2:[90,72],F2:[84,82]}),po({head:[28,92],S:[42,97],E:[60,89],H:[79,82],P:[72,98],K:[84,78],F:[96,96],K2:[88,70],F2:[82,80]})],p:4},
+  stEpaule:{f:[po({E:[94,32],H:[76,34],E2:[86,40],H2:[90,34]}),po({E:[93,31],H:[74,34],E2:[85,40],H2:[89,33]})],p:4},
+  chatVache:{f:[po(Object.assign({},QD,{head:[116,60],S:[104,74],P:[72,80]})),po(Object.assign({},QD,{head:[110,84],S:[104,70],P:[72,77]}))],p:5},
+  birdDog:{f:[po(QD),po(Object.assign({},QD,{E2:[116,70],H2:[130,68],K2:[54,78],F2:[34,76]})),po(QD),po(Object.assign({},QD,{E:[116,70],H:[130,68],K:[54,78],F:[34,76]}))],p:6},
+  chienTeteBas:{f:[po({head:[100,90],S:[92,82],E:[101,91],H:[110,100],P:[66,58],K:[55,79],F:[44,100],K2:[57,78],F2:[46,97]}),po({head:[100,90],S:[92,82],E:[101,91],H:[110,100],P:[66,58],K:[57,78],F:[46,97],K2:[55,79],F2:[44,100]})],p:3},
+  fenteBasse:{f:[po({head:[78,42],S:[78,54],E:[80,40],H:[81,26],P:[78,84],K:[100,78],F:[102,100],K2:[64,100],F2:[44,100]}),po({head:[82,46],S:[82,58],E:[84,44],H:[85,30],P:[82,88],K:[100,78],F:[102,100],K2:[64,100],F2:[44,100]})],p:5},
+  pigeon:{f:[po({head:[76,50],S:[76,62],E:[88,80],H:[96,100],P:[74,92],K:[98,98],F:[84,100],K2:[54,98],F2:[34,100]}),po({head:[112,90],S:[102,86],E:[112,96],H:[124,100],P:[74,92],K:[98,98],F:[84,100],K2:[54,98],F2:[34,100]})],p:6},
+  torsion:{f:[po({head:[28,92],S:[42,97],E:[56,99],H:[70,100],P:[72,98],K:[86,80],F:[98,100]}),po({head:[27,95],S:[42,97],E:[56,99],H:[70,100],P:[72,98],K:[92,94],F:[104,100]})],p:6},
+  papillon:{f:[po({head:[72,54],S:[72,66],E:[80,80],H:[86,96],P:[70,96],K:[92,84],F:[86,98]}),po({head:[88,62],S:[82,72],E:[84,84],H:[87,96],P:[70,96],K:[94,90],F:[86,98]})],p:5},
+  cobra:{f:[po({head:[112,96],S:[100,99],E:[96,90],H:[104,100],P:[70,99],K:[50,99],F:[30,99]}),po({head:[106,66],S:[98,76],E:[102,88],H:[104,100],P:[70,99],K:[50,99],F:[30,99]})],p:5},
+  aiguille:{f:[po(Object.assign({},QD,{E2:[104,60],H2:[104,46]})),po(Object.assign({},QD,{head:[96,94],S:[100,88],E:[104,94],E2:[90,96],H2:[76,99]}))],p:5},
+  squatProfond:{f:[po({head:[84,50],S:[80,62],E:[92,76],H:[88,66],P:[74,90],K:[92,78],F:[84,100]}),po({head:[85,51],S:[81,63],E:[93,77],H:[89,67],P:[75,92],K:[92,79],F:[84,100]})],p:4},
+  inclinaisonLat:{f:[INC,INCL,INC,mirror(INCL)],p:6},
+  respiration:{f:[po({head:[28,92],S:[42,97],E:[56,99],H:[70,99],P:[72,98],K:[92,99],F:[112,99]}),po({head:[28,91],S:[42,95],E:[56,99],H:[70,99],P:[72,98],K:[92,99],F:[112,99]})],p:10},
+  stQuad:{f:[po({K2:[82,80],F2:[72,63],E2:[76,48],H2:[72,63],E:[90,40],H:[100,34]}),po({K2:[82,80],F2:[71,62],E2:[76,48],H2:[71,62],E:[90,39],H:[101,33]})],p:4},
+  stIschio:{f:[po({S:[98,78],head:[106,86],E:[92,88],H:[88,98]}),po({S:[100,83],head:[106,92],E:[93,92],H:[90,100]})],p:4},
+  stPec:{f:[po({E:[74,46],H:[70,60]}),po({head:[81,18],S:[81,30],E:[72,45],H:[63,55]})],p:4},
+  stDos:{f:[po({K:[76,100],F:[56,100],P:[58,84],S:[86,93],head:[97,92],E:[104,99],H:[118,100]}),po({K:[76,100],F:[56,100],P:[58,82],S:[86,92],head:[97,91],E:[104,99],H:[118,100]})],p:4}
+};
+const BONES=[["S","E2","bk"],["E2","H2","bk"],["P","K2","bk"],["K2","F2","bk"],["S","P"],["P","K"],["K","F"],["S","E"],["E","H"]];
+function makeFig(svg){
+  svg.innerHTML=`<line class="gr" x1="15" y1="103" x2="140" y2="103"/><g class="props"></g><g class="toolsBack"></g>`+BONES.map(b=>`<line class="${b[2]||""}"/>`).join("")+`<circle r="7" class="hd"/><g class="tools"></g>`;
+  return {lines:[...svg.querySelectorAll(":scope > line:not(.gr)")],head:svg.querySelector("circle.hd"),props:svg.querySelector(".props"),tools:svg.querySelector(".tools"),back:svg.querySelector(".toolsBack")};
+}
+const FIGS=[makeFig(document.getElementById("fig")),makeFig(document.getElementById("figMini"))];
+let curAnim="squat",shownProp=null;
+function drawFig(t){
+  const A=ANIM[curAnim];
+  if(A){
+    if(shownProp!==curAnim){shownProp=curAnim;const ph=(A.prop||[]).map(l=>`<line class="pr" x1="${l[0]}" y1="${l[1]+3}" x2="${l[2]}" y2="${l[3]+3}"/>`).join("");FIGS.forEach(F=>F.props.innerHTML=ph);}
+    const n=A.f.length,x=((t/1000)/A.p*n)%n,i=Math.floor(x),fr=x-i;
+    const k=A.lin?fr:(1-Math.cos(fr*Math.PI))/2;
+    const a=A.f[i],b=A.f[(i+1)%n],pt=j=>[a[j][0]+(b[j][0]-a[j][0])*k,a[j][1]+(b[j][1]-a[j][1])*k+3];
+    const segs=BONES.map(bn=>[pt(bn[0]),pt(bn[1])]),h=pt("head");
+    let tg="",tb="";
+    (A.tool||[]).forEach(t=>{
+      if(t[0]==="kb"){const p=pt(t[1]);tg+=`<path class="kb" d="M${p[0]-3} ${p[1]+1} Q${p[0]} ${p[1]-4} ${p[0]+3} ${p[1]+1}"/><circle class="kbb" cx="${p[0]}" cy="${p[1]+6}" r="5.5"/>`;}
+      else if(t[0]==="db"){const p=pt(t[1]);tg+=`<rect class="db" x="${p[0]-7}" y="${p[1]-3}" width="14" height="6" rx="2"/>`;}
+      else if(t[0]==="band"){const p=pt(t[1]),a=t[2];tb+=`<line class="band" x1="${a[0]}" y1="${a[1]+3}" x2="${p[0]}" y2="${p[1]}"/>`;}
+      else if(t[0]==="bandJ"){const p=pt(t[1]),q=pt(t[2]);tg+=`<line class="band" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`;}
+      else if(t[0]==="rope"){const p=pt("H"),r=pt("R");tb+=`<path class="rope" d="M${p[0]} ${p[1]} Q${(p[0]+r[0])/2-14} ${(p[1]+r[1])/2} ${r[0]} ${r[1]} Q${(p[0]+r[0])/2+14} ${(p[1]+r[1])/2} ${p[0]} ${p[1]}"/>`;}
+    });
+    FIGS.forEach(F=>{
+      segs.forEach((sg,m)=>{const l=F.lines[m];l.setAttribute("x1",sg[0][0]);l.setAttribute("y1",sg[0][1]);l.setAttribute("x2",sg[1][0]);l.setAttribute("y2",sg[1][1]);});
+      F.head.setAttribute("cx",h[0]);F.head.setAttribute("cy",h[1]);
+      F.tools.innerHTML=tg;F.back.innerHTML=tb;
+    });
+  }
+  requestAnimationFrame(drawFig);
+}
+requestAnimationFrame(drawFig);
+
+// ================= ÉTAT =================
+const COLORS={prep:"--warm",warm:"--warm",work:"--work",flow:"--stretch",rest:"--rest",stretch:"--stretch"};
+const $=id=>document.getElementById(id);
+const C=2*Math.PI*108; $("ring").style.strokeDasharray=C;
+let theme="full",level="normal";
+let eq={chair:true};
+try{const s=JSON.parse(localStorage.getItem("pdc-choice")||"{}");if(THEMES[s.t])theme=s.t;if(LEVELS[s.l])level=s.l;if(s.e&&typeof s.e==="object")eq=s.e;}catch(e){}
+let recent=new Set();
+try{(JSON.parse(localStorage.getItem("pdc-last")||"[]")||[]).forEach(k=>recent.add(k))}catch(e){}
+let cur=draw(theme,eq,recent),pending=cur;
+let steps=build(cur,level),TOTAL=totalOf(steps);
+const tagOf=k=>EX[k].eq?`<span class="tag">${EQSHORT[EX[k].eq]}</span>`:"";
+let idx=0,left=steps[0].dur,running=false,timer=null,lastTick=0,actx=null,wake=null,finished=false,lastWhole=null;
+
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const elapsedBefore=i=>{let a=0;for(let j=0;j<i;j++)a+=steps[j].dur;return a};
+function nextLabel(i){
+  for(let j=i+1;j<steps.length;j++){const s=steps[j];if(s.type!=="rest")return EX[s.ex].name+" · "+s.dur+" s";}
+  return "Fin de séance";
+}
+function header(){
+  $("hTitle").firstChild.textContent=THEMES[theme].name+" · "+LEVELS[level].name;
+  $("hSub").textContent="≈ "+Math.round(TOTAL/60)+" min";
+}
+function render(){
+  const s=steps[idx],e=EX[s.ex],L=LEVELS[level];
+  sideDone=false;clearTimeout(flashT);$("sub").classList.remove("flash");
+  document.documentElement.style.setProperty("--acc",`var(${COLORS[s.type]})`);
+  $("phase").textContent=s.label+(s.round?` · Tour ${s.round}/${L.rounds}`:"");
+  const isRest=s.type==="rest"||s.type==="prep";
+  $("name").textContent=isRest?(s.type==="prep"?"C'est parti !":"Respire"):e.name;
+  const avec=e.eq?" · avec "+EQUIP[e.eq].toLowerCase():"";
+  const sides=e.sides&&!isRest?" · ↔ change de côté à mi-temps":"";
+  $("sub").textContent=isRest?"Prochain : "+e.name+avec+(e.sides?" · 2 côtés":""):s.type==="flow"?"Respire lentement, sans forcer"+sides:(s.type==="work"?(e.eq?"Avec "+EQUIP[e.eq].toLowerCase()+" · choisis une charge pour 10-15 rép propres":"Enchaîne les répétitions proprement"):s.type==="warm"?"Rythme modéré, on chauffe"+avec:"Relâche et respire")+(s.type==="work"||s.type==="warm"||s.type==="stretch"?sides:"");
+  $("howTitle").textContent=isRest?"Prochain mouvement : "+e.name:"Le mouvement";
+  $("desc").textContent=e.desc;
+  $("sheetName").textContent=e.name;
+  $("miniLbl").textContent=isRest?"À suivre · détails ⤢":"Détails ⤢";
+  curAnim=s.ex;
+  $("demo").href="https://www.youtube.com/results?search_query="+encodeURIComponent(e.name+" exercice poids du corps bonne technique");
+  $("cues").innerHTML=e.cues.map(c=>`<li>${c}</li>`).join("");
+  $("vars").style.display=(e.hard==="—")?"none":"grid";
+  $("easy").textContent=e.easy;$("hard").textContent=e.hard;
+  const circuitStep=["work","rest","flow"].includes(s.type)&&cur.circuit.includes(s.ex);
+  $("vEasy").classList.toggle("rec",circuitStep&&L.rec==="easy");
+  $("vHard").classList.toggle("rec",circuitStep&&L.rec==="hard");
+  $("nextName").textContent=nextLabel(idx);
+  $("stepCount").textContent=`Étape ${idx+1}/${steps.length}`;
+  tickUI();
+}
+function tickUI(){
+  const s=steps[idx];
+  $("sec").textContent=left>=60?fmt(left):Math.ceil(left);
+  $("secLbl").textContent=left>=60?"min":"secondes";
+  $("ring").style.strokeDashoffset=C*(1-left/s.dur);
+  const done=elapsedBefore(idx)+(s.dur-left);
+  $("bar").style.width=(done/TOTAL*100)+"%";
+  $("totalLeft").textContent="Reste "+fmt(TOTAL-done);
+}
+function beep(f=880,d=.12,v=.25){
+  if(!$("optSound").checked||!actx)return;
+  try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type="sine";
+  g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
+  o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}
+}
+let sideDone=false,flashT=null,frVoice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();frVoice=v.find(x=>/^fr(-|_)FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null;}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
+// Voix enregistrée (lue comme les bips, marche partout) + secours : synthèse vocale du navigateur
+const VOICE_KEYS=["talons", "jacks", "bras", "hanches", "squatLent", "squat", "pompes", "fentes", "pont", "mountain", "crunch", "planche", "dips", "superman", "taps", "pike", "chaise", "fentesLat", "mollets", "planteLat", "releves", "velo", "burpees", "squatSaute", "skaters", "pompesDiamant", "swing", "gobletSquat", "rowingKb", "pressKb", "sdtKb", "russianTwist", "floorPress", "rowingHaltere", "curl", "elevLat", "fentesHalteres", "thruster", "tirageElastique", "pullApart", "curlElastique", "marcheLat", "tractions", "genouxSuspendu", "corde", "stepUp", "bulgare", "squatSumo", "fentesArriere", "fentesSautees", "pontUneJambe", "upDown", "inchworm", "deadBug", "hollow", "stFessier", "stEpaule", "chatVache", "birdDog", "chienTeteBas", "fenteBasse", "pigeon", "torsion", "papillon", "cobra", "aiguille", "squatProfond", "inclinaisonLat", "respiration", "stQuad", "stIschio", "stPec", "stDos", "_go", "_side", "_done"];
+const vbuf={};let vLoaded=false;
+function ensureAudio(){
+  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(actx&&actx.state==="suspended")actx.resume().catch(()=>{});
+  if(actx&&!vLoaded){vLoaded=true;
+    VOICE_KEYS.forEach(k=>{
+      fetch("sounds/"+k+".mp3").then(r=>r.arrayBuffer()).then(ab=>actx.decodeAudioData(ab,b=>{vbuf[k]=b},()=>{})).catch(()=>{});
+    });
+  }
+}
+function playVoice(key,text){
+  if(!$("optVoice").checked)return;
+  if(actx&&vbuf[key]){try{const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1;src.buffer=vbuf[key];src.connect(g).connect(actx.destination);src.start();return;}catch(e){}}
+  say(text);
+}
+function say(t){
+  if(!$("optVoice").checked||!("speechSynthesis" in window))return;
+  try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1.1;if(frVoice)u.voice=frVoice;speechSynthesis.speak(u);}catch(e){}
+}
+const spoken=k=>EX[k].name.replace(/\(.*?\)/g,"").replace(/\bKB\b/,"kettlebell").trim();
+function announceNext(){
+  const n=steps[idx+1];
+  if(n&&n.type!=="rest")playVoice(n.ex,spoken(n.ex));
+}
+function sideCue(){
+  beep(523,.16,.3);setTimeout(()=>beep(784,.16,.3),190);setTimeout(()=>beep(523,.16,.3),380);
+  vib([120,80,120,80,120]);setTimeout(()=>playVoice("_side","Change de côté"),600);
+  const el=$("sub"),prev=el.textContent;el.textContent="↔ Change de côté !";el.classList.add("flash");
+  clearTimeout(flashT);flashT=setTimeout(()=>{el.classList.remove("flash");el.textContent=prev;},3500);
+}
+function vib(p){if($("optVib").checked&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
+function loop(){
+  const now=performance.now(),dt=(now-lastTick)/1000;lastTick=now;
+  left-=dt;
+  const w=Math.ceil(left);
+  if(w!==lastWhole){lastWhole=w;if(w<=3&&w>=1)beep(660,.1);if(w===6&&steps[idx].dur>8)announceNext();}
+  const cs=steps[idx];
+  if(!sideDone&&EX[cs.ex].sides&&cs.type!=="rest"&&cs.type!=="prep"&&left<=cs.dur/2){sideDone=true;sideCue();}
+  if(left<=0){
+    if(idx<steps.length-1){idx++;left=steps[idx].dur;lastWhole=null;
+      const t=steps[idx].type;beep(t==="work"||t==="flow"?1100:880,.35,.3);vib(t==="work"?[200,80,200]:300);render();}
+    else{finish();return;}
+  }
+  tickUI();
+}
+function lockScreen(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>wake=l).catch(()=>{})}catch(e){}}
+function start(){
+  if(finished)reset();
+  ensureAudio();
+  if(idx===0&&left>=steps[0].dur-.5)setTimeout(()=>playVoice("_go","C'est parti"),150);
+  running=true;lastTick=performance.now();clearInterval(timer);timer=setInterval(loop,100);
+  $("icoPlay").classList.add("hidden");$("icoPause").classList.remove("hidden");
+  lockScreen();
+}
+function pause(){
+  running=false;clearInterval(timer);try{speechSynthesis.cancel()}catch(e){}
+  $("icoPlay").classList.remove("hidden");$("icoPause").classList.add("hidden");
+  try{wake&&wake.release();wake=null}catch(e){}
+}
+function finish(){
+  pause();finished=true;left=0;tickUI();$("bar").style.width="100%";
+  beep(990,.5,.3);vib([300,100,300,100,500]);setTimeout(()=>playVoice("_done","Séance terminée, bravo"),700);
+  closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");
+}
+function reset(){finished=false;idx=0;left=steps[0].dur;lastWhole=null;$("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");render();}
+function go(i){if(finished)reset();idx=Math.max(0,Math.min(steps.length-1,i));left=steps[idx].dur;lastWhole=null;render();}
+
+try{const o=JSON.parse(localStorage.getItem("pdc-opts")||"{}");["optSound","optVib","optVoice"].forEach(id=>{if(typeof o[id]==="boolean")$(id).checked=o[id];});}catch(e){}
+["optSound","optVib","optVoice"].forEach(id=>$(id).onchange=()=>{try{const o={};["optSound","optVib","optVoice"].forEach(i=>o[i]=$(i).checked);localStorage.setItem("pdc-opts",JSON.stringify(o));}catch(e){}});
+function openSheet(){$("sheet").classList.add("open");$("howCard").scrollTop=0;}
+function closeSheet(){$("sheet").classList.remove("open");}
+$("miniBtn").onclick=openSheet;$("name").onclick=openSheet;
+$("sheetClose").onclick=closeSheet;$("sheetClose2").onclick=closeSheet;
+$("sheet").onclick=e=>{if(e.target===$("sheet"))closeSheet();};
+$("play").onclick=()=>running?pause():start();
+$("next").onclick=()=>go(idx+1);
+$("prev").onclick=()=>{const s=steps[idx];(s.dur-left>3)?go(idx):go(idx-1)};
+document.addEventListener("visibilitychange",()=>{if(running&&document.visibilityState==="visible")lockScreen()});
+
+// ================= CHOIX =================
+function choose(){
+  $("themes").innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" class="${k===theme?"on":""}"><b>${t.name}</b><span>${t.desc}</span></button>`).join("");
+  $("levels").innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button data-l="${k}" class="${k===level?"on":""}"><div class="fl">${[1,2,3].map(n=>`<i class="${n<=l.f?"f":""}"></i>`).join("")}</div><b>${l.name}</b><span>${l.desc}</span></button>`).join("");
+  $("eqs").innerHTML=Object.entries(EQUIP).map(([k,n])=>`<button data-e="${k}" class="${eq[k]?"on":""}">${n}</button>`).join("");
+  $("eqs").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.e;eq[k]=!eq[k];if(!eq[k])delete eq[k];pending=draw(theme,eq,recent);choose()});
+  $("themes").querySelectorAll("button").forEach(b=>b.onclick=()=>{theme=b.dataset.t;pending=draw(theme,eq,recent);choose()});
+  $("levels").querySelectorAll("button").forEach(b=>b.onclick=()=>{level=b.dataset.l;choose()});
+  const L=LEVELS[level],tot=totalOf(build(pending,level)),cl=pending.circuit,fl=pending.flow;
+  $("eqWrap").classList.toggle("off",fl);
+  $("sumDur").textContent="≈ "+Math.round(tot/60)+" min";
+  $("sumTxt").innerHTML=fl?`${cl.length} positions · ${FLOW[level].hold} s chacune<br>enchaînement calme, sans matériel`:`${cl.length} exercices · ${L.rounds} tours<br>${L.work} s effort / ${L.rest} s récup`;
+  $("sumEx").innerHTML=cl.map(k=>EX[k].name+tagOf(k)).join(" · ")+(fl||cl.some(k=>EX[k].eq)?"":"<br>Poids du corps uniquement");
+}
+$("rerollBtn").onclick=()=>{
+  const before=pending.circuit.join();let n=0;
+  do{pending=draw(theme,eq,new Set([...recent,...pending.circuit]));n++;}while(pending.circuit.join()===before&&n<10);
+  choose();
+};
+$("goBtn").onclick=()=>{
+  pause();cur=pending;steps=build(cur,level);TOTAL=totalOf(steps);
+  recent=new Set(cur.circuit);
+  try{localStorage.setItem("pdc-choice",JSON.stringify({t:theme,l:level,e:eq}));localStorage.setItem("pdc-last",JSON.stringify(cur.circuit))}catch(e){}
+  pending=draw(theme,eq,recent);
+  ensureAudio();
+  reset();header();plan();show("timer");
+};
+
+// ================= DÉTAIL =================
+function plan(){
+  const L=LEVELS[level],cl=cur.circuit;
+  const blk=(title,sub,rows)=>`<div class="blk"><h2>${title}<small>${sub}</small></h2>${rows}</div>`;
+  const row=(k,t,c,i)=>`<div class="row" data-i="${i}"><i class="dot" style="background:var(${c})"></i><div><b>${EX[k].name}${tagOf(k)}${EX[k].sides?'<span class="tag" style="color:var(--mut);border-color:var(--line)">2 côtés</span>':""}</b><span>${EX[k].desc}</span></div><div class="t">${t}</div></div>`;
+  const fi=(k,type)=>steps.findIndex(s=>s.ex===k&&s.type===type);
+  let h=blk("1 · Échauffement",cur.warm.length+" min",cur.warm.map(k=>row(k,"1 min","--warm",fi(k,"warm"))).join(""));
+  const tip=L.rec==="easy"?"Niveau doux : prends la variante « plus facile » sans hésiter, l'objectif est de bouger proprement.":L.rec==="hard"?"Niveau intense : vise la variante « plus dur » dès que tu peux, et garde une technique propre jusqu'au bout.":"Fais un maximum de répétitions propres. Note ton nombre au tour 1 et essaie de le tenir ensuite.";
+  if(cur.flow){
+    const F=FLOW[level];
+    h+=blk("2 · Enchaînement",`${F.hold}s par position · 10s pour se placer`,cl.map(k=>row(k,F.hold+" s","--stretch",fi(k,"flow"))).join("")+`<p class="note">Respire lentement et profondément. Cherche une tension agréable, jamais une douleur. Sur les positions « 2 côtés », un signal te dit quand changer.</p>`);
+  }else
+  h+=blk(`2 · Circuit ×${L.rounds}`,`${L.work}s effort / ${L.rest}s récup · ${L.rr}s entre tours`,cl.map(k=>row(k,L.work+" s","--work",fi(k,"work"))).join("")+`<p class="note">${tip}</p>`);
+  h+=blk("3 · Retour au calme",Math.round(cur.cool.reduce((a,k)=>a+(EX[k].cd||30),0)/60)+" min",cur.cool.map(k=>row(k,(EX[k].cd||30)+" s","--stretch",fi(k,"stretch"))).join(""));
+  h+=`<p class="note">Touche un exercice pour y aller directement dans le minuteur.</p>`;
+  $("vPlan").innerHTML=h;
+  $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{go(+r.dataset.i);show("timer")});
+}
+function show(v){
+  closeSheet();
+  ["Choose","Timer","Plan"].forEach(n=>{$("v"+n).classList.toggle("hidden",v!==n.toLowerCase());$("t"+n).classList.toggle("on",v===n.toLowerCase());});
+  if(v==="choose")choose();
+  window.scrollTo(0,0);
+}
+$("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");$("tPlan").onclick=()=>show("plan");
+choose();header();plan();render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+</body>
+</html>
