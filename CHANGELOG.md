@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+- Le bouton des statistiques est mis en couleur pour être plus visible.
+
 ## 1.1.3
 
 - La répartition par zone du corps devient un graphique en radar, avec la période précédente en pointillés pour comparer.
