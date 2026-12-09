@@ -281,6 +281,23 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
   </section>
 </div>
 
+<div id="toast" class="toast hidden"></div>
+<div id="welcome" class="welcome hidden">
+  <div class="card wcard">
+    <button class="wclose" id="wClose" aria-label="Fermer">×</button>
+    <h2>Garde tout sur tous tes appareils</h2>
+    <ul>
+      <li>Ton matériel, enregistré une fois</li>
+      <li>Ton historique de séances</li>
+      <li>Tes statistiques par zone du corps</li>
+    </ul>
+    <p class="note">Connexion par e-mail, sans mot de passe. Gratuit.</p>
+    <input id="wMail" type="email" placeholder="ton@email.fr" autocomplete="email">
+    <button class="reroll" id="wGo">Recevoir mon lien</button>
+    <p class="note" id="wNote"></p>
+    <button class="wlater" id="wLater">Plus tard</button>
+  </div>
+</div>
 <script>
 // ================= EXERCICES =================
 const EX = {
@@ -1140,22 +1157,5 @@ choose();header();plan();render();
 initAuth().catch(()=>{});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
-<div id="toast" class="toast hidden"></div>
-<div id="welcome" class="welcome hidden">
-  <div class="card wcard">
-    <button class="wclose" id="wClose" aria-label="Fermer">×</button>
-    <h2>Garde tout sur tous tes appareils</h2>
-    <ul>
-      <li>Ton matériel, enregistré une fois</li>
-      <li>Ton historique de séances</li>
-      <li>Tes statistiques par zone du corps</li>
-    </ul>
-    <p class="note">Connexion par e-mail, sans mot de passe. Gratuit.</p>
-    <input id="wMail" type="email" placeholder="ton@email.fr" autocomplete="email">
-    <button class="reroll" id="wGo">Recevoir mon lien</button>
-    <p class="note" id="wNote"></p>
-    <button class="wlater" id="wLater">Plus tard</button>
-  </div>
-</div>
 </body>
 </html>
