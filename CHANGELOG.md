@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2 — correction
+- Le titre en haut suit le thème et le niveau sélectionnés ; la séance lancée reste affichée pendant le minuteur.
+
 ## 1.0.1 — correction
 - L'onglet Détail affiche désormais la séance sélectionnée (et non l'ancienne séance lancée).
 
