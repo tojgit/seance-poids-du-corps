@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5
+
+- Nouvelle section « Mon matériel » : chacun indique une fois ses kettlebells, haltères et élastiques.
+- Une charge conseillée s'affiche selon le niveau du jour (légère, moyenne ou lourde) pour les exercices avec matériel.
+
 ## 1.0.4
 
 - Ajout de 11 nouveaux exercices réels, ciblant les muscles des thèmes (pompes pieds surélevés, rowing inversé, curl marteau, hip thrust, fentes marchées, etc.).
