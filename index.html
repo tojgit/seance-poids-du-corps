@@ -224,6 +224,7 @@ body{font-feature-settings:"ss01","cv11"}
 .ringbox svg circle{transition:stroke-dashoffset .6s var(--ease)}
 .ringbox circle[stroke="#262a33"]{stroke:var(--line)}
 .toast{border-radius:999px;border-color:var(--line);background:var(--card);animation:toastin .5s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes toastin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 .wrap>*{animation:rise .6s var(--ease) both}
 .wrap>*:nth-child(2){animation-delay:.05s}.wrap>*:nth-child(3){animation-delay:.1s}.wrap>*:nth-child(4){animation-delay:.15s}.wrap>*:nth-child(5){animation-delay:.2s}
