@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Bilan à la fin de chaque séance : effort ressenti, énergie, gêne ou douleur, et une remarque facultative.
+- Historique des séances, accessible depuis le bouton Compte. Connecté, il est retrouvé sur tous les appareils.
+
 ## 1.0.11
 
 - Bouton Compte discret dans l'en-tête. Connecté, il affiche la première lettre de ton adresse en vert.

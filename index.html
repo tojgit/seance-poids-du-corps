@@ -135,6 +135,14 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .mat input{width:100%;box-sizing:border-box;margin-top:4px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .accbtn{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0;font:800 15px Inter}
 .accbtn.on{border-color:#7ddc8a;color:#7ddc8a}
+.bilan{margin-top:12px}
+.bilan label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
+.bilan input[type=range]{width:100%;accent-color:var(--warm)}
+.bilan textarea,#histList textarea{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px;font:14px Inter;margin:8px 0}
+.hi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.hi h3{margin:0 0 4px;font:800 16px "Barlow Condensed";text-transform:uppercase;letter-spacing:.5px}
+.hi small{color:var(--mut)}
+.hi p{margin:6px 0 0;color:var(--mut);font-size:13px}
 .acc .note{margin:0 0 10px}
 .acc input{width:100%;box-sizing:border-box;margin-bottom:8px;background:var(--bg,#0f1115);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
@@ -213,10 +221,27 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
       <a class="demo" id="demo" target="_blank" rel="noopener">Voir une démo vidéo</a>
       <button class="closeBig" id="sheetClose2">Revenir au minuteur</button>
     </div></div>
-    <div class="done hidden" id="doneBox"><b>Séance terminée 💪</b><span style="color:var(--mut)">Bois un verre d'eau. Choisis une autre séance quand tu veux.</span></div>
+    <div class="done hidden" id="doneBox"><b>Séance terminée 💪</b><span style="color:var(--mut)">Bois un verre d'eau. Choisis une autre séance quand tu veux.</span>
+      <div class="bilan" id="bilan">
+        <label>Effort ressenti <b id="vEff">3</b>/5<input type="range" min="1" max="5" value="3" id="gEff"></label>
+        <label>Énergie <b id="vEne">3</b>/5<input type="range" min="1" max="5" value="3" id="gEne"></label>
+        <label>Gêne ou douleur <b id="vGene">1</b>/5<input type="range" min="1" max="5" value="1" id="gGene"></label>
+        <textarea id="gNote" rows="2" placeholder="Une remarque (facultatif)"></textarea>
+        <button class="reroll" id="bilanSave">Enregistrer ma séance</button>
+        <button class="reroll" id="bilanSkip">Passer</button>
+      </div>
+      <div id="bilanOk" class="hidden"><p style="color:#7ddc8a;margin:8px 0"><b>✓ Séance enregistrée</b></p><button class="reroll" id="bilanHist">Voir mon historique</button></div>
+    </div>
   </section>
 
   <section id="vPlan" class="hidden"></section>
+
+  <section id="vHist" class="hidden">
+    <button class="reroll" id="histBack">← Retour</button>
+    <div class="lbl">Mon historique</div>
+    <div class="card" id="histStats"></div>
+    <div id="histList"></div>
+  </section>
 </div>
 
 <script>
@@ -694,6 +719,8 @@ function finish(){
   pause();finished=true;left=0;tickUI();$("bar").style.width="100%";
   beep(990,.5,.3);vib([300,100,300,100,500]);setTimeout(()=>playVoice("_done","Séance terminée, bravo"),700);
   closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");
+  pendingSess={theme:curTheme,level:curLevel,dur:TOTAL,ex:cur.circuit.map(k=>EX[k].name)};
+  bilanReset();
 }
 function reset(){finished=false;idx=0;left=steps[0].dur;lastWhole=null;$("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");render();}
 function go(i){if(finished)reset();idx=Math.max(0,Math.min(steps.length-1,i));left=steps[idx].dur;lastWhole=null;render();}
@@ -771,7 +798,7 @@ function plan(src=cur){
   $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{if(src!==cur)launch();go(+r.dataset.i);show("timer")});
 }
 function show(v){
-  closeSheet();
+  closeSheet();$("vHist").classList.add("hidden");
   ["Choose","Timer","Plan"].forEach(n=>{$("v"+n).classList.toggle("hidden",v!==n.toLowerCase());$("t"+n).classList.toggle("on",v===n.toLowerCase());});
   if(v==="choose")choose();
   if(v==="plan"){plan(pending);selHeader();}
@@ -810,6 +837,7 @@ function applyData(d){
 async function syncDown(){
   if(!sbUser||syncing)return;
   syncing=true;
+  syncHist().catch(()=>{});
   try{
     const c=await getSB();
     const {data,error}=await c.from("profiles").select("data").eq("user_id",sbUser.id).maybeSingle();
@@ -842,10 +870,12 @@ async function initAuth(){
 function accBlock(){
   if(authBusy)return `<p class="note"><b>Vérification de ta connexion…</b></p>`;
   if(sbUser)return `<p class="note" style="color:#7ddc8a"><b>✓ Tu es connecté</b> en tant que ${sbUser.email}. Tes réglages sont enregistrés automatiquement.</p>
+    <button class="reroll" id="accHist">Mon historique</button>
     <button class="reroll" id="accOut">Se déconnecter</button>
     <button class="reroll" id="accDel">Supprimer mon compte et mes données</button>
     <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
-  return `<p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et tes exercices exclus sur tous tes appareils. Sans compte, l'app fonctionne comme avant.</p>
+  return `<button class="reroll" id="accHist">Mon historique</button>
+    <p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et tes exercices exclus sur tous tes appareils. Sans compte, l'app fonctionne comme avant.</p>
     <input id="accMail" type="email" placeholder="ton@email.fr" autocomplete="email">
     <button class="reroll" id="accGo">Recevoir un lien de connexion</button>
     <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
@@ -870,6 +900,7 @@ function bindAcc(){
       el.querySelector(".note").textContent="Lien envoyé à "+mail+". Ouvre-le sur ce téléphone pour te connecter.";
     }catch(e){el.querySelector(".note").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
   };
+  const hb=$("accHist");if(hb)hb.onclick=openHist;
   const out=$("accOut");if(out)out.onclick=async()=>{const c=await getSB();await c.auth.signOut();sbUser=null;localStorage.removeItem("pdc-acc");choose();};
   const del=$("accDel");if(del)del.onclick=async()=>{
     if(!confirm("Supprimer définitivement ton compte et tes réglages en ligne ? Cette action est irréversible. Les réglages de cet appareil restent."))return;
@@ -883,6 +914,64 @@ function bindAcc(){
     }catch(e){alert("Suppression impossible : "+(e.message||e));}
   };
 }
+let pendingSess=null;
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function histLocal(){try{return JSON.parse(localStorage.getItem("pdc-hist")||"[]")}catch(e){return []}}
+function saveHistLocal(a){try{localStorage.setItem("pdc-hist",JSON.stringify(a.slice(0,500)))}catch(e){}}
+async function cloudAddSession(e){
+  if(!sbUser)return;
+  try{const c=await getSB();await c.from("seances").upsert({id:e.id,user_id:sbUser.id,data:e},{onConflict:"id"});}catch(err){}
+}
+async function syncHist(){
+  if(!sbUser)return;
+  const c=await getSB();
+  const {data,error}=await c.from("seances").select("id,data").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(500);
+  if(error)return;
+  const remote=new Map((data||[]).map(r=>[r.id,r.data]));
+  const local=histLocal();
+  const ids=new Set(local.map(e=>e.id));
+  const merged=[...local];
+  remote.forEach((v,k)=>{if(!ids.has(k))merged.push(v)});
+  saveHistLocal(merged.sort((a,b)=>b.date.localeCompare(a.date)));
+  const missing=local.filter(e=>!remote.has(e.id));
+  if(missing.length)await c.from("seances").upsert(missing.map(e=>({id:e.id,user_id:sbUser.id,data:e})),{onConflict:"id"});
+}
+function bilanReset(){
+  $("gEff").value=3;$("gEne").value=3;$("gGene").value=1;$("gNote").value="";
+  $("vEff").textContent=3;$("vEne").textContent=3;$("vGene").textContent=1;
+  $("bilan").classList.remove("hidden");$("bilanOk").classList.add("hidden");
+}
+$("gEff").oninput=()=>$("vEff").textContent=$("gEff").value;
+$("gEne").oninput=()=>$("vEne").textContent=$("gEne").value;
+$("gGene").oninput=()=>$("vGene").textContent=$("gGene").value;
+$("bilanSave").onclick=()=>{
+  if(!pendingSess)return;
+  const e={id:uid(),date:new Date().toISOString(),theme:pendingSess.theme,level:pendingSess.level,dur:pendingSess.dur,ex:pendingSess.ex,effort:+$("gEff").value,energie:+$("gEne").value,gene:+$("gGene").value,note:$("gNote").value.trim().slice(0,500)};
+  const arr=histLocal();arr.unshift(e);saveHistLocal(arr);cloudAddSession(e);
+  pendingSess=null;
+  $("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");
+};
+$("bilanSkip").onclick=()=>{pendingSess=null;$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");};
+$("bilanHist").onclick=openHist;
+$("histBack").onclick=()=>show("choose");
+function openHist(){
+  ["vChoose","vTimer","vPlan"].forEach(id=>$(id).classList.add("hidden"));
+  $("vHist").classList.remove("hidden");
+  renderHist();window.scrollTo(0,0);
+}
+function renderHist(){
+  const a=histLocal().sort((x,y)=>y.date.localeCompare(x.date));
+  const mins=Math.round(a.reduce((t,e)=>t+(e.dur||0),0)/60);
+  const avg=a.length?(a.reduce((t,e)=>t+(e.effort||0),0)/a.length).toFixed(1):"–";
+  $("histStats").innerHTML=`<b>${a.length}</b> séance${a.length>1?"s":""} · <b>${mins}</b> min au total · effort moyen <b>${avg}/5</b>`+(sbUser?"":"<p>Historique sur cet appareil. Connecte-toi pour le retrouver ailleurs.</p>");
+  $("histList").innerHTML=a.length?a.map(e=>`<div class="hi"><h3>${esc(THEMES[e.theme]?THEMES[e.theme].name:e.theme)} · ${esc(LEVELS[e.level]?LEVELS[e.level].name:e.level)}</h3>
+    <small>${new Date(e.date).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · ${Math.round((e.dur||0)/60)} min</small>
+    <p>Effort ${e.effort}/5 · Énergie ${e.energie}/5 · Gêne ${e.gene}/5</p>
+    ${e.note?`<p>« ${esc(e.note)} »</p>`:""}
+    <p>${(e.ex||[]).map(esc).join(" · ")}</p></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
+}
+
 choose();header();plan();render();
 initAuth().catch(()=>{});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
