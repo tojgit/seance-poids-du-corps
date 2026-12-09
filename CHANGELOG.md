@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.7
+
+- Fiche d'exercice : correction du positionnement (la fiche était décalée vers le haut à cause d'une animation d'entrée).
+
 ## 1.2.6
 
 - Fiche d'exercice : l'en-tête (titre et fermeture) reste visible, la fiche s'adapte à la hauteur de l'écran et se centre sur tablette.
