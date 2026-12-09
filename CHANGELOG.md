@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Nouvelle présentation : titres en serif sobres, surfaces plates séparées par des filets, boutons en pilule, mouvements au survol, au clic et à l'ouverture. Les contenus et fonctions ne changent pas. Les animations sont désactivées si le téléphone demande de réduire les mouvements.
+
 ## 1.1.9
 
 - Nouvelle page « Compte et confidentialité » : déconnexion, politique de confidentialité et suppression du compte y sont regroupées. L'écran Compte reste épuré.

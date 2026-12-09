@@ -167,6 +167,65 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .acc input{width:100%;box-sizing:border-box;margin-bottom:8px;background:var(--bg,#0f1115);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
 .reroll{margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 14px;font:600 13px Inter;cursor:pointer}
+
+/* ===== Couche éditoriale : typographie sobre, surfaces plates, mouvements ===== */
+:root{--ease:cubic-bezier(.2,.7,.2,1);--serif:Georgia,"Iowan Old Style","Times New Roman",serif}
+html,body{background:#121316}
+body{font-feature-settings:"ss01","cv11"}
+h1,.name,.blk h2,.card h3,.hi h3,.wcard h2,.sheetName,.sheetHead h3,.lbl,.excl summary,.themes button b,.levels button b,.sum b,.done b,.phase,.eqs button,.go,.bar-row b,.ringbox .num b{font-family:var(--serif);font-weight:400;text-transform:none;letter-spacing:-.01em}
+h1{font-size:24px}
+h1 small{font-family:Inter,system-ui,sans-serif;font-size:12px}
+.name{font-size:36px;font-style:italic}
+.blk h2{font-size:22px}
+.card,.hi,.wcard{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0}
+.card h3,.lbl,.sheetHead h3{font-size:13px;letter-spacing:.02em;color:var(--mut)}
+.row{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:10px;margin-bottom:0;padding:14px 10px;margin-left:-10px;margin-right:-10px;transition:background .3s var(--ease),transform .4s var(--ease)}
+.row:hover{background:rgba(255,255,255,.035);transform:translateX(4px)}
+.row:active{transform:translateX(4px) scale(.985)}
+.row .t{transition:transform .4s var(--ease)}
+.row:hover .t{transform:translateX(3px);color:var(--txt)}
+.themes button,.levels button,.controls button,.mini,.opts label,.chips button,.eqs button,.demo{transition:transform .35s var(--ease),background .25s,border-color .25s,color .25s,box-shadow .35s var(--ease)}
+.themes button,.levels button{background:transparent;border-radius:14px}
+.themes button:hover,.levels button:hover{transform:translateY(-2px);border-color:var(--mut)}
+.themes button:active,.levels button:active,.controls button:active,.eqs button:active,.chips button:active{transform:scale(.97)}
+.themes button.on,.levels button.on{background:rgba(255,255,255,.05)}
+.controls button{background:transparent;border-color:var(--line)}
+.controls button:hover{transform:translateY(-2px);border-color:var(--mut)}
+.controls button.main{border-radius:999px;width:auto;min-width:76px;padding:0 28px;height:56px;box-shadow:0 12px 28px -14px var(--acc)}
+.controls button.main:hover{transform:translateY(-2px);box-shadow:0 16px 34px -14px var(--acc)}
+.eqs button{background:transparent;border-radius:999px}
+.eqs button:hover{border-color:var(--mut);color:var(--txt);transform:translateY(-1px)}
+.go{border-radius:999px;font-size:18px;padding:15px 22px;letter-spacing:.02em;box-shadow:0 14px 30px -16px var(--work);transition:transform .35s var(--ease),box-shadow .35s var(--ease),filter .25s}
+.go:hover{transform:translateY(-2px);box-shadow:0 18px 36px -16px var(--work);filter:brightness(1.05)}
+.go:active{transform:translateY(0) scale(.98)}
+.tabs{background:transparent;border-color:var(--line)}
+.tabs button{transition:background .3s var(--ease),color .25s}
+.tabs button.on{background:var(--txt);color:var(--bg)}
+.chips button,.opts label{background:transparent;border-radius:999px}
+.chips button:hover,.opts label:hover{border-color:var(--mut);color:var(--txt)}
+.mini{background:transparent;border-radius:14px;transition:transform .35s var(--ease),border-color .25s}
+.mini:hover{transform:translateY(-3px);border-color:var(--mut)}
+.phase{border-radius:999px;padding:3px 12px;font-size:12px;letter-spacing:.03em}
+.fig{background:transparent}
+.progress{height:3px;border-radius:3px}
+.progress i{transition:width .6s var(--ease)}
+.bar-row .bg{background:rgba(255,255,255,.06);border-radius:999px;height:8px}
+.bar-row .fg{border-radius:999px;transition:width .8s var(--ease)}
+.bar-row b{font-family:Inter,system-ui,sans-serif;font-size:13px}
+.sheet,.wcard{background:#16181d;border-top:1px solid var(--line)}
+.sheetBg{transition:opacity .3s var(--ease)}
+.sheet{transition:transform .45s var(--ease)}
+.sheetBg.open .sheet{transform:none}
+.closeBig,.sheetHead button,.wclose{transition:transform .3s var(--ease),border-color .25s}
+.closeBig:hover,.sheetHead button:hover{transform:translateY(-1px);border-color:var(--mut)}
+.closeBig:active,.sheetHead button:active{transform:scale(.97)}
+.ringbox svg circle{transition:stroke-dashoffset .6s var(--ease)}
+.toast{border-radius:999px;border-color:var(--line);background:#16181d;animation:rise .5s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.wrap>*{animation:rise .6s var(--ease) both}
+.wrap>*:nth-child(2){animation-delay:.05s}.wrap>*:nth-child(3){animation-delay:.1s}.wrap>*:nth-child(4){animation-delay:.15s}.wrap>*:nth-child(5){animation-delay:.2s}
+.wrap>.hidden{animation:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
