@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.9
+
+- Nouvelle page « Compte et confidentialité » : déconnexion, politique de confidentialité et suppression du compte y sont regroupées. L'écran Compte reste épuré.
+
 ## 1.1.8
 
 - Correction : la fenêtre d'accueil ne bloquait plus le démarrage de l'app.
