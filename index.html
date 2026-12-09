@@ -221,6 +221,8 @@ body{font-feature-settings:"ss01","cv11"}
 .sheetHead{position:sticky;top:-16px;z-index:2;background:var(--card);margin:-16px -16px 8px;padding:16px 16px 10px;border-bottom:1px solid var(--line)}
 .sheetHead h3{font-size:14px}
 .sheetHead button{flex:none}
+.hiAct{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.reroll.danger{color:var(--work);border-color:var(--work)}
 .sheetBg{align-items:flex-end}
 @media (min-width:700px){
   .sheetBg{align-items:center;padding:24px}
@@ -240,6 +242,11 @@ body{font-feature-settings:"ss01","cv11"}
 .wrap>*{animation:rise .6s var(--ease) backwards}
 .wrap>*:nth-child(2){animation-delay:.05s}.wrap>*:nth-child(3){animation-delay:.1s}.wrap>*:nth-child(4){animation-delay:.15s}.wrap>*:nth-child(5){animation-delay:.2s}
 .wrap>.hidden{animation:none}
+html,body,.sheet{scrollbar-width:thin;scrollbar-color:var(--mutc) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--mutc);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--txt);background-clip:padding-box}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1156,7 +1163,15 @@ function redoSession(e){
   launch();
   show("timer");
 }
+async function deleteSession(id){
+  if(!confirm("Supprimer cette séance de l'historique ? Cette action est irréversible."))return;
+  saveHistLocal(histLocal().filter(x=>x.id!==id));
+  renderHist();
+  if(sbUser){try{const c=await getSB();const {error}=await c.from("seances").delete().eq("id",id);if(error)throw error;}catch(err){alert("La séance a été retirée de cet appareil, mais pas du compte en ligne. Elle reviendra à la prochaine synchronisation.");}}
+}
 $("histList").onclick=ev=>{
+  const d=ev.target.closest("[data-del]");
+  if(d){deleteSession(d.dataset.del);return;}
   const b=ev.target.closest("[data-redo]");
   if(!b)return;
   const e=histLocal().find(x=>x.id===b.dataset.redo);
@@ -1258,7 +1273,7 @@ function renderHist(){
     <p>Effort ${e.effort}/5 · Énergie ${e.energie}/5 · Gêne ${e.gene}/5</p>
     ${e.note?`<p>« ${esc(e.note)} »</p>`:""}
     <p>${(e.ex||[]).map(esc).join(" · ")}</p>
-    <button class="reroll" data-redo="${esc(e.id)}">Refaire cette séance</button></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
+    <div class="hiAct"><button class="reroll" data-redo="${esc(e.id)}">Refaire cette séance</button><button class="reroll danger" data-del="${esc(e.id)}">Supprimer</button></div></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
 }
 
 choose();header();plan();render();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.8
+
+- Défilement plus fin et arrondi, qui suit le mode clair ou sombre.
+- Historique : bouton « Supprimer » sur chaque séance (retirée aussi du compte en ligne si connecté).
+
 ## 1.2.7
 
 - Fiche d'exercice : correction du positionnement (la fiche était décalée vers le haut à cause d'une animation d'entrée).
