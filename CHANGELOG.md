@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.2.8
+
+- Défilement plus fin et arrondi, qui suit le mode clair ou sombre.
+- Historique : bouton « Supprimer » sur chaque séance (retirée aussi du compte en ligne si connecté).
+
+## 1.2.7
+
+- Fiche d'exercice : correction du positionnement (la fiche était décalée vers le haut à cause d'une animation d'entrée).
+
+## 1.2.6
+
+- Fiche d'exercice : l'en-tête (titre et fermeture) reste visible, la fiche s'adapte à la hauteur de l'écran et se centre sur tablette.
+
+## 1.2.5
+
+- Fiche d'exercice : contours des illustrations et de la fiche mieux visibles, en mode clair comme en mode sombre.
+
+## 1.2.4
+
+- Mode clair : texte vert de connexion, logo du compte et notifications désormais lisibles.
+
+## 1.2.2
+
+- Graphiques : libellés du radar entièrement visibles, couleurs des graphiques adaptées au mode clair et au mode sombre.
+
+## 1.2.1
+
+- Retour à la typographie sportive. Titre du thème tronqué sur une ligne, pour que l'en-tête ne bouge plus. Bulle de connexion corrigée. Apparence Automatique, Clair ou Sombre dans la page Compte.
+
+## 1.2.0
+
+- Nouvelle présentation : titres en serif sobres, surfaces plates séparées par des filets, boutons en pilule, mouvements au survol, au clic et à l'ouverture. Les contenus et fonctions ne changent pas. Les animations sont désactivées si le téléphone demande de réduire les mouvements.
+
 ## 1.1.9
 
 - Nouvelle page « Compte et confidentialité » : déconnexion, politique de confidentialité et suppression du compte y sont regroupées. L'écran Compte reste épuré.

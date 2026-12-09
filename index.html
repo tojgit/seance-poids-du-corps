@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Séances poids du corps</title>
 <meta name="theme-color" content="#0f1115">
+<script>try{var m=localStorage.getItem("pdc-ui")||"auto";document.documentElement.dataset.ui=(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark"}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Séances">
@@ -15,6 +16,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
+  --ok:#7ddc8a;--grid:#2a2e38;--lab:#c9cbd1;--mutc:#8a8e98;
+  --tint:rgba(255,255,255,.05);--hov:rgba(255,255,255,.035);
   --bg:#0f1115;--card:#181b21;--line:#262a33;--txt:#eef0f3;--mut:#9aa1ad;
   --warm:#f5a524;--work:#ef4f3b;--rest:#2fb380;--stretch:#5b8def;--acc:var(--work);
 }
@@ -23,7 +26,9 @@ html,body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans
 body{min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .wrap{width:100%;max-width:520px;padding:16px 16px 40px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
-h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;letter-spacing:.5px;text-transform:uppercase;line-height:1}
+h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;letter-spacing:.5px;text-transform:uppercase;line-height:1;min-width:0;flex:1 1 auto;overflow:hidden}
+#hTitle,#hTitle small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hTitle{min-height:44px}
 h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;letter-spacing:0;margin-top:3px}
 .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
 .tabs button{background:none;border:0;color:var(--mut);font:600 12px Inter;padding:7px 10px;border-radius:999px;cursor:pointer}
@@ -107,7 +112,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .fig .band,.fig .rope{stroke:var(--warm);stroke-width:2.5;fill:none}
 .eqs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .eqs button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:9px 13px;font:600 13px Inter;cursor:pointer}
-.eqs button.on{border-color:var(--warm);color:var(--txt);background:#2a2418}
+.eqs button.on{border-color:var(--warm);color:var(--txt);background:rgba(245,165,36,.14)}
 .eqs button.on:before{content:"✓ ";color:var(--warm)}
 .tag{display:inline-block;font:600 10px Inter;color:var(--warm);border:1px solid var(--warm);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:2px;text-transform:uppercase;letter-spacing:.3px}
 .demo{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font:600 13px Inter;color:var(--txt);text-decoration:none;background:var(--bg);border:1px solid var(--line);padding:8px 12px;border-radius:999px}
@@ -121,7 +126,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .themes button,.levels button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit}
 .themes button b,.levels button b{display:block;font:800 19px/1.1 "Barlow Condensed";text-transform:uppercase}
 .themes button span,.levels button span{font-size:12px;color:var(--mut);line-height:1.35;display:block;margin-top:4px}
-.themes button.on,.levels button.on{border-color:var(--txt);background:#20242c}
+.themes button.on,.levels button.on{border-color:var(--txt);background:var(--tint)}
 .themes button:last-child:nth-child(odd){grid-column:span 2}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
 .levels button .fl{display:flex;gap:3px;margin-bottom:6px}
@@ -136,8 +141,8 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .mat label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
 .mat input{width:100%;box-sizing:border-box;margin-top:4px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .accbtn{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0;font:800 15px Inter}
-.accbtn.on{border-color:#7ddc8a;color:#7ddc8a}
-#statsBtn{color:var(--warm);border-color:var(--warm);background:#2a2418}
+.accbtn.on{border-color:var(--ok);color:var(--ok)}
+#statsBtn{color:var(--warm);border-color:var(--warm);background:rgba(245,165,36,.14)}
 .bilan{margin-top:12px}
 .bilan label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
 .bilan input[type=range]{width:100%;accent-color:var(--warm)}
@@ -151,10 +156,10 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .chips button.on{border-color:var(--warm);color:var(--txt)}
 .bar-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px;color:var(--mut)}
 .bar-row span:first-child{width:130px;flex:none}
-.bar-row .bg{flex:1;height:14px;background:#1b1e26;border-radius:6px;overflow:hidden}
+.bar-row .bg{flex:1;height:14px;background:var(--tint);border-radius:6px;overflow:hidden}
 .bar-row .fg{height:100%;background:var(--warm);border-radius:6px}
 .bar-row b{width:90px;text-align:right;flex:none;color:var(--txt);font-weight:600}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1b1e26;border:1px solid #7ddc8a;color:#e8e8ea;padding:9px 16px;border-radius:999px;font:600 13px Inter;z-index:70;transition:opacity .4s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--ok);color:var(--txt);padding:9px 16px;border-radius:999px;font:600 13px Inter;z-index:70;transition:opacity .4s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.fade{opacity:0}
 .welcome{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:60}
 .wcard{width:100%;max-width:480px;margin:0;border-radius:18px 18px 0 0;padding:20px 18px 18px;position:relative}
@@ -167,6 +172,82 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .acc input{width:100%;box-sizing:border-box;margin-bottom:8px;background:var(--bg,#0f1115);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
 .reroll{margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 14px;font:600 13px Inter;cursor:pointer}
+
+html[data-ui="light"]{--ok:#1d7a3b;--grid:#d3d6dc;--lab:#2b2f36;--mutc:#6b717c;--bg:#f4f4f1;--card:#ffffff;--line:#dcdfe5;--txt:#14161a;--mut:#5b616c;--tint:rgba(20,22,26,.06);--hov:rgba(20,22,26,.04);color-scheme:light}
+.rlab{fill:var(--lab)}.rmut{fill:var(--mutc)}.rgrid{stroke:var(--grid)}.rprev{stroke:var(--mutc);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+/* ===== Couche éditoriale : typographie sobre, surfaces plates, mouvements ===== */
+:root{--ease:cubic-bezier(.2,.7,.2,1);--serif:Georgia,"Iowan Old Style","Times New Roman",serif}
+html,body{background:var(--bg)}
+body{font-feature-settings:"ss01","cv11"}
+.card,.hi{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0}
+.row{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:10px;margin-bottom:0;padding:14px 10px;margin-left:-10px;margin-right:-10px;transition:background .3s var(--ease),transform .4s var(--ease)}
+.row:hover{background:var(--hov);transform:translateX(4px)}
+.row:active{transform:translateX(4px) scale(.985)}
+.row .t{transition:transform .4s var(--ease)}
+.row:hover .t{transform:translateX(3px);color:var(--txt)}
+.themes button,.levels button,.controls button,.mini,.opts label,.chips button,.eqs button,.demo{transition:transform .35s var(--ease),background .25s,border-color .25s,color .25s,box-shadow .35s var(--ease)}
+.themes button,.levels button{background:transparent;border-radius:14px}
+.themes button:hover,.levels button:hover{transform:translateY(-2px);border-color:var(--mut)}
+.themes button:active,.levels button:active,.controls button:active,.eqs button:active,.chips button:active{transform:scale(.97)}
+.controls button{background:transparent;border-color:var(--line)}
+.controls button:hover{transform:translateY(-2px);border-color:var(--mut)}
+.controls button.main{border-radius:999px;width:auto;min-width:76px;padding:0 28px;height:56px;box-shadow:0 12px 28px -14px var(--acc)}
+.controls button.main:hover{transform:translateY(-2px);box-shadow:0 16px 34px -14px var(--acc)}
+.eqs button{background:transparent;border-radius:999px}
+.eqs button:hover{border-color:var(--mut);color:var(--txt);transform:translateY(-1px)}
+.go{border-radius:999px;font-size:18px;padding:15px 22px;letter-spacing:.02em;box-shadow:0 14px 30px -16px var(--work);transition:transform .35s var(--ease),box-shadow .35s var(--ease),filter .25s}
+.go:hover{transform:translateY(-2px);box-shadow:0 18px 36px -16px var(--work);filter:brightness(1.05)}
+.go:active{transform:translateY(0) scale(.98)}
+.tabs{background:transparent;border-color:var(--line)}
+.tabs button{transition:background .3s var(--ease),color .25s}
+.tabs button.on{background:var(--txt);color:var(--bg)}
+.chips button,.opts label{background:transparent;border-radius:999px}
+.chips button:hover,.opts label:hover{border-color:var(--mut);color:var(--txt)}
+.mini{background:transparent;border-radius:14px;transition:transform .35s var(--ease),border-color .25s}
+.mini:hover{transform:translateY(-3px);border-color:var(--mut)}
+.phase{border-radius:999px;padding:3px 12px;font-size:12px;letter-spacing:.03em}
+.fig{background:var(--tint);border:1px solid var(--line);border-radius:14px}
+.progress{height:3px;border-radius:3px}
+.progress i{transition:width .6s var(--ease)}
+.bar-row .bg{background:var(--tint);border-radius:999px;height:8px}
+.bar-row .fg{border-radius:999px;transition:width .8s var(--ease)}
+.bar-row b{font-family:Inter,system-ui,sans-serif;font-size:13px}
+.sheet,.wcard{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0}
+.wcard{padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.wcard input{background:var(--bg)}
+.sheetBg{transition:opacity .3s var(--ease)}
+.sheet{transition:transform .45s var(--ease);border-bottom:0;box-shadow:0 -14px 40px -18px rgba(0,0,0,.5)}
+.sheet{max-height:min(88vh,88dvh);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheetHead{position:sticky;top:-16px;z-index:2;background:var(--card);margin:-16px -16px 8px;padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.sheetHead h3{font-size:14px}
+.sheetHead button{flex:none}
+.hiAct{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.reroll.danger{color:var(--work);border-color:var(--work)}
+.sheetBg{align-items:flex-end}
+@media (min-width:700px){
+  .sheetBg{align-items:center;padding:24px}
+  .sheet{border-radius:20px;max-height:min(86vh,86dvh)}
+  .sheet .fig svg{max-width:360px}
+}
+@media (max-height:620px){.sheet .fig svg{max-width:200px}.sheetName{font-size:24px;margin:2px 0 8px}}
+.sheetBg.open .sheet{transform:none}
+.closeBig,.sheetHead button,.wclose{transition:transform .3s var(--ease),border-color .25s}
+.closeBig:hover,.sheetHead button:hover{transform:translateY(-1px);border-color:var(--mut)}
+.closeBig:active,.sheetHead button:active{transform:scale(.97)}
+.ringbox svg circle{transition:stroke-dashoffset .6s var(--ease)}
+.ringbox circle[stroke="#262a33"]{stroke:var(--line)}
+.toast{border-radius:999px;border-color:var(--line);background:var(--card);animation:toastin .5s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.wrap>*{animation:rise .6s var(--ease) backwards}
+.wrap>*:nth-child(2){animation-delay:.05s}.wrap>*:nth-child(3){animation-delay:.1s}.wrap>*:nth-child(4){animation-delay:.15s}.wrap>*:nth-child(5){animation-delay:.2s}
+.wrap>.hidden{animation:none}
+html,body,.sheet{scrollbar-width:thin;scrollbar-color:var(--mutc) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--mutc);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--txt);background-clip:padding-box}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -250,7 +331,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
         <button class="reroll" id="bilanSave">Enregistrer ma séance</button>
         <button class="reroll" id="bilanSkip">Passer</button>
       </div>
-      <div id="bilanOk" class="hidden"><p style="color:#7ddc8a;margin:8px 0"><b>✓ Séance enregistrée</b></p><button class="reroll" id="bilanHist">Voir mon historique</button></div>
+      <div id="bilanOk" class="hidden"><p style="color:var(--ok);margin:8px 0"><b>✓ Séance enregistrée</b></p><button class="reroll" id="bilanHist">Voir mon historique</button></div>
     </div>
   </section>
 
@@ -954,7 +1035,7 @@ async function initAuth(){
 }
 function accBlock(){
   if(authBusy)return `<p class="note"><b>Vérification de ta connexion…</b></p>`;
-  if(sbUser)return `<p class="note" style="color:#7ddc8a"><b>✓ Tu es connecté</b> en tant que ${esc(sbUser.email)}.</p>
+  if(sbUser)return `<p class="note" style="color:var(--ok)"><b>✓ Tu es connecté</b> en tant que ${esc(sbUser.email)}.</p>
     <button class="reroll" id="accHist">Mon historique</button>
     <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
   return `<p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et ton historique sur tous tes appareils.</p>
@@ -968,6 +1049,14 @@ function openPriv(){
   ["vChoose","vTimer","vPlan","vStats","vHist"].forEach(id=>$(id).classList.add("hidden"));
   $("vPriv").classList.remove("hidden");renderPriv();window.scrollTo(0,0);
 }
+function getUI(){try{return localStorage.getItem("pdc-ui")||"auto"}catch(e){return "auto"}}
+function applyUI(){
+  const m=getUI(),l=m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.ui=l?"light":"dark";
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=l?"#f4f4f1":"#0f1115";
+}
+function setUI(m){try{localStorage.setItem("pdc-ui",m)}catch(e){}applyUI();renderPriv();}
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyUI);
 function renderPriv(){
   $("privBody").innerHTML=sbUser?`<p class="note">Connecté en tant que <b>${esc(sbUser.email)}</b>.</p>
     <button class="reroll" id="privOut">Se déconnecter</button>
@@ -975,6 +1064,9 @@ function renderPriv(){
     <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`
   :`<p class="note">Tu n'es pas connecté. Sans compte, tes réglages et ton historique restent sur cet appareil.</p>
     <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
+  const cur=getUI();
+  $("privBody").insertAdjacentHTML("afterbegin",`<p class="note">Apparence</p><div class="chips">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button class="${cur===k?"on":""}" data-ui="${k}">${l}</button>`).join("")}</div>`);
+  $("privBody").querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>setUI(b.dataset.ui));
   const out=$("privOut");if(out)out.onclick=signOut;
   const del=$("privDel");if(del)del.onclick=deleteAccount;
 }
@@ -1071,7 +1163,15 @@ function redoSession(e){
   launch();
   show("timer");
 }
+async function deleteSession(id){
+  if(!confirm("Supprimer cette séance de l'historique ? Cette action est irréversible."))return;
+  saveHistLocal(histLocal().filter(x=>x.id!==id));
+  renderHist();
+  if(sbUser){try{const c=await getSB();const {error}=await c.from("seances").delete().eq("id",id);if(error)throw error;}catch(err){alert("La séance a été retirée de cet appareil, mais pas du compte en ligne. Elle reviendra à la prochaine synchronisation.");}}
+}
 $("histList").onclick=ev=>{
+  const d=ev.target.closest("[data-del]");
+  if(d){deleteSession(d.dataset.del);return;}
   const b=ev.target.closest("[data-redo]");
   if(!b)return;
   const e=histLocal().find(x=>x.id===b.dataset.redo);
@@ -1122,7 +1222,7 @@ function renderEvo(list){
     }).join("");
   }).join("");
   const step=Math.max(1,Math.ceil(bins.length/5));
-  const labels=bins.map((b,i)=>i%step===0?`<text x="${(pad+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" fill="#8a8e98">${b.getDate()}/${b.getMonth()+1}</text>`:"").join("");
+  const labels=bins.map((b,i)=>i%step===0?`<text x="${(pad+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" class="rmut">${b.getDate()}/${b.getMonth()+1}</text>`:"").join("");
   const legend=ST.metric==="min"?[...seen].sort().map(z=>`<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;border-radius:3px;background:${ZCOL[z]||ZCOL.Autre};display:inline-block"></i>${esc(z)}</span>`).join(""):"";
   $("stChart").innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:4px">${ST.metric==="min"?"Minutes par semaine, par zone du corps":"Séances par semaine"} (max ${Math.round(max*10)/10})</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${bars}${labels}</svg><div style="display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;color:var(--mut);margin-top:6px">${legend}</div>`;
 }
@@ -1141,17 +1241,17 @@ function renderZones(list){
   const C=150,R=105,n=RADAR_ZONES.length;
   const pt=(i,v)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const r=R*v/max;return [C+r*Math.cos(ang),C+r*Math.sin(ang)];};
   const poly=vals=>vals.map((v,i)=>pt(i,v).map(x=>x.toFixed(1)).join(",")).join(" ");
-  const rings=[0.25,0.5,0.75,1].map(f=>`<polygon points="${RADAR_ZONES.map((_,i)=>pt(i,max*f).map(x=>x.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#2a2e38" stroke-width="1"/>`).join("");
-  const axes=RADAR_ZONES.map((_,i)=>{const [x,y]=pt(i,max);return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2a2e38"/>`;}).join("");
-  const labels=RADAR_ZONES.map((name,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const x=C+(R+22)*Math.cos(ang),y=C+(R+22)*Math.sin(ang);const anchor=Math.abs(Math.cos(ang))<0.2?"middle":(Math.cos(ang)>0?"start":"end");return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="10" fill="#c9cbd1" text-anchor="${anchor}">${esc(name.replace(" & étirements",""))}</text>`;}).join("");
+  const rings=[0.25,0.5,0.75,1].map(f=>`<polygon points="${RADAR_ZONES.map((_,i)=>pt(i,max*f).map(x=>x.toFixed(1)).join(",")).join(" ")}" fill="none" class="rgrid" stroke-width="1"/>`).join("");
+  const axes=RADAR_ZONES.map((_,i)=>{const [x,y]=pt(i,max);return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rgrid"/>`;}).join("");
+  const labels=RADAR_ZONES.map((name,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const x=C+(R+22)*Math.cos(ang),y=C+(R+22)*Math.sin(ang);const anchor=Math.abs(Math.cos(ang))<0.2?"middle":(Math.cos(ang)>0?"start":"end");return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="10" class="rlab" text-anchor="${anchor}">${esc(name.replace(" & étirements",""))}</text>`;}).join("");
   const curPts=RADAR_ZONES.map(k=>cur[k]);
   const prevPts=RADAR_ZONES.map(k=>prev[k]);
-  const prevLayer=ST.period?`<polygon points="${poly(prevPts)}" fill="none" stroke="#8a8e98" stroke-width="1.5" stroke-dasharray="4 3"/>`:"";
+  const prevLayer=ST.period?`<polygon points="${poly(prevPts)}" fill="none" class="rprev"/>`:"";
   const curLayer=`<polygon points="${poly(curPts)}" fill="var(--warm)" fill-opacity=".35" stroke="var(--warm)" stroke-width="2"/>`;
   const legend=ST.period?`<div style="font-size:12px;color:var(--mut);display:flex;gap:14px;justify-content:center;margin-top:4px"><span><b style="color:var(--warm)">■</b> Période choisie</span><span><b style="color:#8a8e98">- - -</b> Période précédente</span></div>`:"";
   const total=curPts.reduce((t,v)=>t+v,0)||1;
   const top=RADAR_ZONES.map((k,i)=>[k,cur[k]]).sort((x,y)=>y[1]-x[1]).filter(x=>x[1]>0).slice(0,3).map(([k,v])=>`${esc(k)} (${Math.round(v/total*100)} %)`).join(" · ");
-  $("stChart").innerHTML=`<svg viewBox="0 0 300 300" width="100%" style="display:block;max-width:360px;margin:0 auto">${rings}${axes}${prevLayer}${curLayer}${labels}</svg>${legend}<p class="note" style="text-align:center">Zones les plus travaillées : ${top||"–"}</p><p class="note" style="font-size:11px">Temps estimé : réparti à parts égales entre les exercices d'une séance.</p>`;
+  $("stChart").innerHTML=`<svg viewBox="-40 0 380 300" width="100%" style="display:block;max-width:400px;margin:0 auto">${rings}${axes}${prevLayer}${curLayer}${labels}</svg>${legend}<p class="note" style="text-align:center">Zones les plus travaillées : ${top||"–"}</p><p class="note" style="font-size:11px">Temps estimé : réparti à parts égales entre les exercices d'une séance.</p>`;
 }
 $("stPeriod").onclick=ev=>{const b=ev.target.closest("[data-p]");if(b){ST.period=+b.dataset.p;renderStats();}};
 $("stTheme").onclick=ev=>{const b=ev.target.closest("[data-t]");if(b){ST.theme=b.dataset.t;renderStats();}};
@@ -1173,7 +1273,7 @@ function renderHist(){
     <p>Effort ${e.effort}/5 · Énergie ${e.energie}/5 · Gêne ${e.gene}/5</p>
     ${e.note?`<p>« ${esc(e.note)} »</p>`:""}
     <p>${(e.ex||[]).map(esc).join(" · ")}</p>
-    <button class="reroll" data-redo="${esc(e.id)}">Refaire cette séance</button></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
+    <div class="hiAct"><button class="reroll" data-redo="${esc(e.id)}">Refaire cette séance</button><button class="reroll danger" data-del="${esc(e.id)}">Supprimer</button></div></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
 }
 
 choose();header();plan();render();
