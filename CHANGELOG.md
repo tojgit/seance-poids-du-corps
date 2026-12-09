@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.3 — mises à jour
+- La page principale est toujours demandée au réseau, pour que les mises à jour apparaissent sans vider le cache.
+
+## 1.0.2 — correction
+- Le titre en haut suit le thème et le niveau sélectionnés ; la séance lancée reste affichée pendant le minuteur.
+
+## 1.0.1 — correction
+- L'onglet Détail affiche désormais la séance sélectionnée (et non l'ancienne séance lancée).
+
 ## 1.0.0 — migration initiale
 - Migration de l'artefact vers GitHub (index.html, manifest, service worker).
 - Sons de voix extraits en fichiers mp3 dans `sounds/`.

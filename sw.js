@@ -1,11 +1,17 @@
-// Version du cache : à incrémenter à chaque mise en ligne (sinon les utilisateurs gardent l'ancienne version)
-const CACHE="seances-v1.0.0";
-const ASSETS=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "sounds/talons.mp3", "sounds/jacks.mp3", "sounds/bras.mp3", "sounds/hanches.mp3", "sounds/squatLent.mp3", "sounds/squat.mp3", "sounds/pompes.mp3", "sounds/fentes.mp3", "sounds/pont.mp3", "sounds/mountain.mp3", "sounds/crunch.mp3", "sounds/planche.mp3", "sounds/dips.mp3", "sounds/superman.mp3", "sounds/taps.mp3", "sounds/pike.mp3", "sounds/chaise.mp3", "sounds/fentesLat.mp3", "sounds/mollets.mp3", "sounds/planteLat.mp3", "sounds/releves.mp3", "sounds/velo.mp3", "sounds/burpees.mp3", "sounds/squatSaute.mp3", "sounds/skaters.mp3", "sounds/pompesDiamant.mp3", "sounds/swing.mp3", "sounds/gobletSquat.mp3", "sounds/rowingKb.mp3", "sounds/pressKb.mp3", "sounds/sdtKb.mp3", "sounds/russianTwist.mp3", "sounds/floorPress.mp3", "sounds/rowingHaltere.mp3", "sounds/curl.mp3", "sounds/elevLat.mp3", "sounds/fentesHalteres.mp3", "sounds/thruster.mp3", "sounds/tirageElastique.mp3", "sounds/pullApart.mp3", "sounds/curlElastique.mp3", "sounds/marcheLat.mp3", "sounds/tractions.mp3", "sounds/genouxSuspendu.mp3", "sounds/corde.mp3", "sounds/stepUp.mp3", "sounds/bulgare.mp3", "sounds/squatSumo.mp3", "sounds/fentesArriere.mp3", "sounds/fentesSautees.mp3", "sounds/pontUneJambe.mp3", "sounds/upDown.mp3", "sounds/inchworm.mp3", "sounds/deadBug.mp3", "sounds/hollow.mp3", "sounds/stFessier.mp3", "sounds/stEpaule.mp3", "sounds/chatVache.mp3", "sounds/birdDog.mp3", "sounds/chienTeteBas.mp3", "sounds/fenteBasse.mp3", "sounds/pigeon.mp3", "sounds/torsion.mp3", "sounds/papillon.mp3", "sounds/cobra.mp3", "sounds/aiguille.mp3", "sounds/squatProfond.mp3", "sounds/inclinaisonLat.mp3", "sounds/respiration.mp3", "sounds/stQuad.mp3", "sounds/stIschio.mp3", "sounds/stPec.mp3", "sounds/stDos.mp3", "sounds/_go.mp3", "sounds/_side.mp3", "sounds/_done.mp3"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
+// Version du cache : à incrémenter à chaque mise en ligne
+const CACHE="seances-v1.0.3";
+const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
-  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{
-    const copy=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return resp;
-  }).catch(()=>caches.match("index.html"))));
+  const isPage=e.request.mode==="navigate"||e.request.url.endsWith("index.html")||e.request.url.endsWith("/");
+  if(isPage){
+    // La page principale vient toujours du réseau si possible : pas de version périmée
+    e.respondWith(fetch(e.request).then(resp=>{const copy=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return resp;})
+      .catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))));
+    return;
+  }
+  // Sons, icônes, manifest : cache d'abord (ils changent rarement)
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{const copy=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return resp;})));
 });
