@@ -154,6 +154,15 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .bar-row .bg{flex:1;height:14px;background:#1b1e26;border-radius:6px;overflow:hidden}
 .bar-row .fg{height:100%;background:var(--warm);border-radius:6px}
 .bar-row b{width:90px;text-align:right;flex:none;color:var(--txt);font-weight:600}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1b1e26;border:1px solid #7ddc8a;color:#e8e8ea;padding:9px 16px;border-radius:999px;font:600 13px Inter;z-index:70;transition:opacity .4s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.fade{opacity:0}
+.welcome{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.wcard{width:100%;max-width:480px;margin:0;border-radius:18px 18px 0 0;padding:20px 18px 18px;position:relative}
+.wcard h2{margin:0 0 8px;font:800 20px "Barlow Condensed";text-transform:uppercase;letter-spacing:.5px}
+.wcard ul{padding-left:18px;color:var(--mut);margin:6px 0 10px}
+.wcard input{width:100%;box-sizing:border-box;margin-bottom:8px;background:#0f1115;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
+.wclose{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer}
+.wlater{background:none;border:0;color:var(--mut);font:600 13px Inter;cursor:pointer;margin-top:8px;width:100%}
 .acc .note{margin:0 0 10px}
 .acc input{width:100%;box-sizing:border-box;margin-bottom:8px;background:var(--bg,#0f1115);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
@@ -877,10 +886,29 @@ async function syncDown(){
   }finally{syncing=false;choose();}
 }
 let authBusy=false;
+function showToast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.remove("hidden","fade");
+  setTimeout(()=>t.classList.add("fade"),2600);
+  setTimeout(()=>t.classList.add("hidden"),3100);
+}
+function showWelcome(){$("welcome").classList.remove("hidden");}
+function hideWelcome(){$("welcome").classList.add("hidden");}
+$("wClose").onclick=hideWelcome;
+$("wLater").onclick=hideWelcome;
+$("wGo").onclick=async()=>{
+  const mail=$("wMail").value.trim();if(!mail)return;
+  try{
+    const c=await getSB();
+    const {error}=await c.auth.signInWithOtp({email:mail,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error)throw error;
+    localStorage.setItem("pdc-acc","1");
+    $("wNote").textContent="Lien envoyé à "+mail+". Ouvre-le sur ce téléphone.";
+  }catch(e){$("wNote").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
+};
 async function initAuth(){
   const url=new URL(location.href);
   const fromLink=url.searchParams.has("token_hash")||/access_token=|type=magiclink/.test(location.hash+location.search);
-  if(!localStorage.getItem("pdc-acc")&&!fromLink)return;
+  if(!localStorage.getItem("pdc-acc")&&!fromLink){setTimeout(showWelcome,600);return;}
   authBusy=true;choose();
   try{
     const c=await getSB();
@@ -895,7 +923,11 @@ async function initAuth(){
       if(ev==="SIGNED_OUT"){localStorage.removeItem("pdc-acc");choose();}
     });
   }catch(e){}
-  finally{authBusy=false;choose();}
+  finally{
+    authBusy=false;choose();
+    if(sbUser)showToast("✓ Connecté en tant que "+sbUser.email);
+    else setTimeout(showWelcome,600);
+  }
 }
 function accBlock(){
   if(authBusy)return `<p class="note"><b>Vérification de ta connexion…</b></p>`;
@@ -1108,5 +1140,22 @@ choose();header();plan();render();
 initAuth().catch(()=>{});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
+<div id="toast" class="toast hidden"></div>
+<div id="welcome" class="welcome hidden">
+  <div class="card wcard">
+    <button class="wclose" id="wClose" aria-label="Fermer">×</button>
+    <h2>Garde tout sur tous tes appareils</h2>
+    <ul>
+      <li>Ton matériel, enregistré une fois</li>
+      <li>Ton historique de séances</li>
+      <li>Tes statistiques par zone du corps</li>
+    </ul>
+    <p class="note">Connexion par e-mail, sans mot de passe. Gratuit.</p>
+    <input id="wMail" type="email" placeholder="ton@email.fr" autocomplete="email">
+    <button class="reroll" id="wGo">Recevoir mon lien</button>
+    <p class="note" id="wNote"></p>
+    <button class="wlater" id="wLater">Plus tard</button>
+  </div>
+</div>
 </body>
 </html>

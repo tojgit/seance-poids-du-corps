@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.7
+
+- Au lancement, les personnes non connectées voient une courte fenêtre pour se connecter (plus tard si elles ne veulent pas).
+- Au lancement, les personnes connectées voient brièvement le compte utilisé.
+
 ## 1.1.6
 
 - Le choix de la vue (évolution ou parties du corps) ressemble aux onglets de l'app, et se distingue des filtres. Les filtres ont leur titre.
