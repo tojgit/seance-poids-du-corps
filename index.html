@@ -131,6 +131,8 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .go{width:100%;background:var(--work);color:#fff;border:0;border-radius:14px;padding:16px;font:800 22px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:4px}
 .exl{font-size:13px;color:var(--mut);line-height:1.6;margin-top:10px}
 .excl summary{font:800 15px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:var(--mut);cursor:pointer;margin-bottom:8px}
+.mat label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
+.mat input{width:100%;box-sizing:border-box;margin-top:4px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
 .reroll{margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 14px;font:600 13px Inter;cursor:pointer}
 </style>
@@ -147,6 +149,12 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
     <div class="themes" id="themes"></div>
     <div class="eqwrap" id="eqWrap"><div class="lbl">Matériel dispo</div>
     <div class="eqs" id="eqs"></div></div>
+    <details class="card excl mat"><summary>Mon matériel</summary>
+      <p class="note">Indique les poids que tu possèdes, une seule fois. L'app propose ensuite une charge adaptée au niveau du jour. Laisse vide si tu n'en as pas.</p>
+      <label>Kettlebells (kg, séparés par des virgules)<input data-mat="kb" placeholder="8, 12, 16"></label>
+      <label>Haltères (kg, séparés par des virgules)<input data-mat="db" placeholder="5, 8, 12"></label>
+      <label>Élastiques (du plus léger au plus fort)<input data-mat="band" placeholder="léger, moyen, fort"></label>
+    </details>
     <details class="card excl"><summary>Exercices à exclure <span id="exclCount"></span></summary>
       <p class="note">Touche un exercice pour ne plus le recevoir. Touche-le à nouveau pour le remettre.</p>
       <div class="eqs" id="excl"></div>
@@ -537,10 +545,23 @@ try{const s=JSON.parse(localStorage.getItem("pdc-choice")||"{}");if(THEMES[s.t])
 let recent=new Set();
 try{(JSON.parse(localStorage.getItem("pdc-last")||"[]")||[]).forEach(k=>recent.add(k))}catch(e){}
 let EXCL=new Set();try{EXCL=new Set(JSON.parse(localStorage.getItem("pdc-excl")||"[]"))}catch(e){}
+const MAT_DEF={kb:1,db:1,band:1};
+let MAT={};try{MAT=JSON.parse(localStorage.getItem("pdc-mat")||"{}")}catch(e){}
+function saveMat(){try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){}}
 function saveEx(){try{localStorage.setItem("pdc-excl",JSON.stringify([...EXCL]))}catch(e){}}
 let cur=draw(theme,eq,recent),pending=cur;
 let steps=build(cur,level),TOTAL=totalOf(steps);
-const tagOf=k=>EX[k].eq?`<span class="tag">${EQSHORT[EX[k].eq]}</span>`:"";
+const LOAD_Q={doux:.25,normal:.4,intense:.9};
+function loadOf(k){
+  const e=EX[k];if(!e||!e.eq||!MAT_DEF[e.eq])return "";
+  let list=(MAT[e.eq]||[]).slice();
+  if(!list.length)return "";
+  if(e.eq!=="band")list.sort((a,b)=>a-b);
+  const q=LOAD_Q[level]??.4;
+  const v=list[Math.min(list.length-1,Math.floor(q*list.length))];
+  return e.eq==="band"?"élastique "+v:v+" kg";
+}
+const tagOf=k=>EX[k].eq?`<span class="tag">${EQSHORT[EX[k].eq]}${loadOf(k)?" · "+loadOf(k):""}</span>`:"";
 let idx=0,left=steps[0].dur,running=false,timer=null,lastTick=0,actx=null,wake=null,finished=false,lastWhole=null;
 
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
@@ -567,7 +588,7 @@ function render(){
   $("name").textContent=isRest?(s.type==="prep"?"C'est parti !":"Respire"):e.name;
   const avec=e.eq?" · avec "+EQUIP[e.eq].toLowerCase():"";
   const sides=e.sides&&!isRest?" · ↔ change de côté à mi-temps":"";
-  $("sub").textContent=isRest?"Prochain : "+e.name+avec+(e.sides?" · 2 côtés":""):s.type==="flow"?"Respire lentement, sans forcer"+sides:(s.type==="work"?(e.eq?"Avec "+EQUIP[e.eq].toLowerCase()+" · choisis une charge pour 10-15 rép propres":"Enchaîne les répétitions proprement"):s.type==="warm"?"Rythme modéré, on chauffe"+avec:"Relâche et respire")+(s.type==="work"||s.type==="warm"||s.type==="stretch"?sides:"");
+  $("sub").textContent=isRest?"Prochain : "+e.name+avec+(e.sides?" · 2 côtés":""):s.type==="flow"?"Respire lentement, sans forcer"+sides:(s.type==="work"?(e.eq?"Avec "+EQUIP[e.eq].toLowerCase()+(loadOf(s.ex)?" · charge conseillée : "+loadOf(s.ex):" · choisis une charge pour 10-15 rép propres"):"Enchaîne les répétitions proprement"):s.type==="warm"?"Rythme modéré, on chauffe"+avec:"Relâche et respire")+(s.type==="work"||s.type==="warm"||s.type==="stretch"?sides:"");
   $("howTitle").textContent=isRest?"Prochain mouvement : "+e.name:"Le mouvement";
   $("desc").textContent=e.desc;
   $("sheetName").textContent=e.name;
@@ -689,6 +710,10 @@ function choose(){
   $("levels").innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button data-l="${k}" class="${k===level?"on":""}"><div class="fl">${[1,2,3].map(n=>`<i class="${n<=l.f?"f":""}"></i>`).join("")}</div><b>${l.name}</b><span>${l.desc}</span></button>`).join("");
   $("eqs").innerHTML=Object.entries(EQUIP).map(([k,n])=>`<button data-e="${k}" class="${eq[k]?"on":""}">${n}</button>`).join("");
   $("eqs").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.e;eq[k]=!eq[k];if(!eq[k])delete eq[k];pending=draw(theme,eq,recent);choose()});
+  document.querySelectorAll("[data-mat]").forEach(inp=>{const k=inp.dataset.mat;inp.value=(MAT[k]||[]).join(", ");inp.onchange=()=>{
+    let v=inp.value.split(",").map(x=>x.trim()).filter(Boolean);
+    if(k!=="band"){v=[...new Set(v.map(Number).filter(n=>n>0&&isFinite(n)))].sort((a,b)=>a-b);}
+    if(v.length)MAT[k]=v;else delete MAT[k];saveMat();choose();};});
   $("themes").querySelectorAll("button").forEach(b=>b.onclick=()=>{theme=b.dataset.t;pending=draw(theme,eq,recent);choose()});
   $("levels").querySelectorAll("button").forEach(b=>b.onclick=()=>{level=b.dataset.l;choose()});
   const L=LEVELS[level],tot=totalOf(build(pending,level)),cl=pending.circuit,fl=pending.flow;
