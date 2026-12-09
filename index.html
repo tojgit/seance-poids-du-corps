@@ -672,37 +672,39 @@ $("rerollBtn").onclick=()=>{
   do{pending=draw(theme,eq,new Set([...recent,...pending.circuit]));n++;}while(pending.circuit.join()===before&&n<10);
   choose();
 };
-$("goBtn").onclick=()=>{
+$("goBtn").onclick=()=>{launch();show("timer");};
+function launch(){
   pause();cur=pending;steps=build(cur,level);TOTAL=totalOf(steps);
   recent=new Set(cur.circuit);
   try{localStorage.setItem("pdc-choice",JSON.stringify({t:theme,l:level,e:eq}));localStorage.setItem("pdc-last",JSON.stringify(cur.circuit))}catch(e){}
   pending=draw(theme,eq,recent);
   ensureAudio();
-  reset();header();plan();show("timer");
-};
+  reset();header();plan(cur);
+}
 
 // ================= DÉTAIL =================
-function plan(){
-  const L=LEVELS[level],cl=cur.circuit;
+function plan(src=cur){
+  const L=LEVELS[level],cl=src.circuit,st=build(src,level);
   const blk=(title,sub,rows)=>`<div class="blk"><h2>${title}<small>${sub}</small></h2>${rows}</div>`;
   const row=(k,t,c,i)=>`<div class="row" data-i="${i}"><i class="dot" style="background:var(${c})"></i><div><b>${EX[k].name}${tagOf(k)}${EX[k].sides?'<span class="tag" style="color:var(--mut);border-color:var(--line)">2 côtés</span>':""}</b><span>${EX[k].desc}</span></div><div class="t">${t}</div></div>`;
-  const fi=(k,type)=>steps.findIndex(s=>s.ex===k&&s.type===type);
-  let h=blk("1 · Échauffement",cur.warm.length+" min",cur.warm.map(k=>row(k,"1 min","--warm",fi(k,"warm"))).join(""));
+  const fi=(k,type)=>st.findIndex(s=>s.ex===k&&s.type===type);
+  let h=blk("1 · Échauffement",src.warm.length+" min",src.warm.map(k=>row(k,"1 min","--warm",fi(k,"warm"))).join(""));
   const tip=L.rec==="easy"?"Niveau doux : prends la variante « plus facile » sans hésiter, l'objectif est de bouger proprement.":L.rec==="hard"?"Niveau intense : vise la variante « plus dur » dès que tu peux, et garde une technique propre jusqu'au bout.":"Fais un maximum de répétitions propres. Note ton nombre au tour 1 et essaie de le tenir ensuite.";
-  if(cur.flow){
+  if(src.flow){
     const F=FLOW[level];
     h+=blk("2 · Enchaînement",`${F.hold}s par position · 10s pour se placer`,cl.map(k=>row(k,F.hold+" s","--stretch",fi(k,"flow"))).join("")+`<p class="note">Respire lentement et profondément. Cherche une tension agréable, jamais une douleur. Sur les positions « 2 côtés », un signal te dit quand changer.</p>`);
   }else
   h+=blk(`2 · Circuit ×${L.rounds}`,`${L.work}s effort / ${L.rest}s récup · ${L.rr}s entre tours`,cl.map(k=>row(k,L.work+" s","--work",fi(k,"work"))).join("")+`<p class="note">${tip}</p>`);
-  h+=blk("3 · Retour au calme",Math.round(cur.cool.reduce((a,k)=>a+(EX[k].cd||30),0)/60)+" min",cur.cool.map(k=>row(k,(EX[k].cd||30)+" s","--stretch",fi(k,"stretch"))).join(""));
-  h+=`<p class="note">Touche un exercice pour y aller directement dans le minuteur.</p>`;
+  h+=blk("3 · Retour au calme",Math.round(src.cool.reduce((a,k)=>a+(EX[k].cd||30),0)/60)+" min",src.cool.map(k=>row(k,(EX[k].cd||30)+" s","--stretch",fi(k,"stretch"))).join(""));
+  h+=`<p class="note">${src!==cur?"Séance sélectionnée, pas encore lancée. Touche un exercice pour la démarrer.":"Touche un exercice pour y aller directement dans le minuteur."}</p>`;
   $("vPlan").innerHTML=h;
-  $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{go(+r.dataset.i);show("timer")});
+  $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{if(src!==cur)launch();go(+r.dataset.i);show("timer")});
 }
 function show(v){
   closeSheet();
   ["Choose","Timer","Plan"].forEach(n=>{$("v"+n).classList.toggle("hidden",v!==n.toLowerCase());$("t"+n).classList.toggle("on",v===n.toLowerCase());});
   if(v==="choose")choose();
+  if(v==="plan")plan(pending);
   window.scrollTo(0,0);
 }
 $("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");$("tPlan").onclick=()=>show("plan");
