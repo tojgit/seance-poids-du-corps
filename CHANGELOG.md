@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Statistiques, accessibles par le bouton graphique dans l'historique : évolution par semaine (minutes ou séances) et répartition du temps par zone du corps, avec filtres sur la période (1 mois à 1 an, ou tout) et sur le thème.
+
 ## 1.1.1
 
 - Bouton « Refaire cette séance » dans l'historique : relance exactement les mêmes exercices, dans le même thème et au même niveau.

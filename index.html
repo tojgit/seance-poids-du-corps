@@ -143,6 +143,14 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .hi h3{margin:0 0 4px;font:800 16px "Barlow Condensed";text-transform:uppercase;letter-spacing:.5px}
 .hi small{color:var(--mut)}
 .hi p{margin:6px 0 0;color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 11px;font:600 12px Inter;cursor:pointer}
+.chips button.on{border-color:var(--warm);color:var(--txt)}
+.bar-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px;color:var(--mut)}
+.bar-row span:first-child{width:130px;flex:none}
+.bar-row .bg{flex:1;height:14px;background:#1b1e26;border-radius:6px;overflow:hidden}
+.bar-row .fg{height:100%;background:var(--warm);border-radius:6px}
+.bar-row b{width:90px;text-align:right;flex:none;color:var(--txt);font-weight:600}
 .acc .note{margin:0 0 10px}
 .acc input{width:100%;box-sizing:border-box;margin-bottom:8px;background:var(--bg,#0f1115);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
@@ -236,9 +244,22 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 
   <section id="vPlan" class="hidden"></section>
 
+  <section id="vStats" class="hidden">
+    <button class="reroll" id="statsBack">← Retour à l'historique</button>
+    <div class="lbl">Mes statistiques</div>
+    <div class="chips" id="stPeriod"></div>
+    <div class="chips" id="stTheme"></div>
+    <div class="chips" id="stMode"></div>
+    <div class="card" id="stChart"></div>
+    <p class="note" id="stNote"></p>
+  </section>
+
   <section id="vHist" class="hidden">
     <button class="reroll" id="histBack">← Retour</button>
-    <div class="lbl">Mon historique</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div class="lbl" style="margin:0">Mon historique</div>
+      <button id="statsBtn" class="accbtn" title="Statistiques" aria-label="Statistiques"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></button>
+    </div>
     <div class="card" id="histStats"></div>
     <div id="histList"></div>
   </section>
@@ -582,6 +603,8 @@ function saveMat(){try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch
 function saveEx(){try{localStorage.setItem("pdc-excl",JSON.stringify([...EXCL]))}catch(e){}cloudSave();}
 let cur=draw(theme,eq,recent),pending=cur;
 let steps=build(cur,level),TOTAL=totalOf(steps);
+const ZONE_OF={talons:"Cardio",jacks:"Cardio",mountain:"Cardio",burpees:"Cardio",squatSaute:"Cardio",skaters:"Cardio",corde:"Cardio",fentesSautees:"Cardio",pompes:"Pectoraux",pike:"Pectoraux",pompesDiamant:"Pectoraux",floorPress:"Pectoraux",upDown:"Pectoraux",pompesPieds:"Pectoraux",pompesRotation:"Pectoraux",taps:"Épaules",pressKb:"Épaules",elevLat:"Épaules",thruster:"Épaules",developpeEpaules:"Épaules",dips:"Bras",curl:"Bras",curlElastique:"Bras",dipsSol:"Bras",curlMarteau:"Bras",extTriceps:"Bras",superman:"Dos",rowingKb:"Dos",rowingHaltere:"Dos",tirageElastique:"Dos",pullApart:"Dos",tractions:"Dos",birdDog:"Dos",cobra:"Dos",rowingInverse:"Dos",crunch:"Abdos",planche:"Abdos",releves:"Abdos",planteLat:"Abdos",velo:"Abdos",russianTwist:"Abdos",genouxSuspendu:"Abdos",inchworm:"Abdos",deadBug:"Abdos",hollow:"Abdos",inclinaisonLat:"Abdos",planchePlusBras:"Abdos",pont:"Fessiers",swing:"Fessiers",sdtKb:"Fessiers",marcheLat:"Fessiers",pontUneJambe:"Fessiers",soulevePDT:"Fessiers",hipThrust:"Fessiers",squatLent:"Cuisses",squat:"Cuisses",fentes:"Cuisses",chaise:"Cuisses",fentesLat:"Cuisses",gobletSquat:"Cuisses",fentesHalteres:"Cuisses",bulgare:"Cuisses",squatSumo:"Cuisses",fentesArriere:"Cuisses",squatProfond:"Cuisses",stepUp:"Cuisses",fentesMarchees:"Cuisses",mollets:"Mollets",bras:"Mobilité & étirements",hanches:"Mobilité & étirements",stFessier:"Mobilité & étirements",stEpaule:"Mobilité & étirements",chatVache:"Mobilité & étirements",chienTeteBas:"Mobilité & étirements",fenteBasse:"Mobilité & étirements",pigeon:"Mobilité & étirements",torsion:"Mobilité & étirements",papillon:"Mobilité & étirements",aiguille:"Mobilité & étirements",respiration:"Mobilité & étirements",stQuad:"Mobilité & étirements",stIschio:"Mobilité & étirements",stPec:"Mobilité & étirements",stDos:"Mobilité & étirements"};
+const zoneOf=k=>ZONE_OF[k]||"Autre";
 const LOAD_Q={doux:.25,normal:.4,intense:.9};
 function loadOf(k){
   const e=EX[k];if(!e||!e.eq||!MAT_DEF[e.eq])return "";
@@ -798,7 +821,7 @@ function plan(src=cur){
   $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{if(src!==cur)launch();go(+r.dataset.i);show("timer")});
 }
 function show(v){
-  closeSheet();$("vHist").classList.add("hidden");
+  closeSheet();$("vHist").classList.add("hidden");$("vStats").classList.add("hidden");
   ["Choose","Timer","Plan"].forEach(n=>{$("v"+n).classList.toggle("hidden",v!==n.toLowerCase());$("t"+n).classList.toggle("on",v===n.toLowerCase());});
   if(v==="choose")choose();
   if(v==="plan"){plan(pending);selHeader();}
@@ -956,7 +979,7 @@ $("bilanSkip").onclick=()=>{pendingSess=null;$("bilan").classList.add("hidden");
 $("bilanHist").onclick=openHist;
 $("histBack").onclick=()=>show("choose");
 function openHist(){
-  ["vChoose","vTimer","vPlan"].forEach(id=>$(id).classList.add("hidden"));
+  ["vChoose","vTimer","vPlan","vStats"].forEach(id=>$(id).classList.add("hidden"));
   $("vHist").classList.remove("hidden");
   renderHist();window.scrollTo(0,0);
 }
@@ -975,6 +998,54 @@ $("histList").onclick=ev=>{
   const e=histLocal().find(x=>x.id===b.dataset.redo);
   if(e)redoSession(e);
 };
+const ST={period:90,theme:"all",mode:"evo",metric:"min"};
+const PERIODS=[[30,"1 mois"],[60,"2 mois"],[90,"3 mois"],[180,"6 mois"],[365,"1 an"],[0,"Tout"]];
+function keysOf(e){return (e.keys||(e.ex||[]).map(n=>Object.keys(EX).find(k=>EX[k].name===n))).filter(k=>k&&EX[k]);}
+function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function statsEntries(){
+  const cut=ST.period?Date.now()-ST.period*86400000:0;
+  return histLocal().filter(e=>new Date(e.date).getTime()>=cut&&(ST.theme==="all"||e.theme===ST.theme));
+}
+function renderStats(){
+  $("stPeriod").innerHTML=PERIODS.map(([d,n])=>`<button data-p="${d}" class="${ST.period===d?"on":""}">${n}</button>`).join("");
+  $("stTheme").innerHTML=`<button data-t="all" class="${ST.theme==="all"?"on":""}">Tous les thèmes</button>`+Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" class="${ST.theme===k?"on":""}">${t.name}</button>`).join("");
+  $("stMode").innerHTML=[["evo","Évolution"],["zone","Par zone du corps"]].map(([k,n])=>`<button data-m="${k}" class="${ST.mode===k?"on":""}">${n}</button>`).join("")+(ST.mode==="evo"?[["min","Minutes"],["count","Séances"]].map(([k,n])=>`<button data-x="${k}" class="${ST.metric===k?"on":""}">${n}</button>`).join(""):"");
+  const list=statsEntries();
+  const total=Math.round(list.reduce((t,e)=>t+(e.dur||0),0)/60);
+  $("stNote").textContent=list.length?`${list.length} séance${list.length>1?"s":""} · ${total} min sur la période.`:"Aucune séance sur cette période.";
+  if(!list.length){$("stChart").innerHTML="<p class='note'>Pas encore de données à afficher.</p>";return;}
+  if(ST.mode==="zone")renderZones(list);else renderEvo(list);
+}
+function renderEvo(list){
+  const start=weekStart(ST.period?Date.now()-ST.period*86400000:Math.min(...list.map(e=>new Date(e.date).getTime())));
+  const end=weekStart(Date.now());
+  const bins=[];for(let d=new Date(start);d<=end;d.setDate(d.getDate()+7))bins.push(new Date(d));
+  const vals=bins.map(b=>0);
+  list.forEach(e=>{const w=weekStart(e.date);const i=bins.findIndex(b=>b.getTime()===w.getTime());if(i>=0)vals[i]+=ST.metric==="min"?(e.dur||0)/60:1;});
+  const max=Math.max(1,...vals);
+  const W=320,H=170,pad=24,bw=(W-pad*2)/bins.length;
+  const bars=vals.map((v,i)=>{const h=(v/max)*(H-pad-10);return `<rect x="${pad+i*bw+bw*0.15}" y="${H-pad-h}" width="${bw*0.7}" height="${h}" rx="2" fill="var(--warm)"><title>${bins[i].toLocaleDateString("fr-FR")} : ${Math.round(v*10)/10}</title></rect>`;}).join("");
+  const step=Math.max(1,Math.ceil(bins.length/5));
+  const labels=bins.map((b,i)=>i%step===0?`<text x="${pad+i*bw+bw/2}" y="${H-6}" font-size="9" text-anchor="middle" fill="#8a8e98">${b.getDate()}/${b.getMonth()+1}</text>`:"").join("");
+  $("stChart").innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:4px">${ST.metric==="min"?"Minutes par semaine":"Séances par semaine"} (max ${Math.round(max*10)/10})</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${bars}${labels}</svg>`;
+}
+function renderZones(list){
+  const z={};
+  list.forEach(e=>{const ks=keysOf(e);if(!ks.length)return;const per=(e.dur||0)/60/ks.length;ks.forEach(k=>{const n=zoneOf(k);z[n]=(z[n]||0)+per;});});
+  const rows=Object.entries(z).sort((a,b)=>b[1]-a[1]);
+  const sum=rows.reduce((t,[,v])=>t+v,0)||1;
+  const max=rows.length?rows[0][1]:1;
+  $("stChart").innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:6px">Temps estimé par zone (réparti à parts égales entre les exercices d'une séance)</div>`+rows.map(([n,v])=>`<div class="bar-row"><span>${esc(n)}</span><div class="bg"><div class="fg" style="width:${(v/max*100).toFixed(1)}%"></div></div><b>${Math.round(v)} min · ${Math.round(v/sum*100)} %</b></div>`).join("");
+}
+$("stPeriod").onclick=ev=>{const b=ev.target.closest("[data-p]");if(b){ST.period=+b.dataset.p;renderStats();}};
+$("stTheme").onclick=ev=>{const b=ev.target.closest("[data-t]");if(b){ST.theme=b.dataset.t;renderStats();}};
+$("stMode").onclick=ev=>{const m=ev.target.closest("[data-m]"),x=ev.target.closest("[data-x]");if(m){ST.mode=m.dataset.m;}if(x){ST.metric=x.dataset.x;}if(m||x)renderStats();};
+function openStats(){
+  ["vHist"].forEach(id=>$(id).classList.add("hidden"));
+  $("vStats").classList.remove("hidden");renderStats();window.scrollTo(0,0);
+}
+$("statsBtn").onclick=openStats;
+$("statsBack").onclick=()=>{$("vStats").classList.add("hidden");openHist();};
 function renderHist(){
   const a=histLocal().sort((x,y)=>y.date.localeCompare(x.date));
   const mins=Math.round(a.reduce((t,e)=>t+(e.dur||0),0)/60);
