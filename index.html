@@ -133,6 +133,8 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .excl summary{font:800 15px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:var(--mut);cursor:pointer;margin-bottom:8px}
 .mat label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
 .mat input{width:100%;box-sizing:border-box;margin-top:4px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
+.acc .note{margin:0 0 10px}
+.acc input{width:100%;box-sizing:border-box;margin-bottom:8px;background:var(--bg,#0f1115);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
 .reroll{margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 14px;font:600 13px Inter;cursor:pointer}
 </style>
@@ -145,6 +147,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
   </header>
 
   <section id="vChoose">
+    <div class="card acc" id="acc"></div>
     <div class="lbl">Thème</div>
     <div class="themes" id="themes"></div>
     <div class="eqwrap" id="eqWrap"><div class="lbl">Matériel dispo</div>
@@ -547,8 +550,8 @@ try{(JSON.parse(localStorage.getItem("pdc-last")||"[]")||[]).forEach(k=>recent.a
 let EXCL=new Set();try{EXCL=new Set(JSON.parse(localStorage.getItem("pdc-excl")||"[]"))}catch(e){}
 const MAT_DEF={kb:1,db:1,band:1};
 let MAT={};try{MAT=JSON.parse(localStorage.getItem("pdc-mat")||"{}")}catch(e){}
-function saveMat(){try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){}}
-function saveEx(){try{localStorage.setItem("pdc-excl",JSON.stringify([...EXCL]))}catch(e){}}
+function saveMat(){try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){}cloudSave();}
+function saveEx(){try{localStorage.setItem("pdc-excl",JSON.stringify([...EXCL]))}catch(e){}cloudSave();}
 let cur=draw(theme,eq,recent),pending=cur;
 let steps=build(cur,level),TOTAL=totalOf(steps);
 const LOAD_Q={doux:.25,normal:.4,intense:.9};
@@ -706,6 +709,8 @@ document.addEventListener("visibilitychange",()=>{if(running&&document.visibilit
 
 // ================= CHOIX =================
 function choose(){
+  bindAcc();
+  cloudSave();
   $("themes").innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" class="${k===theme?"on":""}"><b>${t.name}</b><span>${t.desc}</span></button>`).join("");
   $("levels").innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button data-l="${k}" class="${k===level?"on":""}"><div class="fl">${[1,2,3].map(n=>`<i class="${n<=l.f?"f":""}"></i>`).join("")}</div><b>${l.name}</b><span>${l.desc}</span></button>`).join("");
   $("eqs").innerHTML=Object.entries(EQUIP).map(([k,n])=>`<button data-e="${k}" class="${eq[k]?"on":""}">${n}</button>`).join("");
@@ -771,7 +776,85 @@ function show(v){
   window.scrollTo(0,0);
 }
 $("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");$("tPlan").onclick=()=>show("plan");
+const SB_URL="https://hixtbrwowdwakgfgfudy.supabase.co";
+const SB_KEY="sb_publishable_KYvGRMUD-PLFOS8tV37jYw_qSRP4pxc";
+let sb=null,sbUser=null,syncT=null,applying=false,syncing=false;
+async function getSB(){
+  if(!sb){const m=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");sb=m.createClient(SB_URL,SB_KEY);}
+  return sb;
+}
+function snapshot(){return {mat:MAT,excl:[...EXCL],eq,theme,level};}
+function cloudSave(){
+  if(!sbUser||applying)return;
+  clearTimeout(syncT);
+  syncT=setTimeout(async()=>{
+    try{const c=await getSB();await c.from("profiles").upsert({user_id:sbUser.id,data:snapshot(),updated_at:new Date().toISOString()});}catch(e){}
+  },800);
+}
+function applyData(d){
+  applying=true;
+  try{
+    if(d.mat&&typeof d.mat==="object"){MAT=d.mat;try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){}}
+    if(Array.isArray(d.excl)){EXCL=new Set(d.excl);saveEx();}
+    if(d.eq&&typeof d.eq==="object")eq=d.eq;
+    if(THEMES[d.theme])theme=d.theme;
+    if(LEVELS[d.level])level=d.level;
+    try{localStorage.setItem("pdc-choice",JSON.stringify({t:theme,l:level,e:eq}))}catch(e){}
+    pending=draw(theme,eq,recent);
+  }finally{applying=false;}
+  choose();
+}
+async function syncDown(){
+  if(!sbUser||syncing)return;
+  syncing=true;
+  try{
+    const c=await getSB();
+    const {data,error}=await c.from("profiles").select("data").eq("user_id",sbUser.id).maybeSingle();
+    if(error)return;
+    if(data&&data.data&&Object.keys(data.data).length)applyData(data.data);
+    else{cloudSave();}
+  }finally{syncing=false;choose();}
+}
+async function initAuth(){
+  if(!localStorage.getItem("pdc-acc"))return;
+  const c=await getSB();
+  const {data}=await c.auth.getSession();
+  if(data.session){sbUser=data.session.user;await syncDown();}
+  c.auth.onAuthStateChange((ev,sess)=>{
+    sbUser=sess?sess.user:null;
+    if(ev==="SIGNED_IN"&&sbUser){localStorage.setItem("pdc-acc","1");syncDown();}
+    if(ev==="SIGNED_OUT"){localStorage.removeItem("pdc-acc");choose();}
+  });
+}
+function accBlock(){
+  if(sbUser)return `<p class="note">Connecté : ${sbUser.email}. Tes réglages sont enregistrés sur ton compte.</p>
+    <button class="reroll" id="accOut">Se déconnecter</button>
+    <button class="reroll" id="accDel">Supprimer mes données en ligne</button>`;
+  return `<p class="note">Connecte-toi pour retrouver ton matériel et tes exercices exclus sur tous tes appareils. Sans compte, l'app fonctionne comme avant.</p>
+    <input id="accMail" type="email" placeholder="ton@email.fr" autocomplete="email">
+    <button class="reroll" id="accGo">Recevoir un lien de connexion</button>`;
+}
+function bindAcc(){
+  const el=$("acc");if(!el)return;
+  el.innerHTML=accBlock();
+  const go=$("accGo");if(go)go.onclick=async()=>{
+    const mail=$("accMail").value.trim();if(!mail)return;
+    try{
+      const c=await getSB();
+      const {error}=await c.auth.signInWithOtp({email:mail,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error)throw error;
+      localStorage.setItem("pdc-acc","1");
+      el.querySelector(".note").textContent="Lien envoyé à "+mail+". Ouvre-le sur ce téléphone pour te connecter.";
+    }catch(e){el.querySelector(".note").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
+  };
+  const out=$("accOut");if(out)out.onclick=async()=>{const c=await getSB();await c.auth.signOut();sbUser=null;localStorage.removeItem("pdc-acc");choose();};
+  const del=$("accDel");if(del)del.onclick=async()=>{
+    if(!confirm("Effacer tes réglages enregistrés en ligne ? Ils restent sur cet appareil."))return;
+    const c=await getSB();await c.from("profiles").delete().eq("user_id",sbUser.id);
+  };
+}
 choose();header();plan();render();
+initAuth().catch(()=>{});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
 </body>

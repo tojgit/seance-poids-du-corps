@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.6
+
+- Compte optionnel : connexion par lien envoyé par e-mail. Le matériel, les exercices exclus et le dernier thème et niveau sont enregistrés en ligne et retrouvés sur tous les appareils.
+- Sans connexion, l'app fonctionne comme avant. Le matériel reste sélectionnable avant chaque séance.
+- Bouton pour effacer les données enregistrées en ligne.
+
 ## 1.0.5
 
 - Nouvelle section « Mon matériel » : chacun indique une fois ses kettlebells, haltères et élastiques.
