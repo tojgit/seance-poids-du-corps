@@ -829,7 +829,8 @@ async function initAuth(){
 function accBlock(){
   if(sbUser)return `<p class="note">Connecté : ${sbUser.email}. Tes réglages sont enregistrés sur ton compte.</p>
     <button class="reroll" id="accOut">Se déconnecter</button>
-    <button class="reroll" id="accDel">Supprimer mes données en ligne</button>`;
+    <button class="reroll" id="accDel">Supprimer mon compte et mes données</button>
+    <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
   return `<p class="note">Connecte-toi pour retrouver ton matériel et tes exercices exclus sur tous tes appareils. Sans compte, l'app fonctionne comme avant.</p>
     <input id="accMail" type="email" placeholder="ton@email.fr" autocomplete="email">
     <button class="reroll" id="accGo">Recevoir un lien de connexion</button>`;
@@ -849,8 +850,15 @@ function bindAcc(){
   };
   const out=$("accOut");if(out)out.onclick=async()=>{const c=await getSB();await c.auth.signOut();sbUser=null;localStorage.removeItem("pdc-acc");choose();};
   const del=$("accDel");if(del)del.onclick=async()=>{
-    if(!confirm("Effacer tes réglages enregistrés en ligne ? Ils restent sur cet appareil."))return;
-    const c=await getSB();await c.from("profiles").delete().eq("user_id",sbUser.id);
+    if(!confirm("Supprimer définitivement ton compte et tes réglages en ligne ? Cette action est irréversible. Les réglages de cet appareil restent."))return;
+    try{
+      const c=await getSB();
+      const {error}=await c.rpc("delete_my_account");
+      if(error)throw error;
+      await c.auth.signOut();
+      sbUser=null;localStorage.removeItem("pdc-acc");choose();
+      alert("Ton compte a été supprimé.");
+    }catch(e){alert("Suppression impossible : "+(e.message||e));}
   };
 }
 choose();header();plan();render();
