@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.1.6
+
+- Le choix de la vue (évolution ou parties du corps) ressemble aux onglets de l'app, et se distingue des filtres. Les filtres ont leur titre.
+
+## 1.1.5
+
+- L'évolution par semaine est empilée par zone du corps, avec une couleur par zone et une légende.
+
+## 1.1.4
+
+- Le bouton des statistiques est mis en couleur pour être plus visible.
+
+## 1.1.3
+
+- La répartition par zone du corps devient un graphique en radar, avec la période précédente en pointillés pour comparer.
+
+## 1.1.2
+
+- Statistiques, accessibles par le bouton graphique dans l'historique : évolution par semaine (minutes ou séances) et répartition du temps par zone du corps, avec filtres sur la période (1 mois à 1 an, ou tout) et sur le thème.
+
+## 1.1.1
+
+- Bouton « Refaire cette séance » dans l'historique : relance exactement les mêmes exercices, dans le même thème et au même niveau.
+
+## 1.1.0
+
+- Bilan à la fin de chaque séance : effort ressenti, énergie, gêne ou douleur, et une remarque facultative.
+- Historique des séances, accessible depuis le bouton Compte. Connecté, il est retrouvé sur tous les appareils.
+
 ## 1.0.11
 
 - Bouton Compte discret dans l'en-tête. Connecté, il affiche la première lettre de ton adresse en vert.

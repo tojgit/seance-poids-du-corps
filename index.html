@@ -28,6 +28,8 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
 .tabs button{background:none;border:0;color:var(--mut);font:600 12px Inter;padding:7px 10px;border-radius:999px;cursor:pointer}
 .tabs button.on{background:var(--txt);color:var(--bg)}
+#stMode{width:100%}
+#stMode button{flex:1}
 .progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:6px}
 .progress i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-bottom:14px}
@@ -135,6 +137,23 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .mat input{width:100%;box-sizing:border-box;margin-top:4px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .accbtn{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0;font:800 15px Inter}
 .accbtn.on{border-color:#7ddc8a;color:#7ddc8a}
+#statsBtn{color:var(--warm);border-color:var(--warm);background:#2a2418}
+.bilan{margin-top:12px}
+.bilan label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
+.bilan input[type=range]{width:100%;accent-color:var(--warm)}
+.bilan textarea,#histList textarea{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px;font:14px Inter;margin:8px 0}
+.hi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.hi h3{margin:0 0 4px;font:800 16px "Barlow Condensed";text-transform:uppercase;letter-spacing:.5px}
+.hi small{color:var(--mut)}
+.hi p{margin:6px 0 0;color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 11px;font:600 12px Inter;cursor:pointer}
+.chips button.on{border-color:var(--warm);color:var(--txt)}
+.bar-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px;color:var(--mut)}
+.bar-row span:first-child{width:130px;flex:none}
+.bar-row .bg{flex:1;height:14px;background:#1b1e26;border-radius:6px;overflow:hidden}
+.bar-row .fg{height:100%;background:var(--warm);border-radius:6px}
+.bar-row b{width:90px;text-align:right;flex:none;color:var(--txt);font-weight:600}
 .acc .note{margin:0 0 10px}
 .acc input{width:100%;box-sizing:border-box;margin-bottom:8px;background:var(--bg,#0f1115);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
@@ -213,10 +232,44 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
       <a class="demo" id="demo" target="_blank" rel="noopener">Voir une démo vidéo</a>
       <button class="closeBig" id="sheetClose2">Revenir au minuteur</button>
     </div></div>
-    <div class="done hidden" id="doneBox"><b>Séance terminée 💪</b><span style="color:var(--mut)">Bois un verre d'eau. Choisis une autre séance quand tu veux.</span></div>
+    <div class="done hidden" id="doneBox"><b>Séance terminée 💪</b><span style="color:var(--mut)">Bois un verre d'eau. Choisis une autre séance quand tu veux.</span>
+      <div class="bilan" id="bilan">
+        <label>Effort ressenti <b id="vEff">3</b>/5<input type="range" min="1" max="5" value="3" id="gEff"></label>
+        <label>Énergie <b id="vEne">3</b>/5<input type="range" min="1" max="5" value="3" id="gEne"></label>
+        <label>Gêne ou douleur <b id="vGene">1</b>/5<input type="range" min="1" max="5" value="1" id="gGene"></label>
+        <textarea id="gNote" rows="2" placeholder="Une remarque (facultatif)"></textarea>
+        <button class="reroll" id="bilanSave">Enregistrer ma séance</button>
+        <button class="reroll" id="bilanSkip">Passer</button>
+      </div>
+      <div id="bilanOk" class="hidden"><p style="color:#7ddc8a;margin:8px 0"><b>✓ Séance enregistrée</b></p><button class="reroll" id="bilanHist">Voir mon historique</button></div>
+    </div>
   </section>
 
   <section id="vPlan" class="hidden"></section>
+
+  <section id="vStats" class="hidden">
+    <button class="reroll" id="statsBack">← Retour à l'historique</button>
+    <div class="lbl">Mes statistiques</div>
+    <div class="lbl">Vue</div>
+    <div class="tabs" id="stMode" style="margin-bottom:12px"></div>
+    <div class="lbl">Période</div>
+    <div class="chips" id="stPeriod"></div>
+    <div class="lbl">Thème</div>
+    <div class="chips" id="stTheme"></div>
+    <div class="chips" id="stMetric"></div>
+    <div class="card" id="stChart"></div>
+    <p class="note" id="stNote"></p>
+  </section>
+
+  <section id="vHist" class="hidden">
+    <button class="reroll" id="histBack">← Retour</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div class="lbl" style="margin:0">Mon historique</div>
+      <button id="statsBtn" class="accbtn" title="Statistiques" aria-label="Statistiques"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></button>
+    </div>
+    <div class="card" id="histStats"></div>
+    <div id="histList"></div>
+  </section>
 </div>
 
 <script>
@@ -557,6 +610,8 @@ function saveMat(){try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch
 function saveEx(){try{localStorage.setItem("pdc-excl",JSON.stringify([...EXCL]))}catch(e){}cloudSave();}
 let cur=draw(theme,eq,recent),pending=cur;
 let steps=build(cur,level),TOTAL=totalOf(steps);
+const ZONE_OF={talons:"Cardio",jacks:"Cardio",mountain:"Cardio",burpees:"Cardio",squatSaute:"Cardio",skaters:"Cardio",corde:"Cardio",fentesSautees:"Cardio",pompes:"Pectoraux",pike:"Pectoraux",pompesDiamant:"Pectoraux",floorPress:"Pectoraux",upDown:"Pectoraux",pompesPieds:"Pectoraux",pompesRotation:"Pectoraux",taps:"Épaules",pressKb:"Épaules",elevLat:"Épaules",thruster:"Épaules",developpeEpaules:"Épaules",dips:"Bras",curl:"Bras",curlElastique:"Bras",dipsSol:"Bras",curlMarteau:"Bras",extTriceps:"Bras",superman:"Dos",rowingKb:"Dos",rowingHaltere:"Dos",tirageElastique:"Dos",pullApart:"Dos",tractions:"Dos",birdDog:"Dos",cobra:"Dos",rowingInverse:"Dos",crunch:"Abdos",planche:"Abdos",releves:"Abdos",planteLat:"Abdos",velo:"Abdos",russianTwist:"Abdos",genouxSuspendu:"Abdos",inchworm:"Abdos",deadBug:"Abdos",hollow:"Abdos",inclinaisonLat:"Abdos",planchePlusBras:"Abdos",pont:"Fessiers",swing:"Fessiers",sdtKb:"Fessiers",marcheLat:"Fessiers",pontUneJambe:"Fessiers",soulevePDT:"Fessiers",hipThrust:"Fessiers",squatLent:"Cuisses",squat:"Cuisses",fentes:"Cuisses",chaise:"Cuisses",fentesLat:"Cuisses",gobletSquat:"Cuisses",fentesHalteres:"Cuisses",bulgare:"Cuisses",squatSumo:"Cuisses",fentesArriere:"Cuisses",squatProfond:"Cuisses",stepUp:"Cuisses",fentesMarchees:"Cuisses",mollets:"Mollets",bras:"Mobilité & étirements",hanches:"Mobilité & étirements",stFessier:"Mobilité & étirements",stEpaule:"Mobilité & étirements",chatVache:"Mobilité & étirements",chienTeteBas:"Mobilité & étirements",fenteBasse:"Mobilité & étirements",pigeon:"Mobilité & étirements",torsion:"Mobilité & étirements",papillon:"Mobilité & étirements",aiguille:"Mobilité & étirements",respiration:"Mobilité & étirements",stQuad:"Mobilité & étirements",stIschio:"Mobilité & étirements",stPec:"Mobilité & étirements",stDos:"Mobilité & étirements"};
+const zoneOf=k=>ZONE_OF[k]||"Autre";
 const LOAD_Q={doux:.25,normal:.4,intense:.9};
 function loadOf(k){
   const e=EX[k];if(!e||!e.eq||!MAT_DEF[e.eq])return "";
@@ -694,6 +749,8 @@ function finish(){
   pause();finished=true;left=0;tickUI();$("bar").style.width="100%";
   beep(990,.5,.3);vib([300,100,300,100,500]);setTimeout(()=>playVoice("_done","Séance terminée, bravo"),700);
   closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");
+  pendingSess={theme:curTheme,level:curLevel,dur:TOTAL,ex:cur.circuit.map(k=>EX[k].name),keys:cur.circuit.slice()};
+  bilanReset();
 }
 function reset(){finished=false;idx=0;left=steps[0].dur;lastWhole=null;$("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");render();}
 function go(i){if(finished)reset();idx=Math.max(0,Math.min(steps.length-1,i));left=steps[idx].dur;lastWhole=null;render();}
@@ -771,7 +828,7 @@ function plan(src=cur){
   $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{if(src!==cur)launch();go(+r.dataset.i);show("timer")});
 }
 function show(v){
-  closeSheet();
+  closeSheet();$("vHist").classList.add("hidden");$("vStats").classList.add("hidden");
   ["Choose","Timer","Plan"].forEach(n=>{$("v"+n).classList.toggle("hidden",v!==n.toLowerCase());$("t"+n).classList.toggle("on",v===n.toLowerCase());});
   if(v==="choose")choose();
   if(v==="plan"){plan(pending);selHeader();}
@@ -810,6 +867,7 @@ function applyData(d){
 async function syncDown(){
   if(!sbUser||syncing)return;
   syncing=true;
+  syncHist().catch(()=>{});
   try{
     const c=await getSB();
     const {data,error}=await c.from("profiles").select("data").eq("user_id",sbUser.id).maybeSingle();
@@ -842,10 +900,12 @@ async function initAuth(){
 function accBlock(){
   if(authBusy)return `<p class="note"><b>Vérification de ta connexion…</b></p>`;
   if(sbUser)return `<p class="note" style="color:#7ddc8a"><b>✓ Tu es connecté</b> en tant que ${sbUser.email}. Tes réglages sont enregistrés automatiquement.</p>
+    <button class="reroll" id="accHist">Mon historique</button>
     <button class="reroll" id="accOut">Se déconnecter</button>
     <button class="reroll" id="accDel">Supprimer mon compte et mes données</button>
     <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
-  return `<p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et tes exercices exclus sur tous tes appareils. Sans compte, l'app fonctionne comme avant.</p>
+  return `<button class="reroll" id="accHist">Mon historique</button>
+    <p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et tes exercices exclus sur tous tes appareils. Sans compte, l'app fonctionne comme avant.</p>
     <input id="accMail" type="email" placeholder="ton@email.fr" autocomplete="email">
     <button class="reroll" id="accGo">Recevoir un lien de connexion</button>
     <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
@@ -870,6 +930,7 @@ function bindAcc(){
       el.querySelector(".note").textContent="Lien envoyé à "+mail+". Ouvre-le sur ce téléphone pour te connecter.";
     }catch(e){el.querySelector(".note").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
   };
+  const hb=$("accHist");if(hb)hb.onclick=openHist;
   const out=$("accOut");if(out)out.onclick=async()=>{const c=await getSB();await c.auth.signOut();sbUser=null;localStorage.removeItem("pdc-acc");choose();};
   const del=$("accDel");if(del)del.onclick=async()=>{
     if(!confirm("Supprimer définitivement ton compte et tes réglages en ligne ? Cette action est irréversible. Les réglages de cet appareil restent."))return;
@@ -883,6 +944,166 @@ function bindAcc(){
     }catch(e){alert("Suppression impossible : "+(e.message||e));}
   };
 }
+let pendingSess=null;
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function histLocal(){try{return JSON.parse(localStorage.getItem("pdc-hist")||"[]")}catch(e){return []}}
+function saveHistLocal(a){try{localStorage.setItem("pdc-hist",JSON.stringify(a.slice(0,500)))}catch(e){}}
+async function cloudAddSession(e){
+  if(!sbUser)return;
+  try{const c=await getSB();await c.from("seances").upsert({id:e.id,user_id:sbUser.id,data:e},{onConflict:"id"});}catch(err){}
+}
+async function syncHist(){
+  if(!sbUser)return;
+  const c=await getSB();
+  const {data,error}=await c.from("seances").select("id,data").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(500);
+  if(error)return;
+  const remote=new Map((data||[]).map(r=>[r.id,r.data]));
+  const local=histLocal();
+  const ids=new Set(local.map(e=>e.id));
+  const merged=[...local];
+  remote.forEach((v,k)=>{if(!ids.has(k))merged.push(v)});
+  saveHistLocal(merged.sort((a,b)=>b.date.localeCompare(a.date)));
+  const missing=local.filter(e=>!remote.has(e.id));
+  if(missing.length)await c.from("seances").upsert(missing.map(e=>({id:e.id,user_id:sbUser.id,data:e})),{onConflict:"id"});
+}
+function bilanReset(){
+  $("gEff").value=3;$("gEne").value=3;$("gGene").value=1;$("gNote").value="";
+  $("vEff").textContent=3;$("vEne").textContent=3;$("vGene").textContent=1;
+  $("bilan").classList.remove("hidden");$("bilanOk").classList.add("hidden");
+}
+$("gEff").oninput=()=>$("vEff").textContent=$("gEff").value;
+$("gEne").oninput=()=>$("vEne").textContent=$("gEne").value;
+$("gGene").oninput=()=>$("vGene").textContent=$("gGene").value;
+$("bilanSave").onclick=()=>{
+  if(!pendingSess)return;
+  const e={id:uid(),date:new Date().toISOString(),theme:pendingSess.theme,level:pendingSess.level,dur:pendingSess.dur,ex:pendingSess.ex,keys:pendingSess.keys,effort:+$("gEff").value,energie:+$("gEne").value,gene:+$("gGene").value,note:$("gNote").value.trim().slice(0,500)};
+  const arr=histLocal();arr.unshift(e);saveHistLocal(arr);cloudAddSession(e);
+  pendingSess=null;
+  $("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");
+};
+$("bilanSkip").onclick=()=>{pendingSess=null;$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");};
+$("bilanHist").onclick=openHist;
+$("histBack").onclick=()=>show("choose");
+function openHist(){
+  ["vChoose","vTimer","vPlan","vStats"].forEach(id=>$(id).classList.add("hidden"));
+  $("vHist").classList.remove("hidden");
+  renderHist();window.scrollTo(0,0);
+}
+function redoSession(e){
+  const keys=(e.keys||(e.ex||[]).map(n=>Object.keys(EX).find(k=>EX[k].name===n))).filter(k=>k&&EX[k]);
+  if(!keys.length)return;
+  if(THEMES[e.theme])theme=e.theme;
+  if(LEVELS[e.level])level=e.level;
+  pending={...draw(theme,eq,recent),circuit:keys,warn:false};
+  launch();
+  show("timer");
+}
+$("histList").onclick=ev=>{
+  const b=ev.target.closest("[data-redo]");
+  if(!b)return;
+  const e=histLocal().find(x=>x.id===b.dataset.redo);
+  if(e)redoSession(e);
+};
+const ST={period:90,theme:"all",mode:"evo",metric:"min"};
+const PERIODS=[[30,"1 mois"],[60,"2 mois"],[90,"3 mois"],[180,"6 mois"],[365,"1 an"],[0,"Tout"]];
+function keysOf(e){return (e.keys||(e.ex||[]).map(n=>Object.keys(EX).find(k=>EX[k].name===n))).filter(k=>k&&EX[k]);}
+function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function statsEntries(){
+  const cut=ST.period?Date.now()-ST.period*86400000:0;
+  return histLocal().filter(e=>new Date(e.date).getTime()>=cut&&(ST.theme==="all"||e.theme===ST.theme));
+}
+function renderStats(){
+  $("stPeriod").innerHTML=PERIODS.map(([d,n])=>`<button data-p="${d}" class="${ST.period===d?"on":""}">${n}</button>`).join("");
+  $("stTheme").innerHTML=`<button data-t="all" class="${ST.theme==="all"?"on":""}">Tous les thèmes</button>`+Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" class="${ST.theme===k?"on":""}">${t.name}</button>`).join("");
+  $("stMode").innerHTML=[["evo","Évolution"],["zone","Parties du corps"]].map(([k,n])=>`<button data-m="${k}" class="${ST.mode===k?"on":""}">${n}</button>`).join("");
+  $("stMetric").innerHTML=ST.mode==="evo"?[["min","Minutes"],["count","Séances"]].map(([k,n])=>`<button data-x="${k}" class="${ST.metric===k?"on":""}">${n}</button>`).join(""):"";
+  const list=statsEntries();
+  const total=Math.round(list.reduce((t,e)=>t+(e.dur||0),0)/60);
+  $("stNote").textContent=list.length?`${list.length} séance${list.length>1?"s":""} · ${total} min sur la période.`:"Aucune séance sur cette période.";
+  if(!list.length){$("stChart").innerHTML="<p class='note'>Pas encore de données à afficher.</p>";return;}
+  if(ST.mode==="zone")renderZones(list);else renderEvo(list);
+}
+const ZCOL={"Pectoraux":"#ef5350","Épaules":"#ff8a65","Bras":"#ffca28","Dos":"#66bb6a","Abdos":"#26c6da","Fessiers":"#ec407a","Cuisses":"#42a5f5","Mollets":"#7e57c2","Cardio":"#b0bec5","Mobilité & étirements":"#9ccc65","Autre":"#8a8e98"};
+function renderEvo(list){
+  const start=weekStart(ST.period?Date.now()-ST.period*86400000:Math.min(...list.map(e=>new Date(e.date).getTime())));
+  const end=weekStart(Date.now());
+  const bins=[];for(let d=new Date(start);d<=end;d.setDate(d.getDate()+7))bins.push(new Date(d));
+  const byBin=bins.map(()=>({}));
+  const seen=new Set();
+  list.forEach(e=>{
+    const i=bins.findIndex(b=>b.getTime()===weekStart(e.date).getTime());if(i<0)return;
+    if(ST.metric==="count"){byBin[i]["_"]=(byBin[i]["_"]||0)+1;seen.add("_");return;}
+    const ks=keysOf(e);if(!ks.length)return;
+    const per=(e.dur||0)/60/ks.length;
+    ks.forEach(k=>{const z=zoneOf(k);byBin[i][z]=(byBin[i][z]||0)+per;seen.add(z);});
+  });
+  const totals=byBin.map(o=>Object.values(o).reduce((t,v)=>t+v,0));
+  const max=Math.max(1,...totals);
+  const W=320,H=180,pad=24,bw=(W-pad*2)/bins.length;
+  const bars=byBin.map((o,i)=>{
+    let y=H-pad;
+    return Object.entries(o).map(([z,v])=>{
+      const h=(v/max)*(H-pad-10);y-=h;
+      const col=z==="_"?"var(--warm)":(ZCOL[z]||ZCOL.Autre);
+      return `<rect x="${(pad+i*bw+bw*0.15).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${h.toFixed(1)}" fill="${col}"><title>${bins[i].toLocaleDateString("fr-FR")} · ${z==="_"?"":esc(z)+" · "}${Math.round(v*10)/10}${ST.metric==="min"?" min":""}</title></rect>`;
+    }).join("");
+  }).join("");
+  const step=Math.max(1,Math.ceil(bins.length/5));
+  const labels=bins.map((b,i)=>i%step===0?`<text x="${(pad+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" fill="#8a8e98">${b.getDate()}/${b.getMonth()+1}</text>`:"").join("");
+  const legend=ST.metric==="min"?[...seen].sort().map(z=>`<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;border-radius:3px;background:${ZCOL[z]||ZCOL.Autre};display:inline-block"></i>${esc(z)}</span>`).join(""):"";
+  $("stChart").innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:4px">${ST.metric==="min"?"Minutes par semaine, par zone du corps":"Séances par semaine"} (max ${Math.round(max*10)/10})</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${bars}${labels}</svg><div style="display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;color:var(--mut);margin-top:6px">${legend}</div>`;
+}
+const RADAR_ZONES=["Pectoraux","Épaules","Bras","Dos","Abdos","Fessiers","Cuisses","Mollets","Cardio","Mobilité & étirements"];
+function zoneMinutes(list){
+  const z={};RADAR_ZONES.forEach(n=>z[n]=0);
+  list.forEach(e=>{const ks=keysOf(e);if(!ks.length)return;const per=(e.dur||0)/60/ks.length;ks.forEach(k=>{const n=zoneOf(k);if(n in z)z[n]+=per;});});
+  return z;
+}
+function renderZones(list){
+  const now=Date.now(),P=ST.period*86400000;
+  const cur=zoneMinutes(list);
+  const prevList=ST.period?histLocal().filter(e=>{const t=new Date(e.date).getTime();return t>=now-2*P&&t<now-P&&(ST.theme==="all"||e.theme===ST.theme);}):[];
+  const prev=zoneMinutes(prevList);
+  const max=Math.max(1,...RADAR_ZONES.map(n=>Math.max(cur[n],prev[n])));
+  const C=150,R=105,n=RADAR_ZONES.length;
+  const pt=(i,v)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const r=R*v/max;return [C+r*Math.cos(ang),C+r*Math.sin(ang)];};
+  const poly=vals=>vals.map((v,i)=>pt(i,v).map(x=>x.toFixed(1)).join(",")).join(" ");
+  const rings=[0.25,0.5,0.75,1].map(f=>`<polygon points="${RADAR_ZONES.map((_,i)=>pt(i,max*f).map(x=>x.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#2a2e38" stroke-width="1"/>`).join("");
+  const axes=RADAR_ZONES.map((_,i)=>{const [x,y]=pt(i,max);return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2a2e38"/>`;}).join("");
+  const labels=RADAR_ZONES.map((name,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const x=C+(R+22)*Math.cos(ang),y=C+(R+22)*Math.sin(ang);const anchor=Math.abs(Math.cos(ang))<0.2?"middle":(Math.cos(ang)>0?"start":"end");return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="10" fill="#c9cbd1" text-anchor="${anchor}">${esc(name.replace(" & étirements",""))}</text>`;}).join("");
+  const curPts=RADAR_ZONES.map(k=>cur[k]);
+  const prevPts=RADAR_ZONES.map(k=>prev[k]);
+  const prevLayer=ST.period?`<polygon points="${poly(prevPts)}" fill="none" stroke="#8a8e98" stroke-width="1.5" stroke-dasharray="4 3"/>`:"";
+  const curLayer=`<polygon points="${poly(curPts)}" fill="var(--warm)" fill-opacity=".35" stroke="var(--warm)" stroke-width="2"/>`;
+  const legend=ST.period?`<div style="font-size:12px;color:var(--mut);display:flex;gap:14px;justify-content:center;margin-top:4px"><span><b style="color:var(--warm)">■</b> Période choisie</span><span><b style="color:#8a8e98">- - -</b> Période précédente</span></div>`:"";
+  const total=curPts.reduce((t,v)=>t+v,0)||1;
+  const top=RADAR_ZONES.map((k,i)=>[k,cur[k]]).sort((x,y)=>y[1]-x[1]).filter(x=>x[1]>0).slice(0,3).map(([k,v])=>`${esc(k)} (${Math.round(v/total*100)} %)`).join(" · ");
+  $("stChart").innerHTML=`<svg viewBox="0 0 300 300" width="100%" style="display:block;max-width:360px;margin:0 auto">${rings}${axes}${prevLayer}${curLayer}${labels}</svg>${legend}<p class="note" style="text-align:center">Zones les plus travaillées : ${top||"–"}</p><p class="note" style="font-size:11px">Temps estimé : réparti à parts égales entre les exercices d'une séance.</p>`;
+}
+$("stPeriod").onclick=ev=>{const b=ev.target.closest("[data-p]");if(b){ST.period=+b.dataset.p;renderStats();}};
+$("stTheme").onclick=ev=>{const b=ev.target.closest("[data-t]");if(b){ST.theme=b.dataset.t;renderStats();}};
+$("stMode").onclick=ev=>{const m=ev.target.closest("[data-m]");if(m){ST.mode=m.dataset.m;renderStats();}};
+$("stMetric").onclick=ev=>{const x=ev.target.closest("[data-x]");if(x){ST.metric=x.dataset.x;renderStats();}};
+function openStats(){
+  ["vHist"].forEach(id=>$(id).classList.add("hidden"));
+  $("vStats").classList.remove("hidden");renderStats();window.scrollTo(0,0);
+}
+$("statsBtn").onclick=openStats;
+$("statsBack").onclick=()=>{$("vStats").classList.add("hidden");openHist();};
+function renderHist(){
+  const a=histLocal().sort((x,y)=>y.date.localeCompare(x.date));
+  const mins=Math.round(a.reduce((t,e)=>t+(e.dur||0),0)/60);
+  const avg=a.length?(a.reduce((t,e)=>t+(e.effort||0),0)/a.length).toFixed(1):"–";
+  $("histStats").innerHTML=`<b>${a.length}</b> séance${a.length>1?"s":""} · <b>${mins}</b> min au total · effort moyen <b>${avg}/5</b>`+(sbUser?"":"<p>Historique sur cet appareil. Connecte-toi pour le retrouver ailleurs.</p>");
+  $("histList").innerHTML=a.length?a.map(e=>`<div class="hi"><h3>${esc(THEMES[e.theme]?THEMES[e.theme].name:e.theme)} · ${esc(LEVELS[e.level]?LEVELS[e.level].name:e.level)}</h3>
+    <small>${new Date(e.date).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · ${Math.round((e.dur||0)/60)} min</small>
+    <p>Effort ${e.effort}/5 · Énergie ${e.energie}/5 · Gêne ${e.gene}/5</p>
+    ${e.note?`<p>« ${esc(e.note)} »</p>`:""}
+    <p>${(e.ex||[]).map(esc).join(" · ")}</p>
+    <button class="reroll" data-redo="${esc(e.id)}">Refaire cette séance</button></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
+}
+
 choose();header();plan();render();
 initAuth().catch(()=>{});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
