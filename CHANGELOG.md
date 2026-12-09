@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.10
+
+- Connexion par lien plus fiable : le lien fonctionne même s'il s'ouvre dans un autre navigateur.
+- L'écran Compte indique clairement si tu es connecté, avec ton adresse.
+
 ## 1.0.9
 
 - Politique de confidentialité : éditeur et adresse de contact renseignés.
