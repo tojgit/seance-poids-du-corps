@@ -270,6 +270,12 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
     <p class="note" id="stNote"></p>
   </section>
 
+  <section id="vPriv" class="hidden">
+    <button class="reroll" id="privBack">← Retour</button>
+    <div class="lbl">Compte et confidentialité</div>
+    <div class="card" id="privBody"></div>
+  </section>
+
   <section id="vHist" class="hidden">
     <button class="reroll" id="histBack">← Retour</button>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -854,7 +860,7 @@ function plan(src=cur){
   $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{if(src!==cur)launch();go(+r.dataset.i);show("timer")});
 }
 function show(v){
-  closeSheet();$("vHist").classList.add("hidden");$("vStats").classList.add("hidden");
+  closeSheet();$("vHist").classList.add("hidden");$("vStats").classList.add("hidden");$("vPriv").classList.add("hidden");
   ["Choose","Timer","Plan"].forEach(n=>{$("v"+n).classList.toggle("hidden",v!==n.toLowerCase());$("t"+n).classList.toggle("on",v===n.toLowerCase());});
   if(v==="choose")choose();
   if(v==="plan"){plan(pending);selHeader();}
@@ -948,18 +954,46 @@ async function initAuth(){
 }
 function accBlock(){
   if(authBusy)return `<p class="note"><b>Vérification de ta connexion…</b></p>`;
-  if(sbUser)return `<p class="note" style="color:#7ddc8a"><b>✓ Tu es connecté</b> en tant que ${sbUser.email}. Tes réglages sont enregistrés automatiquement.</p>
+  if(sbUser)return `<p class="note" style="color:#7ddc8a"><b>✓ Tu es connecté</b> en tant que ${esc(sbUser.email)}.</p>
     <button class="reroll" id="accHist">Mon historique</button>
-    <button class="reroll" id="accOut">Se déconnecter</button>
-    <button class="reroll" id="accDel">Supprimer mon compte et mes données</button>
-    <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
-  return `<button class="reroll" id="accHist">Mon historique</button>
-    <p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et tes exercices exclus sur tous tes appareils. Sans compte, l'app fonctionne comme avant.</p>
+    <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
+  return `<p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et ton historique sur tous tes appareils.</p>
     <input id="accMail" type="email" placeholder="ton@email.fr" autocomplete="email">
     <button class="reroll" id="accGo">Recevoir un lien de connexion</button>
-    <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
+    <button class="reroll" id="accHist">Mon historique</button>
+    <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
 }
 const ACC_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+function openPriv(){
+  ["vChoose","vTimer","vPlan","vStats","vHist"].forEach(id=>$(id).classList.add("hidden"));
+  $("vPriv").classList.remove("hidden");renderPriv();window.scrollTo(0,0);
+}
+function renderPriv(){
+  $("privBody").innerHTML=sbUser?`<p class="note">Connecté en tant que <b>${esc(sbUser.email)}</b>.</p>
+    <button class="reroll" id="privOut">Se déconnecter</button>
+    <button class="reroll" id="privDel">Supprimer mon compte et mes données</button>
+    <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`
+  :`<p class="note">Tu n'es pas connecté. Sans compte, tes réglages et ton historique restent sur cet appareil.</p>
+    <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
+  const out=$("privOut");if(out)out.onclick=signOut;
+  const del=$("privDel");if(del)del.onclick=deleteAccount;
+}
+async function signOut(){
+  const c=await getSB();await c.auth.signOut();
+  sbUser=null;localStorage.removeItem("pdc-acc");choose();renderPriv();
+}
+async function deleteAccount(){
+  if(!confirm("Supprimer définitivement ton compte et tes réglages en ligne ? Cette action est irréversible. Les réglages de cet appareil restent."))return;
+  try{
+    const c=await getSB();
+    const {error}=await c.rpc("delete_my_account");
+    if(error)throw error;
+    await c.auth.signOut();
+    sbUser=null;localStorage.removeItem("pdc-acc");choose();renderPriv();
+    alert("Ton compte a été supprimé.");
+  }catch(e){alert("Suppression impossible : "+(e.message||e));}
+}
+$("privBack").onclick=()=>show("choose");
 function bindAcc(){
   const btn=$("accBtn");
   if(btn){
@@ -980,18 +1014,7 @@ function bindAcc(){
     }catch(e){el.querySelector(".note").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
   };
   const hb=$("accHist");if(hb)hb.onclick=openHist;
-  const out=$("accOut");if(out)out.onclick=async()=>{const c=await getSB();await c.auth.signOut();sbUser=null;localStorage.removeItem("pdc-acc");choose();};
-  const del=$("accDel");if(del)del.onclick=async()=>{
-    if(!confirm("Supprimer définitivement ton compte et tes réglages en ligne ? Cette action est irréversible. Les réglages de cet appareil restent."))return;
-    try{
-      const c=await getSB();
-      const {error}=await c.rpc("delete_my_account");
-      if(error)throw error;
-      await c.auth.signOut();
-      sbUser=null;localStorage.removeItem("pdc-acc");choose();
-      alert("Ton compte a été supprimé.");
-    }catch(e){alert("Suppression impossible : "+(e.message||e));}
-  };
+  const pv=$("accPriv");if(pv)pv.onclick=openPriv;
 }
 let pendingSess=null;
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2));
