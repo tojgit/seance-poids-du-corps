@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Bouton « Refaire cette séance » dans l'historique : relance exactement les mêmes exercices, dans le même thème et au même niveau.
+
 ## 1.1.0
 
 - Bilan à la fin de chaque séance : effort ressenti, énergie, gêne ou douleur, et une remarque facultative.

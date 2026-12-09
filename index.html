@@ -719,7 +719,7 @@ function finish(){
   pause();finished=true;left=0;tickUI();$("bar").style.width="100%";
   beep(990,.5,.3);vib([300,100,300,100,500]);setTimeout(()=>playVoice("_done","Séance terminée, bravo"),700);
   closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");
-  pendingSess={theme:curTheme,level:curLevel,dur:TOTAL,ex:cur.circuit.map(k=>EX[k].name)};
+  pendingSess={theme:curTheme,level:curLevel,dur:TOTAL,ex:cur.circuit.map(k=>EX[k].name),keys:cur.circuit.slice()};
   bilanReset();
 }
 function reset(){finished=false;idx=0;left=steps[0].dur;lastWhole=null;$("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");render();}
@@ -947,7 +947,7 @@ $("gEne").oninput=()=>$("vEne").textContent=$("gEne").value;
 $("gGene").oninput=()=>$("vGene").textContent=$("gGene").value;
 $("bilanSave").onclick=()=>{
   if(!pendingSess)return;
-  const e={id:uid(),date:new Date().toISOString(),theme:pendingSess.theme,level:pendingSess.level,dur:pendingSess.dur,ex:pendingSess.ex,effort:+$("gEff").value,energie:+$("gEne").value,gene:+$("gGene").value,note:$("gNote").value.trim().slice(0,500)};
+  const e={id:uid(),date:new Date().toISOString(),theme:pendingSess.theme,level:pendingSess.level,dur:pendingSess.dur,ex:pendingSess.ex,keys:pendingSess.keys,effort:+$("gEff").value,energie:+$("gEne").value,gene:+$("gGene").value,note:$("gNote").value.trim().slice(0,500)};
   const arr=histLocal();arr.unshift(e);saveHistLocal(arr);cloudAddSession(e);
   pendingSess=null;
   $("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");
@@ -960,6 +960,21 @@ function openHist(){
   $("vHist").classList.remove("hidden");
   renderHist();window.scrollTo(0,0);
 }
+function redoSession(e){
+  const keys=(e.keys||(e.ex||[]).map(n=>Object.keys(EX).find(k=>EX[k].name===n))).filter(k=>k&&EX[k]);
+  if(!keys.length)return;
+  if(THEMES[e.theme])theme=e.theme;
+  if(LEVELS[e.level])level=e.level;
+  pending={...draw(theme,eq,recent),circuit:keys,warn:false};
+  launch();
+  show("timer");
+}
+$("histList").onclick=ev=>{
+  const b=ev.target.closest("[data-redo]");
+  if(!b)return;
+  const e=histLocal().find(x=>x.id===b.dataset.redo);
+  if(e)redoSession(e);
+};
 function renderHist(){
   const a=histLocal().sort((x,y)=>y.date.localeCompare(x.date));
   const mins=Math.round(a.reduce((t,e)=>t+(e.dur||0),0)/60);
@@ -969,7 +984,8 @@ function renderHist(){
     <small>${new Date(e.date).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · ${Math.round((e.dur||0)/60)} min</small>
     <p>Effort ${e.effort}/5 · Énergie ${e.energie}/5 · Gêne ${e.gene}/5</p>
     ${e.note?`<p>« ${esc(e.note)} »</p>`:""}
-    <p>${(e.ex||[]).map(esc).join(" · ")}</p></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
+    <p>${(e.ex||[]).map(esc).join(" · ")}</p>
+    <button class="reroll" data-redo="${esc(e.id)}">Refaire cette séance</button></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
 }
 
 choose();header();plan();render();
