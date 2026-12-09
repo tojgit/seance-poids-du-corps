@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.9
+
+- Politique de confidentialité : éditeur et adresse de contact renseignés.
+
 ## 1.0.8
 
 - Nouvelles icônes de l'application (192 et 512 px).
