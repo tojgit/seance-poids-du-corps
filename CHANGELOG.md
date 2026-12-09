@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5
+
+- L'évolution par semaine est empilée par zone du corps, avec une couleur par zone et une légende.
+
 ## 1.1.4
 
 - Le bouton des statistiques est mis en couleur pour être plus visible.

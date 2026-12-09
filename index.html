@@ -1017,18 +1017,35 @@ function renderStats(){
   if(!list.length){$("stChart").innerHTML="<p class='note'>Pas encore de données à afficher.</p>";return;}
   if(ST.mode==="zone")renderZones(list);else renderEvo(list);
 }
+const ZCOL={"Pectoraux":"#ef5350","Épaules":"#ff8a65","Bras":"#ffca28","Dos":"#66bb6a","Abdos":"#26c6da","Fessiers":"#ec407a","Cuisses":"#42a5f5","Mollets":"#7e57c2","Cardio":"#b0bec5","Mobilité & étirements":"#9ccc65","Autre":"#8a8e98"};
 function renderEvo(list){
   const start=weekStart(ST.period?Date.now()-ST.period*86400000:Math.min(...list.map(e=>new Date(e.date).getTime())));
   const end=weekStart(Date.now());
   const bins=[];for(let d=new Date(start);d<=end;d.setDate(d.getDate()+7))bins.push(new Date(d));
-  const vals=bins.map(b=>0);
-  list.forEach(e=>{const w=weekStart(e.date);const i=bins.findIndex(b=>b.getTime()===w.getTime());if(i>=0)vals[i]+=ST.metric==="min"?(e.dur||0)/60:1;});
-  const max=Math.max(1,...vals);
-  const W=320,H=170,pad=24,bw=(W-pad*2)/bins.length;
-  const bars=vals.map((v,i)=>{const h=(v/max)*(H-pad-10);return `<rect x="${pad+i*bw+bw*0.15}" y="${H-pad-h}" width="${bw*0.7}" height="${h}" rx="2" fill="var(--warm)"><title>${bins[i].toLocaleDateString("fr-FR")} : ${Math.round(v*10)/10}</title></rect>`;}).join("");
+  const byBin=bins.map(()=>({}));
+  const seen=new Set();
+  list.forEach(e=>{
+    const i=bins.findIndex(b=>b.getTime()===weekStart(e.date).getTime());if(i<0)return;
+    if(ST.metric==="count"){byBin[i]["_"]=(byBin[i]["_"]||0)+1;seen.add("_");return;}
+    const ks=keysOf(e);if(!ks.length)return;
+    const per=(e.dur||0)/60/ks.length;
+    ks.forEach(k=>{const z=zoneOf(k);byBin[i][z]=(byBin[i][z]||0)+per;seen.add(z);});
+  });
+  const totals=byBin.map(o=>Object.values(o).reduce((t,v)=>t+v,0));
+  const max=Math.max(1,...totals);
+  const W=320,H=180,pad=24,bw=(W-pad*2)/bins.length;
+  const bars=byBin.map((o,i)=>{
+    let y=H-pad;
+    return Object.entries(o).map(([z,v])=>{
+      const h=(v/max)*(H-pad-10);y-=h;
+      const col=z==="_"?"var(--warm)":(ZCOL[z]||ZCOL.Autre);
+      return `<rect x="${(pad+i*bw+bw*0.15).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${h.toFixed(1)}" fill="${col}"><title>${bins[i].toLocaleDateString("fr-FR")} · ${z==="_"?"":esc(z)+" · "}${Math.round(v*10)/10}${ST.metric==="min"?" min":""}</title></rect>`;
+    }).join("");
+  }).join("");
   const step=Math.max(1,Math.ceil(bins.length/5));
-  const labels=bins.map((b,i)=>i%step===0?`<text x="${pad+i*bw+bw/2}" y="${H-6}" font-size="9" text-anchor="middle" fill="#8a8e98">${b.getDate()}/${b.getMonth()+1}</text>`:"").join("");
-  $("stChart").innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:4px">${ST.metric==="min"?"Minutes par semaine":"Séances par semaine"} (max ${Math.round(max*10)/10})</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${bars}${labels}</svg>`;
+  const labels=bins.map((b,i)=>i%step===0?`<text x="${(pad+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" fill="#8a8e98">${b.getDate()}/${b.getMonth()+1}</text>`:"").join("");
+  const legend=ST.metric==="min"?[...seen].sort().map(z=>`<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;border-radius:3px;background:${ZCOL[z]||ZCOL.Autre};display:inline-block"></i>${esc(z)}</span>`).join(""):"";
+  $("stChart").innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:4px">${ST.metric==="min"?"Minutes par semaine, par zone du corps":"Séances par semaine"} (max ${Math.round(max*10)/10})</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${bars}${labels}</svg><div style="display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;color:var(--mut);margin-top:6px">${legend}</div>`;
 }
 const RADAR_ZONES=["Pectoraux","Épaules","Bras","Dos","Abdos","Fessiers","Cuisses","Mollets","Cardio","Mobilité & étirements"];
 function zoneMinutes(list){
