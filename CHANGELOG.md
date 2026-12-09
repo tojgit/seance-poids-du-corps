@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- La répartition par zone du corps devient un graphique en radar, avec la période précédente en pointillés pour comparer.
+
 ## 1.1.2
 
 - Statistiques, accessibles par le bouton graphique dans l'historique : évolution par semaine (minutes ou séances) et répartition du temps par zone du corps, avec filtres sur la période (1 mois à 1 an, ou tout) et sur le thème.
