@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8
+
+- Nouvelles icônes de l'application (192 et 512 px).
+
 ## 1.0.7
 
 - Ajout d'une politique de confidentialité (confidentialite.html), accessible depuis l'écran Choisir.
