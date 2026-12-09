@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
+  --grid:#2a2e38;--lab:#c9cbd1;--mutc:#8a8e98;
   --tint:rgba(255,255,255,.05);--hov:rgba(255,255,255,.035);
   --bg:#0f1115;--card:#181b21;--line:#262a33;--txt:#eef0f3;--mut:#9aa1ad;
   --warm:#f5a524;--work:#ef4f3b;--rest:#2fb380;--stretch:#5b8def;--acc:var(--work);
@@ -172,7 +173,8 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
 .reroll{margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 14px;font:600 13px Inter;cursor:pointer}
 
-html[data-ui="light"]{--bg:#f4f4f1;--card:#ffffff;--line:#dcdfe5;--txt:#14161a;--mut:#5b616c;--tint:rgba(20,22,26,.06);--hov:rgba(20,22,26,.04);color-scheme:light}
+html[data-ui="light"]{--grid:#d3d6dc;--lab:#2b2f36;--mutc:#6b717c;--bg:#f4f4f1;--card:#ffffff;--line:#dcdfe5;--txt:#14161a;--mut:#5b616c;--tint:rgba(20,22,26,.06);--hov:rgba(20,22,26,.04);color-scheme:light}
+.rlab{fill:var(--lab)}.rmut{fill:var(--mutc)}.rgrid{stroke:var(--grid)}.rprev{stroke:var(--mutc);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
 /* ===== Couche éditoriale : typographie sobre, surfaces plates, mouvements ===== */
 :root{--ease:cubic-bezier(.2,.7,.2,1);--serif:Georgia,"Iowan Old Style","Times New Roman",serif}
 html,body{background:var(--bg)}
@@ -1193,7 +1195,7 @@ function renderEvo(list){
     }).join("");
   }).join("");
   const step=Math.max(1,Math.ceil(bins.length/5));
-  const labels=bins.map((b,i)=>i%step===0?`<text x="${(pad+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" fill="#8a8e98">${b.getDate()}/${b.getMonth()+1}</text>`:"").join("");
+  const labels=bins.map((b,i)=>i%step===0?`<text x="${(pad+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" class="rmut">${b.getDate()}/${b.getMonth()+1}</text>`:"").join("");
   const legend=ST.metric==="min"?[...seen].sort().map(z=>`<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;border-radius:3px;background:${ZCOL[z]||ZCOL.Autre};display:inline-block"></i>${esc(z)}</span>`).join(""):"";
   $("stChart").innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:4px">${ST.metric==="min"?"Minutes par semaine, par zone du corps":"Séances par semaine"} (max ${Math.round(max*10)/10})</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${bars}${labels}</svg><div style="display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;color:var(--mut);margin-top:6px">${legend}</div>`;
 }
@@ -1212,17 +1214,17 @@ function renderZones(list){
   const C=150,R=105,n=RADAR_ZONES.length;
   const pt=(i,v)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const r=R*v/max;return [C+r*Math.cos(ang),C+r*Math.sin(ang)];};
   const poly=vals=>vals.map((v,i)=>pt(i,v).map(x=>x.toFixed(1)).join(",")).join(" ");
-  const rings=[0.25,0.5,0.75,1].map(f=>`<polygon points="${RADAR_ZONES.map((_,i)=>pt(i,max*f).map(x=>x.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#2a2e38" stroke-width="1"/>`).join("");
-  const axes=RADAR_ZONES.map((_,i)=>{const [x,y]=pt(i,max);return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2a2e38"/>`;}).join("");
-  const labels=RADAR_ZONES.map((name,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const x=C+(R+22)*Math.cos(ang),y=C+(R+22)*Math.sin(ang);const anchor=Math.abs(Math.cos(ang))<0.2?"middle":(Math.cos(ang)>0?"start":"end");return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="10" fill="#c9cbd1" text-anchor="${anchor}">${esc(name.replace(" & étirements",""))}</text>`;}).join("");
+  const rings=[0.25,0.5,0.75,1].map(f=>`<polygon points="${RADAR_ZONES.map((_,i)=>pt(i,max*f).map(x=>x.toFixed(1)).join(",")).join(" ")}" fill="none" class="rgrid" stroke-width="1"/>`).join("");
+  const axes=RADAR_ZONES.map((_,i)=>{const [x,y]=pt(i,max);return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rgrid"/>`;}).join("");
+  const labels=RADAR_ZONES.map((name,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const x=C+(R+22)*Math.cos(ang),y=C+(R+22)*Math.sin(ang);const anchor=Math.abs(Math.cos(ang))<0.2?"middle":(Math.cos(ang)>0?"start":"end");return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="10" class="rlab" text-anchor="${anchor}">${esc(name.replace(" & étirements",""))}</text>`;}).join("");
   const curPts=RADAR_ZONES.map(k=>cur[k]);
   const prevPts=RADAR_ZONES.map(k=>prev[k]);
-  const prevLayer=ST.period?`<polygon points="${poly(prevPts)}" fill="none" stroke="#8a8e98" stroke-width="1.5" stroke-dasharray="4 3"/>`:"";
+  const prevLayer=ST.period?`<polygon points="${poly(prevPts)}" fill="none" class="rprev"/>`:"";
   const curLayer=`<polygon points="${poly(curPts)}" fill="var(--warm)" fill-opacity=".35" stroke="var(--warm)" stroke-width="2"/>`;
   const legend=ST.period?`<div style="font-size:12px;color:var(--mut);display:flex;gap:14px;justify-content:center;margin-top:4px"><span><b style="color:var(--warm)">■</b> Période choisie</span><span><b style="color:#8a8e98">- - -</b> Période précédente</span></div>`:"";
   const total=curPts.reduce((t,v)=>t+v,0)||1;
   const top=RADAR_ZONES.map((k,i)=>[k,cur[k]]).sort((x,y)=>y[1]-x[1]).filter(x=>x[1]>0).slice(0,3).map(([k,v])=>`${esc(k)} (${Math.round(v/total*100)} %)`).join(" · ");
-  $("stChart").innerHTML=`<svg viewBox="0 0 300 300" width="100%" style="display:block;max-width:360px;margin:0 auto">${rings}${axes}${prevLayer}${curLayer}${labels}</svg>${legend}<p class="note" style="text-align:center">Zones les plus travaillées : ${top||"–"}</p><p class="note" style="font-size:11px">Temps estimé : réparti à parts égales entre les exercices d'une séance.</p>`;
+  $("stChart").innerHTML=`<svg viewBox="-40 0 380 300" width="100%" style="display:block;max-width:400px;margin:0 auto">${rings}${axes}${prevLayer}${curLayer}${labels}</svg>${legend}<p class="note" style="text-align:center">Zones les plus travaillées : ${top||"–"}</p><p class="note" style="font-size:11px">Temps estimé : réparti à parts égales entre les exercices d'une séance.</p>`;
 }
 $("stPeriod").onclick=ev=>{const b=ev.target.closest("[data-p]");if(b){ST.period=+b.dataset.p;renderStats();}};
 $("stTheme").onclick=ev=>{const b=ev.target.closest("[data-t]");if(b){ST.theme=b.dataset.t;renderStats();}};

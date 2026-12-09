@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Graphiques : libellés du radar entièrement visibles, couleurs des graphiques adaptées au mode clair et au mode sombre.
+
 ## 1.2.1
 
 - Retour à la typographie sportive. Titre du thème tronqué sur une ligne, pour que l'en-tête ne bouge plus. Bulle de connexion corrigée. Apparence Automatique, Clair ou Sombre dans la page Compte.
