@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.8
+
+- Correction : la fenêtre d'accueil ne bloquait plus le démarrage de l'app.
+
 ## 1.1.7
 
 - Au lancement, les personnes non connectées voient une courte fenêtre pour se connecter (plus tard si elles ne veulent pas).
