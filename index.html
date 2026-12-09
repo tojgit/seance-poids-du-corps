@@ -217,6 +217,17 @@ body{font-feature-settings:"ss01","cv11"}
 .wcard input{background:var(--bg)}
 .sheetBg{transition:opacity .3s var(--ease)}
 .sheet{transition:transform .45s var(--ease);border-bottom:0;box-shadow:0 -14px 40px -18px rgba(0,0,0,.5)}
+.sheet{max-height:min(88vh,88dvh);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheetHead{position:sticky;top:-16px;z-index:2;background:var(--card);margin:-16px -16px 8px;padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.sheetHead h3{font-size:14px}
+.sheetHead button{flex:none}
+.sheetBg{align-items:flex-end}
+@media (min-width:700px){
+  .sheetBg{align-items:center;padding:24px}
+  .sheet{border-radius:20px;max-height:min(86vh,86dvh)}
+  .sheet .fig svg{max-width:360px}
+}
+@media (max-height:620px){.sheet .fig svg{max-width:200px}.sheetName{font-size:24px;margin:2px 0 8px}}
 .sheetBg.open .sheet{transform:none}
 .closeBig,.sheetHead button,.wclose{transition:transform .3s var(--ease),border-color .25s}
 .closeBig:hover,.sheetHead button:hover{transform:translateY(-1px);border-color:var(--mut)}

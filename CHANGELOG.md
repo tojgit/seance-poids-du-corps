@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.6
+
+- Fiche d'exercice : l'en-tête (titre et fermeture) reste visible, la fiche s'adapte à la hauteur de l'écran et se centre sur tablette.
+
 ## 1.2.5
 
 - Fiche d'exercice : contours des illustrations et de la fiche mieux visibles, en mode clair comme en mode sombre.
