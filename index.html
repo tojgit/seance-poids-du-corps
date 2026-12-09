@@ -206,7 +206,7 @@ body{font-feature-settings:"ss01","cv11"}
 .mini{background:transparent;border-radius:14px;transition:transform .35s var(--ease),border-color .25s}
 .mini:hover{transform:translateY(-3px);border-color:var(--mut)}
 .phase{border-radius:999px;padding:3px 12px;font-size:12px;letter-spacing:.03em}
-.fig{background:transparent}
+.fig{background:var(--tint);border:1px solid var(--line);border-radius:14px}
 .progress{height:3px;border-radius:3px}
 .progress i{transition:width .6s var(--ease)}
 .bar-row .bg{background:var(--tint);border-radius:999px;height:8px}
@@ -216,7 +216,7 @@ body{font-feature-settings:"ss01","cv11"}
 .wcard{padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
 .wcard input{background:var(--bg)}
 .sheetBg{transition:opacity .3s var(--ease)}
-.sheet{transition:transform .45s var(--ease)}
+.sheet{transition:transform .45s var(--ease);border-bottom:0;box-shadow:0 -14px 40px -18px rgba(0,0,0,.5)}
 .sheetBg.open .sheet{transform:none}
 .closeBig,.sheetHead button,.wclose{transition:transform .3s var(--ease),border-color .25s}
 .closeBig:hover,.sheetHead button:hover{transform:translateY(-1px);border-color:var(--mut)}

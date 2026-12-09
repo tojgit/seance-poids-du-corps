@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.5
+
+- Fiche d'exercice : contours des illustrations et de la fiche mieux visibles, en mode clair comme en mode sombre.
+
 ## 1.2.4
 
 - Mode clair : texte vert de connexion, logo du compte et notifications désormais lisibles.
