@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.7
+
+- Ajout d'une politique de confidentialité (confidentialite.html), accessible depuis l'écran Choisir.
+- Le bouton de suppression efface désormais le compte et toutes les données en ligne.
+
 ## 1.0.6
 
 - Compte optionnel : connexion par lien envoyé par e-mail. Le matériel, les exercices exclus et le dernier thème et niveau sont enregistrés en ligne et retrouvés sur tous les appareils.
