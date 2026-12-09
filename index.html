@@ -963,6 +963,7 @@ function accBlock(){
     <button class="reroll" id="accHist">Mon historique</button>
     <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
 }
+const ACC_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
 function openPriv(){
   ["vChoose","vTimer","vPlan","vStats","vHist"].forEach(id=>$(id).classList.add("hidden"));
   $("vPriv").classList.remove("hidden");renderPriv();window.scrollTo(0,0);
