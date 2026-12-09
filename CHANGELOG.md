@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.9
+
+- Le bouton Compte ramène à l'accueil depuis le minuteur ou la fiche détail.
+- Les données locales (historique, matériel, exclusions) sont désormais liées au compte : changer de compte sur un même appareil ne reprend plus les séances de l'ancien compte.
+
 ## 1.2.8
 
 - Défilement plus fin et arrondi, qui suit le mode clair ou sombre.

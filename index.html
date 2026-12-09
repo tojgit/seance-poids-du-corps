@@ -977,8 +977,18 @@ function applyData(d){
   }finally{applying=false;}
   choose();
 }
+function claimLocal(uid){
+  let owner=null;try{owner=localStorage.getItem("pdc-owner")}catch(e){}
+  if(owner===uid)return;
+  if(owner){
+    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl")}catch(e){}
+    MAT={};EXCL=new Set();
+  }
+  try{localStorage.setItem("pdc-owner",uid)}catch(e){}
+}
 async function syncDown(){
   if(!sbUser||syncing)return;
+  claimLocal(sbUser.id);
   syncing=true;
   syncHist().catch(()=>{});
   try{
@@ -1091,7 +1101,10 @@ function bindAcc(){
   if(btn){
     btn.classList.toggle("on",!!sbUser);
     btn.innerHTML=sbUser?(sbUser.email||"?")[0].toUpperCase():ACC_ICON;
-    btn.onclick=()=>$("acc").classList.toggle("hidden");
+    btn.onclick=()=>{
+      if($("vChoose").classList.contains("hidden")){show("choose");$("acc").classList.remove("hidden");}
+      else $("acc").classList.toggle("hidden");
+    };
   }
   const el=$("acc");if(!el)return;
   el.innerHTML=accBlock();
