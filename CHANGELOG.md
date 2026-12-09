@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Retour à la typographie sportive. Titre du thème tronqué sur une ligne, pour que l'en-tête ne bouge plus. Bulle de connexion corrigée. Apparence Automatique, Clair ou Sombre dans la page Compte.
+
 ## 1.2.0
 
 - Nouvelle présentation : titres en serif sobres, surfaces plates séparées par des filets, boutons en pilule, mouvements au survol, au clic et à l'ouverture. Les contenus et fonctions ne changent pas. Les animations sont désactivées si le téléphone demande de réduire les mouvements.

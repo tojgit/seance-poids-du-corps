@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Séances poids du corps</title>
 <meta name="theme-color" content="#0f1115">
+<script>try{var m=localStorage.getItem("pdc-ui")||"auto";document.documentElement.dataset.ui=(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark"}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Séances">
@@ -15,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
+  --tint:rgba(255,255,255,.05);--hov:rgba(255,255,255,.035);
   --bg:#0f1115;--card:#181b21;--line:#262a33;--txt:#eef0f3;--mut:#9aa1ad;
   --warm:#f5a524;--work:#ef4f3b;--rest:#2fb380;--stretch:#5b8def;--acc:var(--work);
 }
@@ -23,7 +25,9 @@ html,body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans
 body{min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .wrap{width:100%;max-width:520px;padding:16px 16px 40px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
-h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;letter-spacing:.5px;text-transform:uppercase;line-height:1}
+h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;letter-spacing:.5px;text-transform:uppercase;line-height:1;min-width:0;flex:1 1 auto;overflow:hidden}
+#hTitle,#hTitle small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hTitle{min-height:44px}
 h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;letter-spacing:0;margin-top:3px}
 .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
 .tabs button{background:none;border:0;color:var(--mut);font:600 12px Inter;padding:7px 10px;border-radius:999px;cursor:pointer}
@@ -107,7 +111,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .fig .band,.fig .rope{stroke:var(--warm);stroke-width:2.5;fill:none}
 .eqs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .eqs button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:9px 13px;font:600 13px Inter;cursor:pointer}
-.eqs button.on{border-color:var(--warm);color:var(--txt);background:#2a2418}
+.eqs button.on{border-color:var(--warm);color:var(--txt);background:rgba(245,165,36,.14)}
 .eqs button.on:before{content:"✓ ";color:var(--warm)}
 .tag{display:inline-block;font:600 10px Inter;color:var(--warm);border:1px solid var(--warm);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:2px;text-transform:uppercase;letter-spacing:.3px}
 .demo{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font:600 13px Inter;color:var(--txt);text-decoration:none;background:var(--bg);border:1px solid var(--line);padding:8px 12px;border-radius:999px}
@@ -121,7 +125,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .themes button,.levels button{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit}
 .themes button b,.levels button b{display:block;font:800 19px/1.1 "Barlow Condensed";text-transform:uppercase}
 .themes button span,.levels button span{font-size:12px;color:var(--mut);line-height:1.35;display:block;margin-top:4px}
-.themes button.on,.levels button.on{border-color:var(--txt);background:#20242c}
+.themes button.on,.levels button.on{border-color:var(--txt);background:var(--tint)}
 .themes button:last-child:nth-child(odd){grid-column:span 2}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
 .levels button .fl{display:flex;gap:3px;margin-bottom:6px}
@@ -137,7 +141,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .mat input{width:100%;box-sizing:border-box;margin-top:4px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .accbtn{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0;font:800 15px Inter}
 .accbtn.on{border-color:#7ddc8a;color:#7ddc8a}
-#statsBtn{color:var(--warm);border-color:var(--warm);background:#2a2418}
+#statsBtn{color:var(--warm);border-color:var(--warm);background:rgba(245,165,36,.14)}
 .bilan{margin-top:12px}
 .bilan label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
 .bilan input[type=range]{width:100%;accent-color:var(--warm)}
@@ -151,10 +155,10 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .chips button.on{border-color:var(--warm);color:var(--txt)}
 .bar-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px;color:var(--mut)}
 .bar-row span:first-child{width:130px;flex:none}
-.bar-row .bg{flex:1;height:14px;background:#1b1e26;border-radius:6px;overflow:hidden}
+.bar-row .bg{flex:1;height:14px;background:var(--tint);border-radius:6px;overflow:hidden}
 .bar-row .fg{height:100%;background:var(--warm);border-radius:6px}
 .bar-row b{width:90px;text-align:right;flex:none;color:var(--txt);font-weight:600}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1b1e26;border:1px solid #7ddc8a;color:#e8e8ea;padding:9px 16px;border-radius:999px;font:600 13px Inter;z-index:70;transition:opacity .4s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid #7ddc8a;color:#e8e8ea;padding:9px 16px;border-radius:999px;font:600 13px Inter;z-index:70;transition:opacity .4s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.fade{opacity:0}
 .welcome{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:60}
 .wcard{width:100%;max-width:480px;margin:0;border-radius:18px 18px 0 0;padding:20px 18px 18px;position:relative}
@@ -168,19 +172,14 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
 .reroll{margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 14px;font:600 13px Inter;cursor:pointer}
 
+html[data-ui="light"]{--bg:#f4f4f1;--card:#ffffff;--line:#dcdfe5;--txt:#14161a;--mut:#5b616c;--tint:rgba(20,22,26,.06);--hov:rgba(20,22,26,.04);color-scheme:light}
 /* ===== Couche éditoriale : typographie sobre, surfaces plates, mouvements ===== */
 :root{--ease:cubic-bezier(.2,.7,.2,1);--serif:Georgia,"Iowan Old Style","Times New Roman",serif}
-html,body{background:#121316}
+html,body{background:var(--bg)}
 body{font-feature-settings:"ss01","cv11"}
-h1,.name,.blk h2,.card h3,.hi h3,.wcard h2,.sheetName,.sheetHead h3,.lbl,.excl summary,.themes button b,.levels button b,.sum b,.done b,.phase,.eqs button,.go,.bar-row b,.ringbox .num b{font-family:var(--serif);font-weight:400;text-transform:none;letter-spacing:-.01em}
-h1{font-size:24px}
-h1 small{font-family:Inter,system-ui,sans-serif;font-size:12px}
-.name{font-size:36px;font-style:italic}
-.blk h2{font-size:22px}
-.card,.hi,.wcard{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0}
-.card h3,.lbl,.sheetHead h3{font-size:13px;letter-spacing:.02em;color:var(--mut)}
+.card,.hi{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0}
 .row{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:10px;margin-bottom:0;padding:14px 10px;margin-left:-10px;margin-right:-10px;transition:background .3s var(--ease),transform .4s var(--ease)}
-.row:hover{background:rgba(255,255,255,.035);transform:translateX(4px)}
+.row:hover{background:var(--hov);transform:translateX(4px)}
 .row:active{transform:translateX(4px) scale(.985)}
 .row .t{transition:transform .4s var(--ease)}
 .row:hover .t{transform:translateX(3px);color:var(--txt)}
@@ -188,7 +187,6 @@ h1 small{font-family:Inter,system-ui,sans-serif;font-size:12px}
 .themes button,.levels button{background:transparent;border-radius:14px}
 .themes button:hover,.levels button:hover{transform:translateY(-2px);border-color:var(--mut)}
 .themes button:active,.levels button:active,.controls button:active,.eqs button:active,.chips button:active{transform:scale(.97)}
-.themes button.on,.levels button.on{background:rgba(255,255,255,.05)}
 .controls button{background:transparent;border-color:var(--line)}
 .controls button:hover{transform:translateY(-2px);border-color:var(--mut)}
 .controls button.main{border-radius:999px;width:auto;min-width:76px;padding:0 28px;height:56px;box-shadow:0 12px 28px -14px var(--acc)}
@@ -209,10 +207,12 @@ h1 small{font-family:Inter,system-ui,sans-serif;font-size:12px}
 .fig{background:transparent}
 .progress{height:3px;border-radius:3px}
 .progress i{transition:width .6s var(--ease)}
-.bar-row .bg{background:rgba(255,255,255,.06);border-radius:999px;height:8px}
+.bar-row .bg{background:var(--tint);border-radius:999px;height:8px}
 .bar-row .fg{border-radius:999px;transition:width .8s var(--ease)}
 .bar-row b{font-family:Inter,system-ui,sans-serif;font-size:13px}
-.sheet,.wcard{background:#16181d;border-top:1px solid var(--line)}
+.sheet,.wcard{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0}
+.wcard{padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.wcard input{background:var(--bg)}
 .sheetBg{transition:opacity .3s var(--ease)}
 .sheet{transition:transform .45s var(--ease)}
 .sheetBg.open .sheet{transform:none}
@@ -220,7 +220,8 @@ h1 small{font-family:Inter,system-ui,sans-serif;font-size:12px}
 .closeBig:hover,.sheetHead button:hover{transform:translateY(-1px);border-color:var(--mut)}
 .closeBig:active,.sheetHead button:active{transform:scale(.97)}
 .ringbox svg circle{transition:stroke-dashoffset .6s var(--ease)}
-.toast{border-radius:999px;border-color:var(--line);background:#16181d;animation:rise .5s var(--ease)}
+.ringbox circle[stroke="#262a33"]{stroke:var(--line)}
+.toast{border-radius:999px;border-color:var(--line);background:var(--card);animation:rise .5s var(--ease)}
 @keyframes rise{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 .wrap>*{animation:rise .6s var(--ease) both}
 .wrap>*:nth-child(2){animation-delay:.05s}.wrap>*:nth-child(3){animation-delay:.1s}.wrap>*:nth-child(4){animation-delay:.15s}.wrap>*:nth-child(5){animation-delay:.2s}
@@ -1027,6 +1028,14 @@ function openPriv(){
   ["vChoose","vTimer","vPlan","vStats","vHist"].forEach(id=>$(id).classList.add("hidden"));
   $("vPriv").classList.remove("hidden");renderPriv();window.scrollTo(0,0);
 }
+function getUI(){try{return localStorage.getItem("pdc-ui")||"auto"}catch(e){return "auto"}}
+function applyUI(){
+  const m=getUI(),l=m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.ui=l?"light":"dark";
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=l?"#f4f4f1":"#0f1115";
+}
+function setUI(m){try{localStorage.setItem("pdc-ui",m)}catch(e){}applyUI();renderPriv();}
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyUI);
 function renderPriv(){
   $("privBody").innerHTML=sbUser?`<p class="note">Connecté en tant que <b>${esc(sbUser.email)}</b>.</p>
     <button class="reroll" id="privOut">Se déconnecter</button>
@@ -1034,6 +1043,9 @@ function renderPriv(){
     <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`
   :`<p class="note">Tu n'es pas connecté. Sans compte, tes réglages et ton historique restent sur cet appareil.</p>
     <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
+  const cur=getUI();
+  $("privBody").insertAdjacentHTML("afterbegin",`<p class="note">Apparence</p><div class="chips">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button class="${cur===k?"on":""}" data-ui="${k}">${l}</button>`).join("")}</div>`);
+  $("privBody").querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>setUI(b.dataset.ui));
   const out=$("privOut");if(out)out.onclick=signOut;
   const del=$("privDel");if(del)del.onclick=deleteAccount;
 }
