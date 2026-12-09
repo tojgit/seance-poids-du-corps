@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.11
+
+- Bouton Compte discret dans l'en-tête. Connecté, il affiche la première lettre de ton adresse en vert.
+
 ## 1.0.10
 
 - Connexion par lien plus fiable : le lien fonctionne même s'il s'ouvre dans un autre navigateur.

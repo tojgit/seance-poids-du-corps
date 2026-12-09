@@ -133,6 +133,8 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .excl summary{font:800 15px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:var(--mut);cursor:pointer;margin-bottom:8px}
 .mat label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
 .mat input{width:100%;box-sizing:border-box;margin-top:4px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
+.accbtn{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0;font:800 15px Inter}
+.accbtn.on{border-color:#7ddc8a;color:#7ddc8a}
 .acc .note{margin:0 0 10px}
 .acc input{width:100%;box-sizing:border-box;margin-bottom:8px;background:var(--bg,#0f1115);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
@@ -143,11 +145,12 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 <div class="wrap">
   <header>
     <h1 id="hTitle">Poids du corps<small id="hSub">Choisis ta séance</small></h1>
-    <div class="tabs"><button id="tChoose" class="on">Choisir</button><button id="tTimer">Minuteur</button><button id="tPlan">Détail</button></div>
+    <div style="display:flex;gap:8px;align-items:center;flex:none"><button id="accBtn" class="accbtn" title="Compte" aria-label="Compte"></button>
+    <div class="tabs"><button id="tChoose" class="on">Choisir</button><button id="tTimer">Minuteur</button><button id="tPlan">Détail</button></div></div>
   </header>
 
   <section id="vChoose">
-    <div class="card acc" id="acc"></div>
+    <div class="card acc hidden" id="acc"></div>
     <div class="lbl">Thème</div>
     <div class="themes" id="themes"></div>
     <div class="eqwrap" id="eqWrap"><div class="lbl">Matériel dispo</div>
@@ -847,7 +850,14 @@ function accBlock(){
     <button class="reroll" id="accGo">Recevoir un lien de connexion</button>
     <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
 }
+const ACC_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
 function bindAcc(){
+  const btn=$("accBtn");
+  if(btn){
+    btn.classList.toggle("on",!!sbUser);
+    btn.innerHTML=sbUser?(sbUser.email||"?")[0].toUpperCase():ACC_ICON;
+    btn.onclick=()=>$("acc").classList.toggle("hidden");
+  }
   const el=$("acc");if(!el)return;
   el.innerHTML=accBlock();
   const go=$("accGo");if(go)go.onclick=async()=>{
