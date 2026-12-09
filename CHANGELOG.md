@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.4
+
+- Mode clair : texte vert de connexion, logo du compte et notifications désormais lisibles.
+
 ## 1.2.2
 
 - Graphiques : libellés du radar entièrement visibles, couleurs des graphiques adaptées au mode clair et au mode sombre.

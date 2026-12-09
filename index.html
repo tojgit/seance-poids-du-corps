@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --grid:#2a2e38;--lab:#c9cbd1;--mutc:#8a8e98;
+  --ok:#7ddc8a;--grid:#2a2e38;--lab:#c9cbd1;--mutc:#8a8e98;
   --tint:rgba(255,255,255,.05);--hov:rgba(255,255,255,.035);
   --bg:#0f1115;--card:#181b21;--line:#262a33;--txt:#eef0f3;--mut:#9aa1ad;
   --warm:#f5a524;--work:#ef4f3b;--rest:#2fb380;--stretch:#5b8def;--acc:var(--work);
@@ -141,7 +141,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .mat label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
 .mat input{width:100%;box-sizing:border-box;margin-top:4px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:14px Inter}
 .accbtn{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0;font:800 15px Inter}
-.accbtn.on{border-color:#7ddc8a;color:#7ddc8a}
+.accbtn.on{border-color:var(--ok);color:var(--ok)}
 #statsBtn{color:var(--warm);border-color:var(--warm);background:rgba(245,165,36,.14)}
 .bilan{margin-top:12px}
 .bilan label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
@@ -159,7 +159,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .bar-row .bg{flex:1;height:14px;background:var(--tint);border-radius:6px;overflow:hidden}
 .bar-row .fg{height:100%;background:var(--warm);border-radius:6px}
 .bar-row b{width:90px;text-align:right;flex:none;color:var(--txt);font-weight:600}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid #7ddc8a;color:#e8e8ea;padding:9px 16px;border-radius:999px;font:600 13px Inter;z-index:70;transition:opacity .4s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--ok);color:var(--txt);padding:9px 16px;border-radius:999px;font:600 13px Inter;z-index:70;transition:opacity .4s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.fade{opacity:0}
 .welcome{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:60}
 .wcard{width:100%;max-width:480px;margin:0;border-radius:18px 18px 0 0;padding:20px 18px 18px;position:relative}
@@ -173,7 +173,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .eqs button.ex{border-color:var(--work);color:var(--work);text-decoration:line-through}
 .reroll{margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 14px;font:600 13px Inter;cursor:pointer}
 
-html[data-ui="light"]{--grid:#d3d6dc;--lab:#2b2f36;--mutc:#6b717c;--bg:#f4f4f1;--card:#ffffff;--line:#dcdfe5;--txt:#14161a;--mut:#5b616c;--tint:rgba(20,22,26,.06);--hov:rgba(20,22,26,.04);color-scheme:light}
+html[data-ui="light"]{--ok:#1d7a3b;--grid:#d3d6dc;--lab:#2b2f36;--mutc:#6b717c;--bg:#f4f4f1;--card:#ffffff;--line:#dcdfe5;--txt:#14161a;--mut:#5b616c;--tint:rgba(20,22,26,.06);--hov:rgba(20,22,26,.04);color-scheme:light}
 .rlab{fill:var(--lab)}.rmut{fill:var(--mutc)}.rgrid{stroke:var(--grid)}.rprev{stroke:var(--mutc);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
 /* ===== Couche éditoriale : typographie sobre, surfaces plates, mouvements ===== */
 :root{--ease:cubic-bezier(.2,.7,.2,1);--serif:Georgia,"Iowan Old Style","Times New Roman",serif}
@@ -313,7 +313,7 @@ body{font-feature-settings:"ss01","cv11"}
         <button class="reroll" id="bilanSave">Enregistrer ma séance</button>
         <button class="reroll" id="bilanSkip">Passer</button>
       </div>
-      <div id="bilanOk" class="hidden"><p style="color:#7ddc8a;margin:8px 0"><b>✓ Séance enregistrée</b></p><button class="reroll" id="bilanHist">Voir mon historique</button></div>
+      <div id="bilanOk" class="hidden"><p style="color:var(--ok);margin:8px 0"><b>✓ Séance enregistrée</b></p><button class="reroll" id="bilanHist">Voir mon historique</button></div>
     </div>
   </section>
 
@@ -1017,7 +1017,7 @@ async function initAuth(){
 }
 function accBlock(){
   if(authBusy)return `<p class="note"><b>Vérification de ta connexion…</b></p>`;
-  if(sbUser)return `<p class="note" style="color:#7ddc8a"><b>✓ Tu es connecté</b> en tant que ${esc(sbUser.email)}.</p>
+  if(sbUser)return `<p class="note" style="color:var(--ok)"><b>✓ Tu es connecté</b> en tant que ${esc(sbUser.email)}.</p>
     <button class="reroll" id="accHist">Mon historique</button>
     <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
   return `<p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et ton historique sur tous tes appareils.</p>
