@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3 — mises à jour
+- La page principale est toujours demandée au réseau, pour que les mises à jour apparaissent sans vider le cache.
+
 ## 1.0.2 — correction
 - Le titre en haut suit le thème et le niveau sélectionnés ; la séance lancée reste affichée pendant le minuteur.
 
