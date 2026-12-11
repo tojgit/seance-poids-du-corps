@@ -92,7 +92,7 @@ const ANIM={
 };
 [["pompesPieds","pompes"],["pompesRotation","pompes"],["dipsSol","dips"],["rowingInverse","tractions"],["curlMarteau","curl"],["developpeEpaules","pressKb"],["hipThrust","pont"],["fentesMarchees","fentes"],["planchePlusBras","planche"]].forEach(([a,b])=>{if(ANIM[b]&&!ANIM[a])ANIM[a]=ANIM[b]});
 // Animations ajoutées : Pilates et étirements
-ANIM.cent={f:[po({head:[34,88],S:[46,96],E:[58,80],H:[62,68],P:[72,98],K:[104,70],F:[126,52]}),po({head:[34,88],S:[46,96],E:[58,100],H:[66,104],P:[72,98],K:[104,70],F:[126,52]})],p:3};
+ANIM.cent={f:[po({head:[40,66],S:[52,82],E:[68,66],H:[82,52],P:[74,98],K:[104,72],F:[126,50]}),po({head:[40,66],S:[52,82],E:[68,90],H:[82,100],P:[74,98],K:[104,72],F:[126,50]})],p:3};
 ANIM.roule={f:[po({head:[34,94],S:[44,97],E:[26,92],H:[12,92],P:[72,98],K:[110,98],F:[140,98]}),po({head:[56,70],S:[62,86],E:[80,70],H:[98,62],P:[72,98],K:[110,98],F:[140,98]}),po({head:[84,82],S:[90,92],E:[106,96],H:[126,98],P:[72,98],K:[110,98],F:[140,98]})],p:5};
 ANIM.natation={f:[po({head:[28,90],S:[44,96],E:[48,100],H:[22,88],P:[72,98],K:[100,100],F:[126,98]}),po({head:[28,92],S:[44,94],E:[54,84],H:[26,70],P:[72,94],K:[100,88],F:[126,74]})],p:2.4};
 ANIM.jambeLat={f:[po({head:[28,82],S:[42,90],E:[44,100],H:[36,100],P:[72,94],K:[100,96],F:[126,98]}),po({head:[28,82],S:[42,90],E:[44,100],H:[36,100],P:[72,94],K:[100,80],F:[126,58]})],p:2.6};
