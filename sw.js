@@ -15,9 +15,10 @@ self.addEventListener("fetch",e=>{
   const url=e.request.url;
   // Seulement les fichiers de ce site : les requêtes des extensions du navigateur ne sont pas mises en cache
   if(!url.startsWith(self.location.origin))return;
-  const isPage=e.request.mode==="navigate"||url.endsWith("index.html")||url.endsWith("/");
+  const isPage=e.request.mode==="navigate"||url.endsWith("index.html")||url.endsWith("/")||url.includes("/js/");
   if(isPage){
-    // Page principale : réseau d'abord, cache seulement hors ligne
+    // Page principale et code de l'app (js/) : réseau d'abord, cache seulement hors ligne.
+    // Ainsi la page et ses scripts restent toujours de la même version, même avant l'activation de la mise à jour.
     e.respondWith(fetch(e.request).then(resp=>{const copy=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});return resp;})
       .catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))));
     return;
