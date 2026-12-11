@@ -53,7 +53,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .eqwrap.off{opacity:.35;pointer-events:none}
 .controls{display:flex;justify-content:center;gap:14px;margin:8px 0 18px}
 .controls button{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center}
-.controls button.main{width:76px;height:76px;background:var(--acc);border:0;color:#fff}
+.controls button.main{width:76px;height:76px;background:var(--acc);border:0;color:var(--onacc)}
 .controls svg{width:24px;height:24px;fill:currentColor}
 .controls .main svg{width:32px;height:32px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
@@ -136,7 +136,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .sum{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sum b{font:800 36px/1 "Barlow Condensed"}
 .sum span{font-size:13px;color:var(--mut);line-height:1.4}
-.go{width:100%;background:var(--work);color:#fff;border:0;border-radius:14px;padding:16px;font:800 22px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:4px}
+.go{width:100%;background:var(--work);color:var(--onacc);border:0;border-radius:14px;padding:16px;font:800 22px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:4px}
 .exl{font-size:13px;color:var(--mut);line-height:1.6;margin-top:10px}
 .excl summary{font:800 15px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;color:var(--mut);cursor:pointer;margin-bottom:8px}
 .mat label{display:block;margin:10px 0 0;font:600 13px Inter;color:var(--mut)}
@@ -180,7 +180,7 @@ html[data-ui="light"]{--ok:#1d7a3b;--grid:#d3d6dc;--lab:#2b2f36;--mutc:#6b717c;-
 .updbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 16px;font:600 13px Inter;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);max-width:92vw}
 .updbar button{background:var(--txt);color:var(--bg);border:0;border-radius:999px;padding:7px 14px;font:600 13px Inter;cursor:pointer}
 /* ===== Couche éditoriale : typographie sobre, surfaces plates, mouvements ===== */
-:root{--ease:cubic-bezier(.2,.7,.2,1);--serif:Georgia,"Iowan Old Style","Times New Roman",serif}
+:root{--ease:cubic-bezier(.2,.7,.2,1);--onacc:#fff}
 html,body{background:var(--bg)}
 body{font-feature-settings:"ss01","cv11"}
 .card,.hi{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0}
