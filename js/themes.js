@@ -44,7 +44,7 @@ const THEMES={
     cool:[["stDos"],["respiration"]]},
   pilates:{name:"Pilates",desc:"Lent, contrôlé, gainage et posture",flow:true,
     // Tenue des positions par niveau : une séance dure environ 15 min (doux) à 30 min (intense)
-    hold:{doux:35,normal:50,intense:90},
+    hold:{doux:35,normal:75,intense:100},
     warm:[["bras"],["hanches"],["chatVache"]],
     slots:[["cent"],["roule"],["deadBug","hollow"],["pont","pontUneJambe"],["jambeLat"],["planteLat"],["natation","superman"],["cobra","birdDog"],["planche","hollow"],["torsion"],["pontUneJambe","pont"],["jambeLat","planteLat"],["chatVache","aiguille"],["birdDog","superman"],["stFessier","pigeon"],["roule","cent"]],
     cool:[["stDos"],["respiration"]]},
