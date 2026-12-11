@@ -1,7 +1,7 @@
-// Met à jour automatiquement la version et le nom du cache hors ligne.
+// Met à jour automatiquement la version, le cache hors ligne et la liste des fichiers à mettre en cache.
 // Source de la version : la première entrée « ## x.y.z » du CHANGELOG.
-// Le cache porte un empreinte du fichier index.html : toute modification
-// de la page change le cache, sans oublier de numéro à incrémenter.
+// Le cache porte une empreinte de index.html et de tous les fichiers js/ : toute modification
+// change le cache, sans oublier de numéro à incrémenter.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -15,16 +15,23 @@ const m = changelog.match(/^## (\d+\.\d+\.\d+)/m);
 if (!m) throw new Error('Aucune version trouvée dans CHANGELOG.md');
 const version = m[1];
 
-let html = read('index.html');
-if (!/const APP_VERSION="[^"]*";/.test(html)) throw new Error('const APP_VERSION absente de index.html');
-html = html.replace(/const APP_VERSION="[^"]*";/, `const APP_VERSION="${version}";`);
-write('index.html', html);
+// La version vit dans js/journal.js (chargé en premier)
+const journal = read('js/journal.js');
+if (!/const APP_VERSION="[^"]*";/.test(journal)) throw new Error('const APP_VERSION absente de js/journal.js');
+write('js/journal.js', journal.replace(/const APP_VERSION="[^"]*";/, `const APP_VERSION="${version}";`));
 
-const hash = crypto.createHash('sha256').update(html).digest('hex').slice(0, 10);
+const jsFiles = fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js')).sort();
+const hasher = crypto.createHash('sha256').update(read('index.html'));
+jsFiles.forEach(f => hasher.update(read('js/' + f)));
+const hash = hasher.digest('hex').slice(0, 10);
 const cache = `seances-${version}-${hash}`;
+
 let sw = read('sw.js');
 if (!/const CACHE="[^"]*";/.test(sw)) throw new Error('const CACHE absente de sw.js');
 sw = sw.replace(/const CACHE="[^"]*";/, `const CACHE="${cache}";`);
+const assets = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...jsFiles.map(f => 'js/' + f)];
+if (!/const ASSETS=\[[^\]]*\];/.test(sw)) throw new Error('const ASSETS absente de sw.js');
+sw = sw.replace(/const ASSETS=\[[^\]]*\];/, `const ASSETS=${JSON.stringify(assets)};`);
 write('sw.js', sw);
 
 console.log(`Version ${version}, cache ${cache}`);

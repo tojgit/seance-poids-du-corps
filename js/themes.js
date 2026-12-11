@@ -1,0 +1,109 @@
+// Thèmes et niveaux — découpé depuis index.html (ordre de chargement : voir index.html)
+// ================= THÈMES & NIVEAUX =================
+// Chaque thème = des "créneaux" (types de mouvement). À chaque tirage, un exercice est pioché par créneau
+// parmi ceux faisables avec le matériel coché.
+const THEMES={
+  full:{name:"Full body",desc:"Tout le corps, équilibré",slots:[
+    ["squat","squatSumo","soulevePDT","gobletSquat","thruster"],
+    ["pompes","pompesDiamant","upDown","floorPress","dips","pressKb"],
+    ["fentes","fentesArriere","fentesMarchees","fentesLat","fentesHalteres","bulgare","stepUp"],
+    ["pont","pontUneJambe","hipThrust","swing","sdtKb"],
+    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse"],
+    ["mountain","burpees","jacks","inchworm","corde","skaters"],
+    ["crunch","planche","deadBug","hollow","planteLat","velo","russianTwist"]],
+    cool:[["stQuad","stIschio"],["stFessier","stIschio"],["stPec","stEpaule"],["stDos"]]},
+  haut:{name:"Haut du corps",desc:"Pecs, épaules, bras, dos",slots:[
+    ["pompes","pompesPieds","pompesRotation","upDown","floorPress"],
+    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse"],
+    ["pike","pressKb","developpeEpaules","extTriceps","elevLat","pullApart"],
+    ["pompesDiamant","dips","dipsSol"],
+    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse","pullApart"],
+    ["taps","inchworm","curl","curlMarteau","curlElastique"],
+    ["planche","planteLat","planchePlusBras","hollow","taps"]],
+    cool:[["stPec"],["stEpaule"],["stDos"],["stIschio","stQuad"]]},
+  bas:{name:"Bas du corps",desc:"Cuisses, fessiers, mollets",slots:[
+    ["squat","squatSumo","soulevePDT","gobletSquat"],
+    ["fentes","fentesArriere","fentesMarchees","fentesHalteres","bulgare"],
+    ["pont","pontUneJambe","hipThrust","swing","sdtKb"],
+    ["fentesLat","marcheLat","stepUp","fentesArriere"],
+    ["chaise","mollets"],
+    ["squatSaute","fentesSautees","skaters","swing"]],
+    cool:[["stQuad"],["stIschio"],["stFessier"],["stDos"]]},
+  abdos:{name:"Abdos & gainage",desc:"Sangle abdominale, lombaires",slots:[
+    ["crunch","velo","russianTwist"],
+    ["planche","hollow","upDown"],
+    ["planteLat","russianTwist","velo"],
+    ["releves","genouxSuspendu","deadBug"],
+    ["superman","pont"],
+    ["mountain","inchworm","upDown"],
+    ["hollow","deadBug","crunch","planche"]],
+    cool:[["stDos"],["stIschio"],["stFessier","stPec"],["stQuad"]]},
+  stretch:{name:"Étirements & gainage doux",desc:"Mobilité, souplesse, gainage tranquille",flow:true,
+    warm:[["bras"],["hanches"],["inclinaisonLat"]],
+    slots:[["chatVache"],["birdDog"],["chienTeteBas"],["fenteBasse"],["planche","upDown"],["pigeon","stFessier"],["planteLat"],["cobra"],["deadBug","hollow","pont"],["torsion"],["squatProfond","papillon"],["aiguille","stEpaule"],["superman","birdDog","pontUneJambe"],["stIschio","papillon"]],
+    cool:[["stDos"],["respiration"]]},
+  cardio:{name:"Cardio",desc:"Ça monte dans les tours",slots:[
+    ["jacks","corde","talons"],
+    ["squatSaute","fentesSautees","swing","thruster"],
+    ["mountain","upDown","inchworm"],
+    ["talons","skaters","stepUp","corde"],
+    ["burpees","thruster","squatSaute"],
+    ["skaters","jacks","fentesSautees","mountain"]],
+    cool:[["stQuad"],["stIschio"],["stFessier","stPec"],["stDos"]]}
+};
+const LEVELS={
+  doux:{name:"Doux",desc:"Reprise ou petite forme",work:30,rest:30,rounds:2,rr:60,f:1,rec:"easy"},
+  normal:{name:"Normal",desc:"La séance classique",work:40,rest:20,rounds:3,rr:90,f:2,rec:null},
+  intense:{name:"Intense",desc:"Grosse motivation",work:45,rest:15,rounds:4,rr:60,f:3,rec:"hard"}
+};
+const FLOW={doux:{hold:45},normal:{hold:60},intense:{hold:75}};
+const EQUIP={chair:"Chaise / banc",kb:"Kettlebell",db:"Haltères",band:"Élastique",bar:"Barre de traction",rope:"Corde à sauter"};
+const EQSHORT={chair:"chaise",kb:"KB",db:"haltères",band:"élastique",bar:"barre",rope:"corde"};
+const WARM_SLOTS=[["talons","jacks","corde"],["jacks","talons","corde"],["bras"],["hanches"],["squatLent","inchworm"]];
+
+// Tirage pondéré : le matériel coché est favorisé, les exercices de la séance précédente un peu moins probables
+function pick(cands,used,eq,recent,ex=EXCL){
+  const ok=cands.filter(k=>EX[k]&&!used.has(k)&&!ex.has(k)&&(!EX[k].eq||eq[EX[k].eq]));
+  if(!ok.length)return null;
+  const w=ok.map(k=>(EX[k].eq?2.2:1)*(recent.has(k)?.35:1));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i];}
+  return ok[ok.length-1];
+}
+function draw(th,eq,recent,ex=EXCL){
+  recent=recent||new Set();
+  const used=new Set(),circuit=[],warm=[],cool=[];
+  THEMES[th].slots.forEach(s=>{const k=pick(s,used,eq,recent,ex);if(k){used.add(k);circuit.push(k);}});
+  const wu=new Set();(THEMES[th].warm||WARM_SLOTS).forEach(s=>{const k=pick(s,wu,eq,new Set(),ex);if(k){wu.add(k);warm.push(k);}});
+  const cu=new Set();THEMES[th].cool.forEach(s=>{const k=pick(s,cu,eq,new Set(),ex);if(k){cu.add(k);cool.push(k);}});
+  let warn=false;
+  if(!circuit.length){circuit.push("pompes");warn=true;}
+  if(!warm.length){warm.push("jacks");warn=true;}
+  if(!cool.length){cool.push("stQuad");warn=true;}
+  return {circuit,warm,cool,flow:!!THEMES[th].flow,warn};
+}
+function build(d,lv){
+  const L=LEVELS[lv],c=d.circuit,st=[];
+  st.push({type:"prep",dur:10,ex:d.warm[0],label:"Prépare-toi"});
+  d.warm.forEach(k=>st.push({type:"warm",dur:60,ex:k,label:"Échauffement"}));
+  if(d.flow){
+    const F=FLOW[lv];
+    c.forEach(k=>{st.push({type:"rest",dur:10,ex:k,label:"Mise en place"});st.push({type:"flow",dur:F.hold,ex:k,label:"Position"});});
+    st.push({type:"rest",dur:10,ex:d.cool[0],label:"Mise en place"});
+    d.cool.forEach(k=>st.push({type:"stretch",dur:EX[k].cd||30,ex:k,label:"Retour au calme"}));
+    return st;
+  }
+  for(let r=1;r<=L.rounds;r++){
+    c.forEach((k,i)=>{
+      if(r===1&&i===0) st.push({type:"rest",dur:20,ex:k,label:"Transition",round:r});
+      st.push({type:"work",dur:L.work,ex:k,label:"Effort",round:r});
+      if(i<c.length-1) st.push({type:"rest",dur:L.rest,ex:c[i+1],label:"Récup",round:r});
+    });
+    if(r<L.rounds) st.push({type:"rest",dur:L.rr,ex:c[0],label:"Pause entre tours",round:r});
+  }
+  st.push({type:"rest",dur:20,ex:d.cool[0],label:"Transition"});
+  d.cool.forEach(k=>st.push({type:"stretch",dur:EX[k].cd||30,ex:k,label:"Retour au calme"}));
+  return st;
+}
+const totalOf=st=>st.reduce((a,s)=>a+s.dur,0);
+

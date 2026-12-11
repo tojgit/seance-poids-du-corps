@@ -1,0 +1,15 @@
+// Démarrage et service worker — découpé depuis index.html (ordre de chargement : voir index.html)
+choose();header();plan();render();
+initAuth().catch(()=>{});
+if("serviceWorker" in navigator){window.addEventListener("load",async()=>{
+  try{
+    const reg=await navigator.serviceWorker.register("sw.js");
+    if(!reg)return;
+    const offer=()=>{$("updBar").classList.remove("hidden");$("updGo").onclick=()=>{if(reg.waiting)reg.waiting.postMessage("SKIP_WAITING");};};
+    if(reg.waiting&&navigator.serviceWorker.controller)offer();
+    reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)offer();});});
+    let reloaded=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload();}});
+    reg.update().catch(()=>{});
+  }catch(e){logErr("sw",e)}
+});}
