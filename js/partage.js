@@ -12,8 +12,10 @@ const CARTE={
   titre:"Séance terminée",
   signature:"Séances poids du corps",
   blocs:["entete","radar","seance","historique","pied"],
-  radarRayon:135,                        // taille du radar
-  tuileHauteur:120,                      // hauteur des cases d'infos
+  radarRayon:130,                        // taille du radar
+  tuileHauteur:110,                      // hauteur des cases d'infos
+  rayon:24,                              // arrondi des cartes (même esprit que les cartes de thème)
+  radarHauteur:460,                      // hauteur de la carte radar
   champs:["date","duree","exercices","effort"],                 // infos de la séance
   historique:["depuis","seances","minutes"],                     // infos de l'historique
   couleurs:{fond:"#0f1115",carte:"#171a21",texte:"#ffffff",mut:"#9aa0ab",accent:"#ff5a3c",barre:"#2a2e38",radar:"rgba(255,90,60,.35)",grille:"#2a2e38"},
@@ -78,49 +80,70 @@ function dessinerRadar(g,cx,cy,R,valeurs,labels){
   labels.forEach((_,i)=>{const [x,y]=pt(i,max);g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();});
   g.beginPath();valeurs.forEach((v,i)=>{const [x,y]=pt(i,v);i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();
   g.fillStyle=K.radar;g.fill();g.strokeStyle=K.accent;g.lineWidth=4;g.stroke();
-  g.fillStyle=K.mut;g.font=`600 28px ${CARTE.police}`;g.textBaseline="middle";
+  g.fillStyle=K.mut;g.font=`600 24px ${CARTE.police}`;g.textBaseline="middle";
   labels.forEach((nom,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const x=cx+(R+46)*Math.cos(ang),y=cy+(R+46)*Math.sin(ang);
     g.textAlign=Math.abs(Math.cos(ang))<0.2?"center":(Math.cos(ang)>0?"left":"right");g.fillText(nom,x,y);});
   g.textAlign="left";g.textBaseline="alphabetic";
+}
+
+// Rectangle aux coins arrondis (chemin sans roundRect, compatible partout)
+function rectArrondi(g,x,y,w,h,r){
+  g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
 }
 
 // Dessin de la carte : ne fait qu'appliquer CARTE
 async function dessinerCarte(r){
   try{await document.fonts.load(`800 48px "Barlow Condensed"`);}catch(e){logErr("partage",e)}
   const c=document.createElement("canvas");c.width=CARTE.largeur;c.height=CARTE.hauteur;
-  const g=c.getContext("2d"), K=CARTE.couleurs, W=CARTE.largeur, H=CARTE.hauteur, M=80;
+  const g=c.getContext("2d"), K=CARTE.couleurs, W=CARTE.largeur, H=CARTE.hauteur, M=80, RY=CARTE.rayon;
   g.fillStyle=K.fond;g.fillRect(0,0,W,H);
   let y=M;
-  const tuile=(x,yy,w,h,lib,val)=>{g.fillStyle=K.carte;g.fillRect(x,yy,w,h);
-    g.fillStyle=K.mut;texteAjuste(g,lib.toUpperCase(),x+32,yy+44,w-64,28,600);
-    g.fillStyle=K.texte;texteAjuste(g,val,x+32,yy+h-28,w-64,50,800);};
+  // Case arrondie style « carte de thème » : fond, bordure fine, libellé et valeur
+  const tuile=(x,yy,w,h,lib,val)=>{
+    rectArrondi(g,x,yy,w,h,RY);g.fillStyle=K.carte;g.fill();
+    g.strokeStyle=K.barre;g.lineWidth=2;g.stroke();
+    g.fillStyle=K.mut;texteAjuste(g,lib.toUpperCase(),x+32,yy+40,w-64,26,800);
+    g.fillStyle=K.texte;texteAjuste(g,val,x+32,yy+h-26,w-64,46,800);};
   CARTE.blocs.forEach(bloc=>{
     if(bloc==="entete"){
-      g.fillStyle=K.accent;g.fillRect(M,y,120,10);
+      g.fillStyle=K.accent;rectArrondi(g,M,y,120,10,5);g.fill();
       g.fillStyle=K.texte;texteAjuste(g,CARTE.titre.toUpperCase(),M,y+120,W-2*M,96,800);
       g.fillStyle=K.mut;texteAjuste(g,(r.theme+" · "+r.niveau).toUpperCase(),M,y+180,W-2*M,42,600);
       y+=220;
     }
     if(bloc==="radar"){
-      const R=CARTE.radarRayon, cy=y+R+60;
-      dessinerRadar(g,W/2,cy,R,r.zones,RADAR_ZONES);
-      y=cy+R+100;
+      // Carte radar décalée à gauche, zone principale à droite
+      const h=CARTE.radarHauteur, w=W-2*M;
+      rectArrondi(g,M,y,w,h,RY);g.fillStyle=K.carte;g.fill();
+      g.strokeStyle=K.barre;g.lineWidth=2;g.stroke();
+      g.fillStyle=K.mut;texteAjuste(g,"ZONES TRAVAILLÉES",M+32,y+40,w-64,26,800);
+      const R=CARTE.radarRayon;
+      dessinerRadar(g,M+370,y+h/2+30,R,r.zones,RADAR_ZONES);
+      const max=Math.max(...r.zones);
+      if(max>0){
+        const idx=r.zones.indexOf(max), x0=M+650, xw=W-M-x0-32;
+        g.fillStyle=K.mut;texteAjuste(g,"ZONE PRINCIPALE",x0,y+h/2-70,xw,24,800);
+        g.fillStyle=K.texte;texteAjuste(g,RADAR_ZONES[idx].toUpperCase(),x0,y+h/2-16,xw,54,800);
+        g.fillStyle=K.accent;texteAjuste(g,`${max} min`,x0,y+h/2+40,xw,40,800);
+      }
+      y+=h+24;
     }
     if(bloc==="seance"){
-      const cols=2, gap=24, w=(W-2*M-gap)/cols, h=CARTE.tuileHauteur;
+      const cols=2, gap=20, w=(W-2*M-gap)/cols, h=CARTE.tuileHauteur;
       CARTE.champs.forEach((f,i)=>{const col=i%cols,row=Math.floor(i/cols);
         tuile(M+col*(w+gap),y+row*(h+gap),w,h,LIBELLES_CHAMPS[f],valeurChamp(r,f));});
       y+=Math.ceil(CARTE.champs.length/cols)*(h+gap)+6;
     }
     if(bloc==="historique"&&CARTE.historique.length){
-      const gap=24, w=(W-2*M-gap*(CARTE.historique.length-1))/CARTE.historique.length, h=CARTE.tuileHauteur;
-      g.fillStyle=K.mut;g.font=`600 30px ${CARTE.police}`;g.fillText("TON HISTORIQUE",M,y+26);
-      y+=46;
+      const gap=20, w=(W-2*M-gap*(CARTE.historique.length-1))/CARTE.historique.length, h=CARTE.tuileHauteur;
+      g.fillStyle=K.mut;g.font=`800 26px ${CARTE.police}`;g.fillText("TON HISTORIQUE",M,y+24);
+      y+=44;
       CARTE.historique.forEach((f,i)=>tuile(M+i*(w+gap),y,w,h,LIBELLES_CHAMPS[f],valeurChamp(r,f)));
       y+=h+gap;
     }
     if(bloc==="pied"){
-      g.fillStyle=K.barre;g.fillRect(M,H-M-40,W-2*M,2);
+      g.fillStyle=K.barre;rectArrondi(g,M,H-M-40,W-2*M,2,1);g.fill();
       g.fillStyle=K.mut;g.font=`600 36px ${CARTE.police}`;g.fillText(CARTE.signature,M,H-M+20);
       if(y>H-M-60)console.warn("carte : contenu trop haut ("+y+")");
     }
