@@ -722,6 +722,7 @@ let recent=new Set();
 try{(JSON.parse(localStorage.getItem("pdc-last")||"[]")||[]).forEach(k=>recent.add(k))}catch(e){logErr("stockage",e)}
 let EXCL=new Set();try{EXCL=new Set(JSON.parse(localStorage.getItem("pdc-excl")||"[]"))}catch(e){logErr("stockage",e)}
 const MAT_DEF={kb:1,db:1,band:1};
+const APP_VERSION="1.2.9";
 let TS={};try{TS=JSON.parse(localStorage.getItem("pdc-ts")||"{}")}catch(e){logErr("stockage",e)}
 function touch(k){if(applying)return;TS[k]=new Date().toISOString();try{localStorage.setItem("pdc-ts",JSON.stringify(TS))}catch(e){logErr("stockage",e)}}
 let MAT={};try{MAT=JSON.parse(localStorage.getItem("pdc-mat")||"{}")}catch(e){logErr("stockage",e)}
@@ -955,7 +956,6 @@ function show(v){
   window.scrollTo(0,0);
 }
 $("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");$("tPlan").onclick=()=>show("plan");
-const APP_VERSION="1.2.9";
 function logRead(){try{return JSON.parse(localStorage.getItem("pdc-log")||"[]")}catch(e){return []}}
 function logHtml(){const a=logRead();return a.length?a.slice(0,20).map(e=>`<p class="note" style="font-size:12px">${new Date(e.t).toLocaleString("fr-FR")} · ${esc(e.w)} · ${esc(e.m)||"(sans détail)"}</p>`).join(""):'<p class="note">Aucune erreur enregistrée.</p>';}
 function logErr(where,err){try{const a=JSON.parse(localStorage.getItem("pdc-log")||"[]");a.unshift({t:new Date().toISOString(),w:where,m:String((err&&err.message)||err||"").slice(0,200),v:APP_VERSION});localStorage.setItem("pdc-log",JSON.stringify(a.slice(0,50)));}catch(e){}}
@@ -1324,6 +1324,7 @@ initAuth().catch(()=>{});
 if("serviceWorker" in navigator){window.addEventListener("load",async()=>{
   try{
     const reg=await navigator.serviceWorker.register("sw.js");
+    if(!reg)return;
     const offer=()=>{$("updBar").classList.remove("hidden");$("updGo").onclick=()=>{if(reg.waiting)reg.waiting.postMessage("SKIP_WAITING");};};
     if(reg.waiting&&navigator.serviceWorker.controller)offer();
     reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)offer();});});
