@@ -61,6 +61,43 @@ const EQUIP={chair:"Chaise / banc",kb:"Kettlebell",db:"Haltères",band:"Élastiq
 const EQSHORT={chair:"chaise",kb:"KB",db:"haltères",band:"élastique",bar:"barre",rope:"corde"};
 const WARM_SLOTS=[["talons","jacks","corde"],["jacks","talons","corde"],["bras"],["hanches"],["squatLent","inchworm"]];
 
+// Étirements de fin de séance : chacun peut couvrir plusieurs zones (ex. « Chien tête en bas » = dos, épaules, mollets, cuisses).
+const ETIRE_ZONES={
+  stPec:["Pectoraux"], stEpaule:["Épaules"], stTriceps:["Bras"], stBiceps:["Bras"],
+  stDos:["Dos"], stDorsaux:["Dos"], stAbdos:["Abdos"],
+  chatVache:["Dos","Abdos"], torsion:["Abdos","Dos"], aiguille:["Dos","Épaules","Abdos"],
+  chienTeteBas:["Dos","Épaules","Mollets","Cuisses"],
+  stFessier:["Fessiers"], pigeon:["Fessiers","Cuisses"], fenteBasse:["Cuisses","Fessiers"],
+  stQuad:["Cuisses"], stIschio:["Cuisses"], papillon:["Cuisses"], stMollets:["Mollets"]
+};
+// Quota d'étirements par zone : les grands groupes (cuisses) peuvent en avoir deux
+const ETIRE_QUOTA={Cuisses:2};
+// Durée maximale de la fin de séance (en secondes) : on ne dépasse pas 4 minutes
+const ETIRE_MAX_S=240;
+
+// Choisit les étirements qui couvrent le plus de zones travaillées, en priorisant ceux qui en couvrent plusieurs
+function choisirEtirements(circuit,ex=EXCL,eq={}){
+  const exclues=new Set(["Cardio","Mobilité & étirements","Autre"]);
+  const quota={};
+  circuit.map(zoneOf).forEach(z=>{if(!exclues.has(z))quota[z]=ETIRE_QUOTA[z]||1;});
+  const cands=Object.keys(ETIRE_ZONES).filter(k=>EX[k]&&!ex.has(k)&&(!EX[k].eq||eq[EX[k].eq]));
+  const choisis=[];let temps=0;
+  for(;;){
+    let best=null,bestN=0;
+    cands.forEach(k=>{
+      if(choisis.includes(k))return;
+      const n=ETIRE_ZONES[k].filter(z=>quota[z]>0).length;
+      if(n>bestN||(n===bestN&&n>0&&Math.random()<.5)){best=k;bestN=n;}
+    });
+    if(!best)break;
+    const d=EX[best].cd||30;
+    if(temps+d>ETIRE_MAX_S)break;
+    choisis.push(best);temps+=d;
+    ETIRE_ZONES[best].forEach(z=>{if(quota[z]>0)quota[z]--;});
+  }
+  return choisis;
+}
+
 // Tirage pondéré : le matériel coché est favorisé, les exercices de la séance précédente un peu moins probables
 function pick(cands,used,eq,recent,ex=EXCL){
   const ok=cands.filter(k=>EX[k]&&!used.has(k)&&!ex.has(k)&&(!EX[k].eq||eq[EX[k].eq]));
@@ -75,7 +112,9 @@ function draw(th,eq,recent,ex=EXCL){
   const used=new Set(),circuit=[],warm=[],cool=[];
   THEMES[th].slots.forEach(s=>{const k=pick(s,used,eq,recent,ex);if(k){used.add(k);circuit.push(k);}});
   const wu=new Set();(THEMES[th].warm||WARM_SLOTS).forEach(s=>{const k=pick(s,wu,eq,new Set(),ex);if(k){wu.add(k);warm.push(k);}});
-  const cu=new Set();THEMES[th].cool.forEach(s=>{const k=pick(s,cu,eq,new Set(),ex);if(k){cu.add(k);cool.push(k);}});
+  const cu=new Set();
+  choisirEtirements(circuit,ex,eq).forEach(k=>{cu.add(k);cool.push(k);});
+  if(!cool.length)THEMES[th].cool.forEach(s=>{const k=pick(s,cu,eq,new Set(),ex);if(k){cu.add(k);cool.push(k);}});
   let warn=false;
   if(!circuit.length){circuit.push("pompes");warn=true;}
   if(!warm.length){warm.push("jacks");warn=true;}
