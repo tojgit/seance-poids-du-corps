@@ -43,8 +43,10 @@ const THEMES={
     slots:[["chatVache"],["birdDog"],["chienTeteBas"],["fenteBasse"],["planche","upDown"],["pigeon","stFessier"],["planteLat"],["cobra"],["deadBug","hollow","pont"],["torsion"],["squatProfond","papillon"],["aiguille","stEpaule"],["superman","birdDog","pontUneJambe"],["stIschio","papillon"]],
     cool:[["stDos"],["respiration"]]},
   pilates:{name:"Pilates",desc:"Lent, contrôlé, gainage et posture",flow:true,
+    // Tenue des positions par niveau : une séance dure environ 15 min (doux) à 30 min (intense)
+    hold:{doux:35,normal:50,intense:90},
     warm:[["bras"],["hanches"],["chatVache"]],
-    slots:[["cent"],["roule"],["deadBug","hollow"],["pont","pontUneJambe"],["jambeLat"],["planteLat"],["natation","superman"],["cobra","birdDog"]],
+    slots:[["cent"],["roule"],["deadBug","hollow"],["pont","pontUneJambe"],["jambeLat"],["planteLat"],["natation","superman"],["cobra","birdDog"],["planche","hollow"],["torsion"],["pontUneJambe","pont"],["jambeLat","planteLat"],["chatVache","aiguille"],["birdDog","superman"],["stFessier","pigeon"],["roule","cent"]],
     cool:[["stDos"],["respiration"]]},
   cardio:{name:"Cardio",desc:"Ça monte dans les tours",slots:[
     ["jacks","corde","talons"],
@@ -123,14 +125,14 @@ function draw(th,eq,recent,ex=EXCL){
   if(!circuit.length){circuit.push("pompes");warn=true;}
   if(!warm.length){warm.push("jacks");warn=true;}
   if(!cool.length){cool.push("stQuad");warn=true;}
-  return {circuit,warm,cool,flow:!!THEMES[th].flow,warn};
+  return {circuit,warm,cool,flow:!!THEMES[th].flow,holds:THEMES[th].hold||null,warn};
 }
 function build(d,lv){
   const L=LEVELS[lv],c=d.circuit,st=[];
   st.push({type:"prep",dur:10,ex:d.warm[0],label:"Prépare-toi"});
   d.warm.forEach(k=>st.push({type:"warm",dur:60,ex:k,label:"Échauffement"}));
   if(d.flow){
-    const F=FLOW[lv];
+    const F={hold:(d.holds&&d.holds[lv])||FLOW[lv].hold};
     c.forEach(k=>{st.push({type:"rest",dur:10,ex:k,label:"Mise en place"});st.push({type:"flow",dur:F.hold,ex:k,label:"Position"});});
     st.push({type:"rest",dur:10,ex:d.cool[0],label:"Mise en place"});
     d.cool.forEach(k=>st.push({type:"stretch",dur:EX[k].cd||30,ex:k,label:"Retour au calme"}));
