@@ -722,7 +722,7 @@ let recent=new Set();
 try{(JSON.parse(localStorage.getItem("pdc-last")||"[]")||[]).forEach(k=>recent.add(k))}catch(e){logErr("stockage",e)}
 let EXCL=new Set();try{EXCL=new Set(JSON.parse(localStorage.getItem("pdc-excl")||"[]"))}catch(e){logErr("stockage",e)}
 const MAT_DEF={kb:1,db:1,band:1};
-const APP_VERSION="1.2.9";
+const APP_VERSION="1.3.0";
 let TS={};try{TS=JSON.parse(localStorage.getItem("pdc-ts")||"{}")}catch(e){logErr("stockage",e)}
 function touch(k){if(applying)return;TS[k]=new Date().toISOString();try{localStorage.setItem("pdc-ts",JSON.stringify(TS))}catch(e){logErr("stockage",e)}}
 let MAT={};try{MAT=JSON.parse(localStorage.getItem("pdc-mat")||"{}")}catch(e){logErr("stockage",e)}
