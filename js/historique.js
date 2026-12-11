@@ -45,14 +45,16 @@ function bilanReset(){
 $("gEff").oninput=()=>$("vEff").textContent=$("gEff").value;
 $("gEne").oninput=()=>$("vEne").textContent=$("gEne").value;
 $("gGene").oninput=()=>$("vGene").textContent=$("gGene").value;
+let derniereSeance=null;
+$("partageFin").onclick=()=>{if(derniereSeance)partagerSeance(derniereSeance);};
 $("bilanSave").onclick=()=>{
   if(!pendingSess)return;
   const e={id:uid(),date:new Date().toISOString(),updated_at:new Date().toISOString(),theme:pendingSess.theme,level:pendingSess.level,dur:pendingSess.dur,ex:pendingSess.ex,keys:pendingSess.keys,effort:+$("gEff").value,energie:+$("gEne").value,gene:+$("gGene").value,note:$("gNote").value.trim().slice(0,500)};
   const arr=histAll();arr.unshift(e);saveHistLocal(arr);cloudAddSession(e);
-  pendingSess=null;
+  pendingSess=null;derniereSeance=e;$("partageFin").classList.remove("hidden");
   $("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");
 };
-$("bilanSkip").onclick=()=>{pendingSess=null;$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");};
+$("bilanSkip").onclick=()=>{pendingSess=null;derniereSeance=null;$("partageFin").classList.add("hidden");$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");};
 $("bilanHist").onclick=openHist;
 $("histBack").onclick=()=>show("choose");
 function openHist(){
@@ -82,6 +84,8 @@ async function deleteSession(id){
 $("histList").onclick=ev=>{
   const d=ev.target.closest("[data-del]");
   if(d){deleteSession(d.dataset.del);return;}
+  const p=ev.target.closest("[data-share]");
+  if(p){const e=histLocal().find(x=>x.id===p.dataset.share);if(e)partagerSeance(e);return;}
   const b=ev.target.closest("[data-redo]");
   if(!b)return;
   const e=histLocal().find(x=>x.id===b.dataset.redo);

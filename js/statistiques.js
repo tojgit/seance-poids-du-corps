@@ -95,6 +95,6 @@ function renderHist(){
     <p>Effort ${e.effort}/5 · Énergie ${e.energie}/5 · Gêne ${e.gene}/5</p>
     ${e.note?`<p>« ${esc(e.note)} »</p>`:""}
     <p>${(e.ex||[]).map(esc).join(" · ")}</p>
-    <div class="hiAct"><button class="reroll" data-redo="${esc(e.id)}">Refaire cette séance</button><button class="reroll danger" data-del="${esc(e.id)}">Supprimer</button></div></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
+    <div class="hiAct"><button class="reroll" data-share="${esc(e.id)}">Partager</button><button class="reroll" data-redo="${esc(e.id)}">Refaire cette séance</button><button class="reroll danger" data-del="${esc(e.id)}">Supprimer</button></div></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
 }
 
