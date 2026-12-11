@@ -977,7 +977,8 @@ function cloudSave(){
 function applyData(d){
   // Fusion par réglage : la valeur la plus récente (horodatage) l'emporte
   const rts=d.ts||{};
-  const newer=k=>(rts[k]||"")>=(TS[k]||"");
+  // Un réglage sans horodatage vient d'une ancienne version : le serveur fait foi
+  const newer=k=>!rts[k]||rts[k]>=(TS[k]||"");
   applying=true;
   try{
     if(newer("mat")&&d.mat&&typeof d.mat==="object"){MAT=d.mat;TS.mat=rts.mat||TS.mat||"";try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){logErr("stockage",e)}}
@@ -998,7 +999,7 @@ function claimLocal(uid){
   let owner=null;try{owner=localStorage.getItem("pdc-owner")}catch(e){logErr("stockage",e)}
   if(owner===uid)return;
   if(owner){
-    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl");localStorage.removeItem("pdc-ts")}catch(e){logErr("stockage",e)}
+    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl");localStorage.removeItem("pdc-ts");localStorage.removeItem("pdc-synced")}catch(e){logErr("stockage",e)}
     MAT={};EXCL=new Set();TS={};
   }
   try{localStorage.setItem("pdc-owner",uid)}catch(e){logErr("stockage",e)}
@@ -1147,10 +1148,13 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function histAll(){try{return JSON.parse(localStorage.getItem("pdc-hist")||"[]")}catch(e){logErr("stockage",e);return []}}
 function histLocal(){return histAll().filter(e=>!e.deleted);}
 const stamp=e=>e.updated_at||e.date||"";
+// Identifiants de séances connus du serveur : une séance qui a disparu du serveur a été supprimée ailleurs
+function syncedIds(){try{return new Set(JSON.parse(localStorage.getItem("pdc-synced")||"[]"))}catch(e){logErr("stockage",e);return new Set()}}
+function markSynced(ids){try{const s=syncedIds();ids.forEach(i=>s.add(i));localStorage.setItem("pdc-synced",JSON.stringify([...s].slice(-2000)))}catch(e){logErr("stockage",e)}}
 function saveHistLocal(a){try{localStorage.setItem("pdc-hist",JSON.stringify(a.slice(0,500)))}catch(e){logErr("stockage",e)}}
 async function cloudUpsertSession(e){
   if(!sbUser)return false;
-  try{const c=await getSB();const {error}=await c.from("seances").upsert({id:e.id,user_id:sbUser.id,data:e},{onConflict:"id"});if(error)throw error;return true;}
+  try{const c=await getSB();const {error}=await c.from("seances").upsert({id:e.id,user_id:sbUser.id,data:e},{onConflict:"id"});if(error)throw error;markSynced([e.id]);return true;}
   catch(err){logErr("séances",err);return false;}
 }
 function cloudAddSession(e){return cloudUpsertSession(e);}
@@ -1161,14 +1165,18 @@ async function syncHist(){
     const {data,error}=await c.from("seances").select("id,data").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(500);
     if(error)throw error;
     const remote=new Map((data||[]).map(r=>[r.id,r.data]));
-    // Fusion par identifiant : la version la plus récente (updated_at) gagne, suppressions comprises
-    const map=new Map(histAll().map(e=>[e.id,e]));
+    const known=syncedIds();
+    // Séance connue du serveur mais absente : supprimée par une autre version ou un autre appareil
+    const gone=new Set([...known].filter(id=>!remote.has(id)));
+    // Fusion par identifiant : la version la plus récente (updated_at) gagne ; pas de doublon possible
+    const map=new Map(histAll().filter(e=>!gone.has(e.id)).map(e=>[e.id,e]));
     remote.forEach((v,k)=>{const l=map.get(k);if(!l||stamp(v)>stamp(l))map.set(k,v);});
     const merged=[...map.values()].sort((x,y)=>stamp(y).localeCompare(stamp(x)));
     saveHistLocal(merged);
-    // Envoi des versions locales plus récentes que celles du serveur
-    const toPush=merged.filter(e=>{const r=remote.get(e.id);return !r||stamp(e)>stamp(r);});
-    if(toPush.length){const {error:e2}=await c.from("seances").upsert(toPush.map(e=>({id:e.id,user_id:sbUser.id,data:e})),{onConflict:"id"});if(e2)throw e2;}
+    // Envoi : séances locales jamais connues du serveur, ou plus récentes que la version distante
+    const toPush=merged.filter(e=>{const r=remote.get(e.id);return r?stamp(e)>stamp(r):!known.has(e.id);});
+    markSynced([...remote.keys()]);
+    if(toPush.length){const {error:e2}=await c.from("seances").upsert(toPush.map(e=>({id:e.id,user_id:sbUser.id,data:e})),{onConflict:"id"});if(e2)throw e2;markSynced(toPush.map(e=>e.id));}
     if(!$("vHist").classList.contains("hidden"))renderHist();
   }catch(err){logErr("séances",err);}
 }
@@ -1207,7 +1215,9 @@ function redoSession(e){
 async function deleteSession(id){
   if(!confirm("Supprimer cette séance de l'historique ? Cette action est irréversible."))return;
   // Marqueur de suppression horodaté : il se propage aux autres appareils à la synchronisation
-  const tomb={id,deleted:true,updated_at:new Date().toISOString()};
+  // Le marqueur garde toutes les données de la séance : une ancienne version peut le lire sans planter
+  const orig=histAll().find(x=>x.id===id)||{id};
+  const tomb={...orig,deleted:true,updated_at:new Date().toISOString()};
   saveHistLocal(histAll().map(x=>x.id===id?tomb:x));
   renderHist();
   if(sbUser){const ok=await cloudUpsertSession(tomb);if(!ok)showToast("Séance supprimée sur cet appareil. Elle sera retirée du compte à la prochaine synchronisation.");}

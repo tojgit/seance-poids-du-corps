@@ -76,3 +76,47 @@ test('deux appareils : chaque réglage garde la valeur la plus récente', async 
     return row && row.data.excl ? JSON.stringify(row.data.excl) : null;
   }).toBe(JSON.stringify(['p1']));
 });
+
+test('une séance supprimée par l\'ancienne version n\'est pas renvoyée au compte', async ({ page }) => {
+  // a1 était connue du serveur, puis supprimée en dur par une ancienne version (absente du compte)
+  await seed(page, {
+    db: { seances: [] },
+    local: { 'pdc-hist': [SEANCE], 'pdc-owner': USER.id, 'pdc-synced': [SEANCE.id] },
+  });
+  await expect.poll(async () => (await localGet(page, 'pdc-hist')) || '').toBe('[]');
+  const rows = (await fakeDb(page)).seances || [];
+  expect(rows.find(r => r.id === SEANCE.id)).toBeUndefined();
+});
+
+test('une séance nouvelle, hors ligne, est bien envoyée au compte', async ({ page }) => {
+  // a2 n'a jamais été connue du serveur (enregistrée hors ligne) : elle doit partir
+  const NEW = { ...SEANCE, id: 'a2', updated_at: '2026-12-11T10:00:00.000Z' };
+  await seed(page, {
+    db: { seances: [] },
+    local: { 'pdc-hist': [NEW], 'pdc-owner': USER.id, 'pdc-synced': [] },
+  });
+  await expect.poll(async () => {
+    const rows = (await fakeDb(page)).seances || [];
+    return rows.some(r => r.id === 'a2');
+  }).toBe(true);
+});
+
+test('pas de doublon : une séance présente des deux côtés n\'apparaît qu\'une fois', async ({ page }) => {
+  await seed(page, {
+    db: { seances: [{ id: SEANCE.id, user_id: USER.id, data: SEANCE }] },
+    local: { 'pdc-hist': [SEANCE, SEANCE], 'pdc-owner': USER.id },
+  });
+  await page.waitForTimeout(1500);
+  const hist = JSON.parse(await localGet(page, 'pdc-hist'));
+  expect(hist.filter(e => e.id === SEANCE.id)).toHaveLength(1);
+  const rows = ((await fakeDb(page)).seances || []).filter(r => r.id === SEANCE.id);
+  expect(rows).toHaveLength(1);
+});
+
+test('des réglages envoyés par l\'ancienne version (sans horodatage) sont bien appliqués', async ({ page }) => {
+  await seed(page, {
+    db: { profiles: [{ user_id: USER.id, data: { mat: { Pompes: 1 }, excl: [] } }] },
+    local: { 'pdc-mat': { Gainage: 1 }, 'pdc-owner': USER.id, 'pdc-ts': { mat: '2026-12-10T00:00:00.000Z' } },
+  });
+  await expect.poll(() => localGet(page, 'pdc-mat')).toBe(JSON.stringify({ Pompes: 1 }));
+});
