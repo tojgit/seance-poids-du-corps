@@ -1,13 +1,21 @@
-// Version du cache : à incrémenter à chaque mise en ligne
-const CACHE="seances-v1.2.2";
+// Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
+const CACHE="seances-1.2.9-cd56d22b0e";
 const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+
+// Installation : on prépare le cache, sans prendre le contrôle tout de suite.
+// La nouvelle version attend que la page demande l'activation (bannière « Mettre à jour »).
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
+self.addEventListener("message",e=>{if(e.data==="SKIP_WAITING")self.skipWaiting();});
+self.addEventListener("activate",e=>e.waitUntil(
+  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+    .then(()=>self.clients.claim())));
+
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
-  const isPage=e.request.mode==="navigate"||e.request.url.endsWith("index.html")||e.request.url.endsWith("/");
+  const url=e.request.url;
+  const isPage=e.request.mode==="navigate"||url.endsWith("index.html")||url.endsWith("/");
   if(isPage){
-    // La page principale vient toujours du réseau si possible : pas de version périmée
+    // Page principale : réseau d'abord, cache seulement hors ligne
     e.respondWith(fetch(e.request).then(resp=>{const copy=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return resp;})
       .catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))));
     return;
