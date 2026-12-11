@@ -7,7 +7,8 @@ module.exports = defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:8123',
     serviceWorkers: 'block',
-    launchOptions: { executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' },
+    // Chrome système si présent (poste local), sinon le Chromium fourni par Playwright (CI)
+    launchOptions: { executablePath: process.env.CHROME_PATH || (require('fs').existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined) },
   },
   webServer: {
     command: 'python3 -m http.server 8123 --bind 127.0.0.1',

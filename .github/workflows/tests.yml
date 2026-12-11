@@ -1,0 +1,39 @@
+name: Tests et site de test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Le build met à jour la version et le cache : le résultat doit être commité tel quel
+      - run: npm run build
+      - name: Vérifier que le build est à jour
+        run: git diff --exit-code -- index.html sw.js js/ || (echo "Lancez npm run build puis commitez le résultat." && exit 1)
+      - run: npx playwright test
+
+  site-de-test:
+    # Seulement pour les PR ouvertes depuis ce dépôt (pas depuis un fork), pour ne pas exposer le jeton
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+      - name: Envoyer la branche sur le dépôt de test
+        env:
+          TEST_REPO_TOKEN: ${{ secrets.TEST_REPO_TOKEN }}
+        run: |
+          git push --force "https://x-access-token:${TEST_REPO_TOKEN}@github.com/tojgit/seance-poids-du-corps-test.git" "HEAD:main"
