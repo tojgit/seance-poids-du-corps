@@ -1,0 +1,66 @@
+// Faux client Supabase en mémoire, servi à la place du module CDN.
+// L'état (session, profiles, seances) est stocké dans localStorage["fake-sb"].
+module.exports.FAKE_MODULE = `
+const KEY = "fake-sb";
+const listeners = [];
+function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+function table(d, name){ d[name] = d[name] || []; return d[name]; }
+
+function builder(name){
+  let op = "select", filters = [], payload = null, single = false;
+  const match = r => filters.every(([c, v]) => r[c] === v);
+  function exec(){
+    const d = load(); const rows = table(d, name);
+    if (op === "select") {
+      let out = rows.filter(match);
+      if (single) out = out[0] || null;
+      save(d); return { data: out, error: null };
+    }
+    if (op === "upsert") {
+      const list = Array.isArray(payload) ? payload : [payload];
+      const key = name === "profiles" ? "user_id" : "id";
+      list.forEach(row => {
+        const i = rows.findIndex(r => r[key] === row[key]);
+        if (i >= 0) rows[i] = { ...rows[i], ...row }; else rows.push({ ...row, created_at: new Date().toISOString() });
+      });
+      save(d); return { data: null, error: null };
+    }
+    if (op === "delete") {
+      const keep = rows.filter(r => !match(r));
+      d[name] = keep; save(d); return { data: null, error: null };
+    }
+    return { data: null, error: null };
+  }
+  const b = {
+    select(){ op = "select"; return b; },
+    upsert(rows){ op = "upsert"; payload = rows; return b; },
+    delete(){ op = "delete"; return b; },
+    eq(c, v){ filters.push([c, v]); return b; },
+    order(){ return b; }, limit(){ return b; },
+    maybeSingle(){ single = true; return b; },
+    then(res, rej){ return Promise.resolve(exec()).then(res, rej); }
+  };
+  return b;
+}
+
+const auth = {
+  async getSession(){ return { data: { session: load().session || null }, error: null }; },
+  async signOut(){ const d = load(); d.session = null; save(d); return { error: null }; },
+  onAuthStateChange(cb){ listeners.push(cb); return { data: { subscription: {} } }; },
+  async verifyOtp(){ return { error: null }; },
+  async signInWithOtp(){ return { error: null }; }
+};
+
+async function rpc(name){
+  if (name !== "delete_my_account") return { error: { message: "unknown rpc" } };
+  const d = load(); const s = d.session;
+  if (!s) return { error: { message: "not authenticated" } };
+  d.profiles = (d.profiles || []).filter(p => p.user_id !== s.user.id);
+  d.seances = (d.seances || []).filter(x => x.user_id !== s.user.id);
+  d.session = null; save(d);
+  return { error: null };
+}
+
+export function createClient(){ return { auth, from: name => builder(name), rpc }; }
+`;

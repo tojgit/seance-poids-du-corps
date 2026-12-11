@@ -1,0 +1,23 @@
+{
+  "name": "seances-poids-du-corps",
+  "version": "1.0.0",
+  "description": "Tests de l’appli Séances poids du corps",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tojgit/seance-poids-du-corps.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/tojgit/seance-poids-du-corps/issues"
+  },
+  "homepage": "https://github.com/tojgit/seance-poids-du-corps#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  },
+  "private": true
+}

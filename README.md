@@ -13,3 +13,12 @@ Appli web (PWA) de séances de poids du corps : minuteur, thèmes, niveaux et ma
 1. Travail dans une branche `feature/...`
 2. Pull Request, relecture, puis fusion dans `main`
 3. GitHub Pages publie `main`
+
+## Tests
+
+Les tests vérifient la suppression de compte, le changement de compte sur un même appareil et le bouton Compte. Ils utilisent Playwright avec le Chrome installé (`/usr/bin/google-chrome` par défaut, ou la variable `CHROME_PATH`). Supabase est remplacé par une fausse base en mémoire : aucun compte réel n'est touché.
+
+```
+npm install
+npm test
+```
