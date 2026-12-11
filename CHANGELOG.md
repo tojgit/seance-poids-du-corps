@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Mise à jour : une bannière « Nouvelle version disponible » apparaît quand une nouvelle version est prête, avec un bouton « Mettre à jour ».
+- Journal de diagnostic : les erreurs sont enregistrées et consultables en bas de la page Compte (copie et effacement possibles).
+- Synchronisation : chaque réglage garde sa date de modification, et l'historique est fusionné sans doublon entre appareils.
+- Une séance supprimée sur un appareil disparaît aussi des autres appareils, et ne revient plus.
+- Compatibilité : les appareils encore en ancienne version continuent d'enregistrer leurs données.
+
 ## 1.2.9
 
 - Le bouton Compte ramène à l'accueil depuis le minuteur ou la fiche détail.
