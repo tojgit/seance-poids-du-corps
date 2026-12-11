@@ -252,6 +252,11 @@ html,body,.sheet{scrollbar-width:thin;scrollbar-color:var(--mutc) transparent}
 ::-webkit-scrollbar-thumb{background:var(--mutc);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:var(--txt);background-clip:padding-box}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#saisonCouche{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#saisonCouche i{position:absolute;top:-16px;display:block;border-radius:50%;opacity:.7;animation:saisonTombe linear infinite}
+@keyframes saisonTombe{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--dx,0),110vh,0) rotate(var(--rot,0deg))}}
+html[data-saison="ete"] #saisonCouche{background:radial-gradient(120% 45% at 50% -8%,rgba(255,210,122,.18),transparent 70%)}
+@media (prefers-reduced-motion:reduce){#saisonCouche i{display:none}}
 </style>
 </head>
 <body>
@@ -400,6 +405,7 @@ html,body,.sheet{scrollbar-width:thin;scrollbar-color:var(--mutc) transparent}
 <script src="js/compte.js"></script>
 <script src="js/historique.js"></script>
 <script src="js/statistiques.js"></script>
+<script src="js/saison.js"></script>
 <script src="js/partage.js"></script>
 <script src="js/main.js"></script>
 </body>

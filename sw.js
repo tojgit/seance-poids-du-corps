@@ -1,6 +1,6 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE="seances-1.4.0-e64fe350c9";
-const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/exercices.js","js/historique.js","js/journal.js","js/main.js","js/partage.js","js/statistiques.js","js/themes.js"];
+const CACHE="seances-1.4.0-e710ea32cc";
+const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/exercices.js","js/historique.js","js/journal.js","js/main.js","js/partage.js","js/saison.js","js/statistiques.js","js/themes.js"];
 
 // Installation : on prépare le cache, sans prendre le contrôle tout de suite.
 // La nouvelle version attend que la page demande l'activation (bannière « Mettre à jour »).
