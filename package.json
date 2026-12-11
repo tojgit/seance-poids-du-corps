@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "description": "Tests de l’appli Séances poids du corps",
   "scripts": {
+    "build": "node scripts/build.js",
+    "pretest": "node scripts/build.js",
     "test": "playwright test"
   },
   "repository": {

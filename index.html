@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Séances poids du corps</title>
 <meta name="theme-color" content="#0f1115">
-<script>try{var m=localStorage.getItem("pdc-ui")||"auto";document.documentElement.dataset.ui=(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark"}catch(e){}</script>
+<script>try{var m=localStorage.getItem("pdc-ui")||"auto";document.documentElement.dataset.ui=(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark"}catch(e){logErr("stockage",e)}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Séances">
@@ -175,6 +175,9 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 
 html[data-ui="light"]{--ok:#1d7a3b;--grid:#d3d6dc;--lab:#2b2f36;--mutc:#6b717c;--bg:#f4f4f1;--card:#ffffff;--line:#dcdfe5;--txt:#14161a;--mut:#5b616c;--tint:rgba(20,22,26,.06);--hov:rgba(20,22,26,.04);color-scheme:light}
 .rlab{fill:var(--lab)}.rmut{fill:var(--mutc)}.rgrid{stroke:var(--grid)}.rprev{stroke:var(--mutc);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+
+.updbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 16px;font:600 13px Inter;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);max-width:92vw}
+.updbar button{background:var(--txt);color:var(--bg);border:0;border-radius:999px;padding:7px 14px;font:600 13px Inter;cursor:pointer}
 /* ===== Couche éditoriale : typographie sobre, surfaces plates, mouvements ===== */
 :root{--ease:cubic-bezier(.2,.7,.2,1);--serif:Georgia,"Iowan Old Style","Times New Roman",serif}
 html,body{background:var(--bg)}
@@ -369,6 +372,7 @@ html,body,.sheet{scrollbar-width:thin;scrollbar-color:var(--mutc) transparent}
 </div>
 
 <div id="toast" class="toast hidden"></div>
+<div id="updBar" class="updbar hidden" role="status">Nouvelle version disponible <button id="updGo">Mettre à jour</button></div>
 <div id="welcome" class="welcome hidden">
   <div class="card wcard">
     <button class="wclose" id="wClose" aria-label="Fermer">×</button>
@@ -713,14 +717,17 @@ const $=id=>document.getElementById(id);
 const C=2*Math.PI*108; $("ring").style.strokeDasharray=C;
 let theme="full",level="normal";
 let eq={chair:true};
-try{const s=JSON.parse(localStorage.getItem("pdc-choice")||"{}");if(THEMES[s.t])theme=s.t;if(LEVELS[s.l])level=s.l;if(s.e&&typeof s.e==="object")eq=s.e;}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("pdc-choice")||"{}");if(THEMES[s.t])theme=s.t;if(LEVELS[s.l])level=s.l;if(s.e&&typeof s.e==="object")eq=s.e;}catch(e){logErr("stockage",e)}
 let recent=new Set();
-try{(JSON.parse(localStorage.getItem("pdc-last")||"[]")||[]).forEach(k=>recent.add(k))}catch(e){}
-let EXCL=new Set();try{EXCL=new Set(JSON.parse(localStorage.getItem("pdc-excl")||"[]"))}catch(e){}
+try{(JSON.parse(localStorage.getItem("pdc-last")||"[]")||[]).forEach(k=>recent.add(k))}catch(e){logErr("stockage",e)}
+let EXCL=new Set();try{EXCL=new Set(JSON.parse(localStorage.getItem("pdc-excl")||"[]"))}catch(e){logErr("stockage",e)}
 const MAT_DEF={kb:1,db:1,band:1};
-let MAT={};try{MAT=JSON.parse(localStorage.getItem("pdc-mat")||"{}")}catch(e){}
-function saveMat(){try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){}cloudSave();}
-function saveEx(){try{localStorage.setItem("pdc-excl",JSON.stringify([...EXCL]))}catch(e){}cloudSave();}
+const APP_VERSION="1.2.9";
+let TS={};try{TS=JSON.parse(localStorage.getItem("pdc-ts")||"{}")}catch(e){logErr("stockage",e)}
+function touch(k){if(applying)return;TS[k]=new Date().toISOString();try{localStorage.setItem("pdc-ts",JSON.stringify(TS))}catch(e){logErr("stockage",e)}}
+let MAT={};try{MAT=JSON.parse(localStorage.getItem("pdc-mat")||"{}")}catch(e){logErr("stockage",e)}
+function saveMat(){touch("mat");try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){logErr("stockage",e)}cloudSave();}
+function saveEx(){touch("excl");try{localStorage.setItem("pdc-excl",JSON.stringify([...EXCL]))}catch(e){logErr("stockage",e)}cloudSave();}
 let cur=draw(theme,eq,recent),pending=cur;
 let steps=build(cur,level),TOTAL=totalOf(steps);
 const ZONE_OF={talons:"Cardio",jacks:"Cardio",mountain:"Cardio",burpees:"Cardio",squatSaute:"Cardio",skaters:"Cardio",corde:"Cardio",fentesSautees:"Cardio",pompes:"Pectoraux",pike:"Pectoraux",pompesDiamant:"Pectoraux",floorPress:"Pectoraux",upDown:"Pectoraux",pompesPieds:"Pectoraux",pompesRotation:"Pectoraux",taps:"Épaules",pressKb:"Épaules",elevLat:"Épaules",thruster:"Épaules",developpeEpaules:"Épaules",dips:"Bras",curl:"Bras",curlElastique:"Bras",dipsSol:"Bras",curlMarteau:"Bras",extTriceps:"Bras",superman:"Dos",rowingKb:"Dos",rowingHaltere:"Dos",tirageElastique:"Dos",pullApart:"Dos",tractions:"Dos",birdDog:"Dos",cobra:"Dos",rowingInverse:"Dos",crunch:"Abdos",planche:"Abdos",releves:"Abdos",planteLat:"Abdos",velo:"Abdos",russianTwist:"Abdos",genouxSuspendu:"Abdos",inchworm:"Abdos",deadBug:"Abdos",hollow:"Abdos",inclinaisonLat:"Abdos",planchePlusBras:"Abdos",pont:"Fessiers",swing:"Fessiers",sdtKb:"Fessiers",marcheLat:"Fessiers",pontUneJambe:"Fessiers",soulevePDT:"Fessiers",hipThrust:"Fessiers",squatLent:"Cuisses",squat:"Cuisses",fentes:"Cuisses",chaise:"Cuisses",fentesLat:"Cuisses",gobletSquat:"Cuisses",fentesHalteres:"Cuisses",bulgare:"Cuisses",squatSumo:"Cuisses",fentesArriere:"Cuisses",squatProfond:"Cuisses",stepUp:"Cuisses",fentesMarchees:"Cuisses",mollets:"Mollets",bras:"Mobilité & étirements",hanches:"Mobilité & étirements",stFessier:"Mobilité & étirements",stEpaule:"Mobilité & étirements",chatVache:"Mobilité & étirements",chienTeteBas:"Mobilité & étirements",fenteBasse:"Mobilité & étirements",pigeon:"Mobilité & étirements",torsion:"Mobilité & étirements",papillon:"Mobilité & étirements",aiguille:"Mobilité & étirements",respiration:"Mobilité & étirements",stQuad:"Mobilité & étirements",stIschio:"Mobilité & étirements",stPec:"Mobilité & étirements",stDos:"Mobilité & étirements"};
@@ -792,16 +799,16 @@ function beep(f=880,d=.12,v=.25){
   if(!$("optSound").checked||!actx)return;
   try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type="sine";
   g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
-  o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}
+  o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){logErr("app",e)}
 }
 let sideDone=false,flashT=null,frVoice=null;
-function pickVoice(){try{const v=speechSynthesis.getVoices();frVoice=v.find(x=>/^fr(-|_)FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null;}catch(e){}}
-try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
+function pickVoice(){try{const v=speechSynthesis.getVoices();frVoice=v.find(x=>/^fr(-|_)FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null;}catch(e){logErr("app",e)}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){logErr("app",e)}
 // Voix enregistrée (lue comme les bips, marche partout) + secours : synthèse vocale du navigateur
 const VOICE_KEYS=["talons", "jacks", "bras", "hanches", "squatLent", "squat", "pompes", "fentes", "pont", "mountain", "crunch", "planche", "dips", "superman", "taps", "pike", "chaise", "fentesLat", "mollets", "planteLat", "releves", "velo", "burpees", "squatSaute", "skaters", "pompesDiamant", "swing", "gobletSquat", "rowingKb", "pressKb", "sdtKb", "russianTwist", "floorPress", "rowingHaltere", "curl", "elevLat", "fentesHalteres", "thruster", "tirageElastique", "pullApart", "curlElastique", "marcheLat", "tractions", "genouxSuspendu", "corde", "stepUp", "bulgare", "squatSumo", "fentesArriere", "fentesSautees", "pontUneJambe", "upDown", "inchworm", "deadBug", "hollow", "stFessier", "stEpaule", "chatVache", "birdDog", "chienTeteBas", "fenteBasse", "pigeon", "torsion", "papillon", "cobra", "aiguille", "squatProfond", "inclinaisonLat", "respiration", "stQuad", "stIschio", "stPec", "stDos", "_go", "_side", "_done"];
 const vbuf={};let vLoaded=false;
 function ensureAudio(){
-  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){logErr("app",e)}}
   if(actx&&actx.state==="suspended")actx.resume().catch(()=>{});
   if(actx&&!vLoaded){vLoaded=true;
     VOICE_KEYS.forEach(k=>{
@@ -811,12 +818,12 @@ function ensureAudio(){
 }
 function playVoice(key,text){
   if(!$("optVoice").checked)return;
-  if(actx&&vbuf[key]){try{const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1;src.buffer=vbuf[key];src.connect(g).connect(actx.destination);src.start();return;}catch(e){}}
+  if(actx&&vbuf[key]){try{const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1;src.buffer=vbuf[key];src.connect(g).connect(actx.destination);src.start();return;}catch(e){logErr("app",e)}}
   say(text);
 }
 function say(t){
   if(!$("optVoice").checked||!("speechSynthesis" in window))return;
-  try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1.1;if(frVoice)u.voice=frVoice;speechSynthesis.speak(u);}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1.1;if(frVoice)u.voice=frVoice;speechSynthesis.speak(u);}catch(e){logErr("app",e)}
 }
 const spoken=k=>EX[k].name.replace(/\(.*?\)/g,"").replace(/\bKB\b/,"kettlebell").trim();
 function announceNext(){
@@ -829,7 +836,7 @@ function sideCue(){
   const el=$("sub"),prev=el.textContent;el.textContent="↔ Change de côté !";el.classList.add("flash");
   clearTimeout(flashT);flashT=setTimeout(()=>{el.classList.remove("flash");el.textContent=prev;},3500);
 }
-function vib(p){if($("optVib").checked&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
+function vib(p){if($("optVib").checked&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){logErr("app",e)}}}
 function loop(){
   const now=performance.now(),dt=(now-lastTick)/1000;lastTick=now;
   left-=dt;
@@ -844,7 +851,7 @@ function loop(){
   }
   tickUI();
 }
-function lockScreen(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>wake=l).catch(()=>{})}catch(e){}}
+function lockScreen(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>wake=l).catch(()=>{})}catch(e){logErr("app",e)}}
 function start(){
   if(finished)reset();
   ensureAudio();
@@ -854,9 +861,9 @@ function start(){
   lockScreen();
 }
 function pause(){
-  running=false;clearInterval(timer);try{speechSynthesis.cancel()}catch(e){}
+  running=false;clearInterval(timer);try{speechSynthesis.cancel()}catch(e){logErr("app",e)}
   $("icoPlay").classList.remove("hidden");$("icoPause").classList.add("hidden");
-  try{wake&&wake.release();wake=null}catch(e){}
+  try{wake&&wake.release();wake=null}catch(e){logErr("app",e)}
 }
 function finish(){
   pause();finished=true;left=0;tickUI();$("bar").style.width="100%";
@@ -868,8 +875,8 @@ function finish(){
 function reset(){finished=false;idx=0;left=steps[0].dur;lastWhole=null;$("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");render();}
 function go(i){if(finished)reset();idx=Math.max(0,Math.min(steps.length-1,i));left=steps[idx].dur;lastWhole=null;render();}
 
-try{const o=JSON.parse(localStorage.getItem("pdc-opts")||"{}");["optSound","optVib","optVoice"].forEach(id=>{if(typeof o[id]==="boolean")$(id).checked=o[id];});}catch(e){}
-["optSound","optVib","optVoice"].forEach(id=>$(id).onchange=()=>{try{const o={};["optSound","optVib","optVoice"].forEach(i=>o[i]=$(i).checked);localStorage.setItem("pdc-opts",JSON.stringify(o));}catch(e){}});
+try{const o=JSON.parse(localStorage.getItem("pdc-opts")||"{}");["optSound","optVib","optVoice"].forEach(id=>{if(typeof o[id]==="boolean")$(id).checked=o[id];});}catch(e){logErr("stockage",e)}
+["optSound","optVib","optVoice"].forEach(id=>$(id).onchange=()=>{try{const o={};["optSound","optVib","optVoice"].forEach(i=>o[i]=$(i).checked);localStorage.setItem("pdc-opts",JSON.stringify(o));}catch(e){logErr("stockage",e)}});
 function openSheet(){$("sheet").classList.add("open");$("howCard").scrollTop=0;}
 function closeSheet(){$("sheet").classList.remove("open");}
 $("miniBtn").onclick=openSheet;$("name").onclick=openSheet;
@@ -915,7 +922,7 @@ $("goBtn").onclick=()=>{launch();show("timer");};
 function launch(){
   pause();cur=pending;steps=build(cur,level);TOTAL=totalOf(steps);
   recent=new Set(cur.circuit);
-  try{localStorage.setItem("pdc-choice",JSON.stringify({t:theme,l:level,e:eq}));localStorage.setItem("pdc-last",JSON.stringify(cur.circuit))}catch(e){}
+  try{const nc=JSON.stringify({t:theme,l:level,e:eq});if(nc!==localStorage.getItem("pdc-choice")){localStorage.setItem("pdc-choice",nc);touch("choice");}localStorage.setItem("pdc-last",JSON.stringify(cur.circuit))}catch(e){logErr("stockage",e)}
   pending=draw(theme,eq,recent);
   ensureAudio();
   curTheme=theme;curLevel=level;
@@ -949,6 +956,9 @@ function show(v){
   window.scrollTo(0,0);
 }
 $("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");$("tPlan").onclick=()=>show("plan");
+function logRead(){try{return JSON.parse(localStorage.getItem("pdc-log")||"[]")}catch(e){return []}}
+function logHtml(){const a=logRead();return a.length?a.slice(0,20).map(e=>`<p class="note" style="font-size:12px">${new Date(e.t).toLocaleString("fr-FR")} · ${esc(e.w)} · ${esc(e.m)||"(sans détail)"}</p>`).join(""):'<p class="note">Aucune erreur enregistrée.</p>';}
+function logErr(where,err){try{const a=JSON.parse(localStorage.getItem("pdc-log")||"[]");a.unshift({t:new Date().toISOString(),w:where,m:String((err&&err.message)||err||"").slice(0,200),v:APP_VERSION});localStorage.setItem("pdc-log",JSON.stringify(a.slice(0,50)));}catch(e){}}
 const SB_URL="https://hixtbrwowdwakgfgfudy.supabase.co";
 const SB_KEY="sb_publishable_KYvGRMUD-PLFOS8tV37jYw_qSRP4pxc";
 let sb=null,sbUser=null,syncT=null,applying=false,syncing=false;
@@ -956,35 +966,42 @@ async function getSB(){
   if(!sb){const m=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");sb=m.createClient(SB_URL,SB_KEY);}
   return sb;
 }
-function snapshot(){return {mat:MAT,excl:[...EXCL],eq,theme,level};}
+function snapshot(){return {mat:MAT,excl:[...EXCL],eq,theme,level,ts:{...TS}};}
 function cloudSave(){
   if(!sbUser||applying)return;
   clearTimeout(syncT);
   syncT=setTimeout(async()=>{
-    try{const c=await getSB();await c.from("profiles").upsert({user_id:sbUser.id,data:snapshot(),updated_at:new Date().toISOString()});}catch(e){}
+    try{const c=await getSB();await c.from("profiles").upsert({user_id:sbUser.id,data:snapshot(),updated_at:new Date().toISOString()});}catch(e){logErr("profil",e)}
   },800);
 }
 function applyData(d){
+  // Fusion par réglage : la valeur la plus récente (horodatage) l'emporte
+  const rts=d.ts||{};
+  const newer=k=>(rts[k]||"")>=(TS[k]||"");
   applying=true;
   try{
-    if(d.mat&&typeof d.mat==="object"){MAT=d.mat;try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){}}
-    if(Array.isArray(d.excl)){EXCL=new Set(d.excl);saveEx();}
-    if(d.eq&&typeof d.eq==="object")eq=d.eq;
-    if(THEMES[d.theme])theme=d.theme;
-    if(LEVELS[d.level])level=d.level;
-    try{localStorage.setItem("pdc-choice",JSON.stringify({t:theme,l:level,e:eq}))}catch(e){}
+    if(newer("mat")&&d.mat&&typeof d.mat==="object"){MAT=d.mat;TS.mat=rts.mat||TS.mat||"";try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){logErr("stockage",e)}}
+    if(newer("excl")&&Array.isArray(d.excl)){EXCL=new Set(d.excl);TS.excl=rts.excl||TS.excl||"";saveEx();}
+    if(newer("choice")&&(d.theme||d.level||d.eq)){
+      if(d.eq&&typeof d.eq==="object")eq=d.eq;
+      if(THEMES[d.theme])theme=d.theme;
+      if(LEVELS[d.level])level=d.level;
+      TS.choice=rts.choice||TS.choice||"";
+      try{localStorage.setItem("pdc-choice",JSON.stringify({t:theme,l:level,e:eq}))}catch(e){logErr("stockage",e)}
+    }
+    try{localStorage.setItem("pdc-ts",JSON.stringify(TS))}catch(e){logErr("stockage",e)}
     pending=draw(theme,eq,recent);
   }finally{applying=false;}
   choose();
 }
 function claimLocal(uid){
-  let owner=null;try{owner=localStorage.getItem("pdc-owner")}catch(e){}
+  let owner=null;try{owner=localStorage.getItem("pdc-owner")}catch(e){logErr("stockage",e)}
   if(owner===uid)return;
   if(owner){
-    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl")}catch(e){}
-    MAT={};EXCL=new Set();
+    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl");localStorage.removeItem("pdc-ts")}catch(e){logErr("stockage",e)}
+    MAT={};EXCL=new Set();TS={};
   }
-  try{localStorage.setItem("pdc-owner",uid)}catch(e){}
+  try{localStorage.setItem("pdc-owner",uid)}catch(e){logErr("stockage",e)}
 }
 async function syncDown(){
   if(!sbUser||syncing)return;
@@ -996,7 +1013,7 @@ async function syncDown(){
     const {data,error}=await c.from("profiles").select("data").eq("user_id",sbUser.id).maybeSingle();
     if(error)return;
     if(data&&data.data&&Object.keys(data.data).length)applyData(data.data);
-    else{cloudSave();}
+    cloudSave();
   }finally{syncing=false;choose();}
 }
 let authBusy=false;
@@ -1036,7 +1053,7 @@ async function initAuth(){
       if(ev==="SIGNED_IN"&&sbUser){localStorage.setItem("pdc-acc","1");syncDown();}
       if(ev==="SIGNED_OUT"){localStorage.removeItem("pdc-acc");choose();}
     });
-  }catch(e){}
+  }catch(e){logErr("app",e)}
   finally{
     authBusy=false;choose();
     if(sbUser)showToast("✓ Connecté en tant que "+sbUser.email);
@@ -1065,7 +1082,7 @@ function applyUI(){
   document.documentElement.dataset.ui=l?"light":"dark";
   const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=l?"#f4f4f1":"#0f1115";
 }
-function setUI(m){try{localStorage.setItem("pdc-ui",m)}catch(e){}applyUI();renderPriv();}
+function setUI(m){try{localStorage.setItem("pdc-ui",m)}catch(e){logErr("stockage",e)}applyUI();renderPriv();}
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyUI);
 function renderPriv(){
   $("privBody").innerHTML=sbUser?`<p class="note">Connecté en tant que <b>${esc(sbUser.email)}</b>.</p>
@@ -1077,6 +1094,9 @@ function renderPriv(){
   const cur=getUI();
   $("privBody").insertAdjacentHTML("afterbegin",`<p class="note">Apparence</p><div class="chips">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button class="${cur===k?"on":""}" data-ui="${k}">${l}</button>`).join("")}</div>`);
   $("privBody").querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>setUI(b.dataset.ui));
+  $("privBody").insertAdjacentHTML("beforeend",`<p class="note" style="margin-top:28px">Diagnostic · version ${APP_VERSION}</p><div id="logList">${logHtml()}</div><div class="hiAct"><button class="reroll" id="logCopy">Copier le journal</button><button class="reroll" id="logClear">Effacer</button></div>`);
+  $("logCopy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(logRead(),null,1));showToast("Journal copié");}catch(e){showToast("Copie impossible : sélectionne le texte à la main");}};
+  $("logClear").onclick=()=>{try{localStorage.removeItem("pdc-log")}catch(e){}renderPriv();};
   const out=$("privOut");if(out)out.onclick=signOut;
   const del=$("privDel");if(del)del.onclick=deleteAccount;
 }
@@ -1124,25 +1144,33 @@ function bindAcc(){
 let pendingSess=null;
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function histLocal(){try{return JSON.parse(localStorage.getItem("pdc-hist")||"[]")}catch(e){return []}}
-function saveHistLocal(a){try{localStorage.setItem("pdc-hist",JSON.stringify(a.slice(0,500)))}catch(e){}}
-async function cloudAddSession(e){
-  if(!sbUser)return;
-  try{const c=await getSB();await c.from("seances").upsert({id:e.id,user_id:sbUser.id,data:e},{onConflict:"id"});}catch(err){}
+function histAll(){try{return JSON.parse(localStorage.getItem("pdc-hist")||"[]")}catch(e){logErr("stockage",e);return []}}
+function histLocal(){return histAll().filter(e=>!e.deleted);}
+const stamp=e=>e.updated_at||e.date||"";
+function saveHistLocal(a){try{localStorage.setItem("pdc-hist",JSON.stringify(a.slice(0,500)))}catch(e){logErr("stockage",e)}}
+async function cloudUpsertSession(e){
+  if(!sbUser)return false;
+  try{const c=await getSB();const {error}=await c.from("seances").upsert({id:e.id,user_id:sbUser.id,data:e},{onConflict:"id"});if(error)throw error;return true;}
+  catch(err){logErr("séances",err);return false;}
 }
+function cloudAddSession(e){return cloudUpsertSession(e);}
 async function syncHist(){
   if(!sbUser)return;
-  const c=await getSB();
-  const {data,error}=await c.from("seances").select("id,data").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(500);
-  if(error)return;
-  const remote=new Map((data||[]).map(r=>[r.id,r.data]));
-  const local=histLocal();
-  const ids=new Set(local.map(e=>e.id));
-  const merged=[...local];
-  remote.forEach((v,k)=>{if(!ids.has(k))merged.push(v)});
-  saveHistLocal(merged.sort((a,b)=>b.date.localeCompare(a.date)));
-  const missing=local.filter(e=>!remote.has(e.id));
-  if(missing.length)await c.from("seances").upsert(missing.map(e=>({id:e.id,user_id:sbUser.id,data:e})),{onConflict:"id"});
+  try{
+    const c=await getSB();
+    const {data,error}=await c.from("seances").select("id,data").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(500);
+    if(error)throw error;
+    const remote=new Map((data||[]).map(r=>[r.id,r.data]));
+    // Fusion par identifiant : la version la plus récente (updated_at) gagne, suppressions comprises
+    const map=new Map(histAll().map(e=>[e.id,e]));
+    remote.forEach((v,k)=>{const l=map.get(k);if(!l||stamp(v)>stamp(l))map.set(k,v);});
+    const merged=[...map.values()].sort((x,y)=>stamp(y).localeCompare(stamp(x)));
+    saveHistLocal(merged);
+    // Envoi des versions locales plus récentes que celles du serveur
+    const toPush=merged.filter(e=>{const r=remote.get(e.id);return !r||stamp(e)>stamp(r);});
+    if(toPush.length){const {error:e2}=await c.from("seances").upsert(toPush.map(e=>({id:e.id,user_id:sbUser.id,data:e})),{onConflict:"id"});if(e2)throw e2;}
+    if(!$("vHist").classList.contains("hidden"))renderHist();
+  }catch(err){logErr("séances",err);}
 }
 function bilanReset(){
   $("gEff").value=3;$("gEne").value=3;$("gGene").value=1;$("gNote").value="";
@@ -1154,8 +1182,8 @@ $("gEne").oninput=()=>$("vEne").textContent=$("gEne").value;
 $("gGene").oninput=()=>$("vGene").textContent=$("gGene").value;
 $("bilanSave").onclick=()=>{
   if(!pendingSess)return;
-  const e={id:uid(),date:new Date().toISOString(),theme:pendingSess.theme,level:pendingSess.level,dur:pendingSess.dur,ex:pendingSess.ex,keys:pendingSess.keys,effort:+$("gEff").value,energie:+$("gEne").value,gene:+$("gGene").value,note:$("gNote").value.trim().slice(0,500)};
-  const arr=histLocal();arr.unshift(e);saveHistLocal(arr);cloudAddSession(e);
+  const e={id:uid(),date:new Date().toISOString(),updated_at:new Date().toISOString(),theme:pendingSess.theme,level:pendingSess.level,dur:pendingSess.dur,ex:pendingSess.ex,keys:pendingSess.keys,effort:+$("gEff").value,energie:+$("gEne").value,gene:+$("gGene").value,note:$("gNote").value.trim().slice(0,500)};
+  const arr=histAll();arr.unshift(e);saveHistLocal(arr);cloudAddSession(e);
   pendingSess=null;
   $("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");
 };
@@ -1178,9 +1206,11 @@ function redoSession(e){
 }
 async function deleteSession(id){
   if(!confirm("Supprimer cette séance de l'historique ? Cette action est irréversible."))return;
-  saveHistLocal(histLocal().filter(x=>x.id!==id));
+  // Marqueur de suppression horodaté : il se propage aux autres appareils à la synchronisation
+  const tomb={id,deleted:true,updated_at:new Date().toISOString()};
+  saveHistLocal(histAll().map(x=>x.id===id?tomb:x));
   renderHist();
-  if(sbUser){try{const c=await getSB();const {error}=await c.from("seances").delete().eq("id",id);if(error)throw error;}catch(err){alert("La séance a été retirée de cet appareil, mais pas du compte en ligne. Elle reviendra à la prochaine synchronisation.");}}
+  if(sbUser){const ok=await cloudUpsertSession(tomb);if(!ok)showToast("Séance supprimée sur cet appareil. Elle sera retirée du compte à la prochaine synchronisation.");}
 }
 $("histList").onclick=ev=>{
   const d=ev.target.closest("[data-del]");
@@ -1291,7 +1321,18 @@ function renderHist(){
 
 choose();header();plan();render();
 initAuth().catch(()=>{});
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+if("serviceWorker" in navigator){window.addEventListener("load",async()=>{
+  try{
+    const reg=await navigator.serviceWorker.register("sw.js");
+    if(!reg)return;
+    const offer=()=>{$("updBar").classList.remove("hidden");$("updGo").onclick=()=>{if(reg.waiting)reg.waiting.postMessage("SKIP_WAITING");};};
+    if(reg.waiting&&navigator.serviceWorker.controller)offer();
+    reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)offer();});});
+    let reloaded=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload();}});
+    reg.update().catch(()=>{});
+  }catch(e){logErr("sw",e)}
+});}
 </script>
 </body>
 </html>

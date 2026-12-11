@@ -1,0 +1,78 @@
+const { test, expect } = require('@playwright/test');
+const { FAKE_MODULE } = require('./fake-supabase');
+
+const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const USER = { id: 'user-a', email: 'a@test.fr' };
+const SEANCE = { id: 'a1', date: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-01T10:00:00.000Z', theme: 'full', level: 'normal', dur: 1800, ex: ['Pompes'], keys: [], effort: 3, energie: 3, gene: 1, note: '' };
+
+test.beforeEach(async ({ page }) => {
+  await page.route(SUPA, route => route.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
+  page.on('dialog', d => d.accept());
+});
+
+async function seed(page, { db = {}, local = {} }) {
+  await page.goto('/');
+  await page.evaluate(({ db, local }) => {
+    localStorage.clear();
+    localStorage.setItem('fake-sb', JSON.stringify({ session: { user: { id: 'user-a', email: 'a@test.fr' } }, ...db }));
+    localStorage.setItem('pdc-acc', '1');
+    Object.entries(local).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)));
+  }, { db, local });
+  await page.reload();
+}
+const fakeDb = page => page.evaluate(() => JSON.parse(localStorage.getItem('fake-sb') || '{}'));
+const localGet = (page, k) => page.evaluate(k => localStorage.getItem(k), k);
+
+test('une suppression faite sur un autre appareil ne fait pas revenir la séance', async ({ page }) => {
+  const tomb = { id: SEANCE.id, deleted: true, updated_at: '2026-12-10T08:00:00.000Z' };
+  await seed(page, {
+    db: { seances: [{ id: SEANCE.id, user_id: USER.id, data: tomb }] },
+    local: { 'pdc-hist': [SEANCE], 'pdc-owner': USER.id },
+  });
+  await expect.poll(async () => {
+    const h = JSON.parse((await localGet(page, 'pdc-hist')) || '[]');
+    return h.find(e => e.id === SEANCE.id)?.deleted === true;
+  }).toBe(true);
+  const db = await fakeDb(page);
+  const rows = (db.seances || []).filter(r => r.id === SEANCE.id);
+  expect(rows).toHaveLength(1);
+  expect(rows[0].data.deleted).toBe(true);
+});
+
+test('une séance supprimée localement est renvoyée comme suppression', async ({ page }) => {
+  await seed(page, {
+    db: { seances: [{ id: SEANCE.id, user_id: USER.id, data: SEANCE }] },
+    local: { 'pdc-hist': [SEANCE], 'pdc-owner': USER.id },
+  });
+  await page.evaluate(() => { window.confirm = () => true; });
+  await page.click('#accBtn');
+  await page.click('#accHist');
+  await page.click('[data-del="a1"]');
+  await expect.poll(async () => {
+    const rows = (await fakeDb(page)).seances || [];
+    return rows.find(r => r.id === SEANCE.id)?.data.deleted === true;
+  }).toBe(true);
+});
+
+test('deux appareils : chaque réglage garde la valeur la plus récente', async ({ page }) => {
+  await seed(page, {
+    db: {
+      profiles: [{ user_id: USER.id, data: {
+        mat: { Pompes: 1 }, excl: ['p2'], ts: { mat: '2026-12-05T00:00:00.000Z', excl: '2026-12-02T00:00:00.000Z' },
+      } }],
+    },
+    local: {
+      'pdc-mat': { Gainage: 1 }, 'pdc-excl': ['p1'], 'pdc-ts': { mat: '2026-12-01T00:00:00.000Z', excl: '2026-12-10T00:00:00.000Z' },
+      'pdc-owner': USER.id,
+    },
+  });
+  // Matériel : le distant est plus récent, il est appliqué
+  await expect.poll(() => localGet(page, 'pdc-mat')).toBe(JSON.stringify({ Pompes: 1 }));
+  // Exclusions : le local est plus récent, il est conservé et renvoyé au serveur
+  const local = JSON.parse(await localGet(page, 'pdc-excl'));
+  expect(local).toEqual(['p1']);
+  await expect.poll(async () => {
+    const row = ((await fakeDb(page)).profiles || []).find(p => p.user_id === USER.id);
+    return row && row.data.excl ? JSON.stringify(row.data.excl) : null;
+  }).toBe(JSON.stringify(['p1']));
+});
