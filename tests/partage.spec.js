@@ -52,7 +52,10 @@ test('depuis l\'historique, « Partager » télécharge la carte en repli', asyn
   await page.evaluate(() => openHist());
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.evaluate(() => document.querySelector('[data-share="s1"]').click()),
+    (async () => {
+      await page.evaluate(() => document.querySelector('[data-share="s1"]').click());
+      await page.locator('.sheetBg.open [data-p="tout"]').click();
+    })(),
   ]);
   expect(download.suggestedFilename()).toBe('seance-2026-12-01.png');
   const chemin = await download.path();

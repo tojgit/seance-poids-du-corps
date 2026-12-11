@@ -160,9 +160,40 @@ async function dessinerCarte(r){
   return new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error("carte non générée")),"image/png"));
 }
 
+// Choix de la période d'historique à partager : tout l'historique ou l'année en cours.
+// Renvoie "tout", "annee" ou null (annulé).
+function choisirPeriode(){
+  return new Promise(ok=>{
+    const fond=document.createElement("div");fond.className="sheetBg";
+    const annee=new Date().getFullYear();
+    fond.innerHTML=`<div class="sheet" role="dialog" aria-label="Historique à partager">
+      <h3 style="margin:4px 0 12px;font:800 20px 'Barlow Condensed';text-transform:uppercase;letter-spacing:.5px">Historique à partager</h3>
+      <div class="themes">
+        <button data-p="tout"><b>Tout l'historique</b><span>Depuis la première séance</span></button>
+        <button data-p="annee"><b>Année ${annee}</b><span>Seulement cette année</span></button>
+      </div>
+      <button class="reroll" data-p="">Annuler</button></div>`;
+    const fin=v=>{fond.classList.remove("open");setTimeout(()=>fond.remove(),250);ok(v||null);};
+    fond.onclick=ev=>{if(ev.target===fond)fin(null);const b=ev.target.closest("[data-p]");if(b)fin(b.dataset.p);};
+    document.body.appendChild(fond);
+    requestAnimationFrame(()=>fond.classList.add("open"));
+  });
+}
+
+// Historique filtré selon la période choisie (la séance partagée est toujours incluse)
+function historiquePour(e,periode){
+  const tout=histLocal();
+  if(periode!=="annee")return tout;
+  const an=new Date().getFullYear();
+  const filtre=tout.filter(x=>new Date(x.date).getFullYear()===an||x.id===e.id);
+  return filtre.length?filtre:[e];
+}
+
 // Partage : image + texte si le téléphone le permet, sinon téléchargement de la carte
 async function partagerSeance(e){
-  const r=resumeSeance(e,histLocal());
+  const periode=await choisirPeriode();
+  if(!periode)return;
+  const r=resumeSeance(e,historiquePour(e,periode));
   const nom=`seance-${(e.date||"").slice(0,10)||"carte"}.png`;
   let blob;
   try{blob=await dessinerCarte(r);}catch(err){logErr("partage",err);showToast("Impossible de créer la carte");return;}
