@@ -1,30 +1,44 @@
 // Partage — carte de séance (image PNG) et texte, envoyés via le partage natif du téléphone.
 // ============================================================================
 // POUR CHANGER LE FORMAT DE LA CARTE, NE MODIFIER QUE L'OBJET CARTE CI-DESSOUS.
-// - champs : les informations affichées, dans l'ordre (retirer une ligne pour la masquer)
+// - blocs : les blocs affichés, dans l'ordre (retirer un nom pour le masquer)
+// - champs : les infos de la séance ; historique : les infos de l'historique
 // - couleurs, titre, signature, dimensions : mise en forme
 // - Les données de santé (énergie, gêne) et les remarques ne sont JAMAIS partagées (voir resumeSeance).
 // ============================================================================
 const CARTE={
-  version:1,
+  version:2,
   largeur:1080, hauteur:1350,            // format portrait
   titre:"Séance terminée",
   signature:"Séances poids du corps",
-  champs:["theme","date","duree","exercices","effort"],
-  couleurs:{fond:"#0f1115",carte:"#171a21",texte:"#ffffff",mut:"#9aa0ab",accent:"#ff5a3c",barre:"#2a2e38"},
+  blocs:["entete","radar","seance","historique","pied"],
+  radarRayon:135,                        // taille du radar
+  tuileHauteur:120,                      // hauteur des cases d'infos
+  champs:["date","duree","exercices","effort"],                 // infos de la séance
+  historique:["depuis","seances","minutes"],                     // infos de l'historique
+  couleurs:{fond:"#0f1115",carte:"#171a21",texte:"#ffffff",mut:"#9aa0ab",accent:"#ff5a3c",barre:"#2a2e38",radar:"rgba(255,90,60,.35)",grille:"#2a2e38"},
   police:'"Barlow Condensed", "Arial Narrow", sans-serif'
 };
-const LIBELLES_CHAMPS={theme:"Thème",date:"Date",duree:"Durée",exercices:"Exercices",effort:"Effort ressenti"};
+const LIBELLES_CHAMPS={theme:"Thème",date:"Date",duree:"Durée",exercices:"Exercices",effort:"Effort ressenti",depuis:"Depuis le",seances:"Séances",minutes:"Temps total"};
 
-// Données partagées : uniquement ce qui valorise l'effort
-function resumeSeance(e){
+// Données partagées : uniquement ce qui valorise l'effort (jamais énergie, gêne, remarque)
+function resumeSeance(e,hist){
+  const h=hist||[e];
+  const zones=zoneMinutes([e]);
+  const premiere=h.reduce((m,x)=>(!m||x.date<m?x.date:m),null);
   return {
     theme:THEMES[e.theme]?THEMES[e.theme].name:e.theme,
     niveau:LEVELS[e.level]?LEVELS[e.level].name:e.level,
     date:new Date(e.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}),
     duree:Math.round((e.dur||0)/60),
     exercices:(e.ex||[]).length,
-    effort:e.effort||null
+    effort:e.effort||null,
+    zones:RADAR_ZONES.map(n=>zones[n]||0),
+    historique:{
+      depuis:premiere?new Date(premiere).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}):"–",
+      seances:h.length,
+      minutes:Math.round(h.reduce((t,x)=>t+(x.dur||0),0)/60)
+    }
   };
 }
 
@@ -34,14 +48,40 @@ function valeurChamp(r,c){
   if(c==="duree")return `${r.duree} min`;
   if(c==="exercices")return `${r.exercices} exercice${r.exercices>1?"s":""}`;
   if(c==="effort")return r.effort?`${r.effort}/5`:"–";
+  if(c==="depuis")return r.historique.depuis;
+  if(c==="seances")return `${r.historique.seances}`;
+  if(c==="minutes")return `${r.historique.minutes} min`;
   return "";
 }
 
 function texteResume(r){
   const lignes=[`${CARTE.titre} : ${r.theme} (${r.niveau})`];
   CARTE.champs.forEach(c=>{if(c!=="theme")lignes.push(`${LIBELLES_CHAMPS[c]} : ${valeurChamp(r,c)}`);});
+  lignes.push(`Historique : ${r.historique.seances} séance${r.historique.seances>1?"s":""} depuis ${r.historique.depuis}, ${r.historique.minutes} min au total`);
   lignes.push(CARTE.signature);
   return lignes.join("\n");
+}
+
+// Écrit un texte en réduisant la taille si besoin, pour qu'il tienne dans maxW
+function texteAjuste(g,txt,x,y,maxW,taille,poids){
+  let t=taille;
+  do{g.font=`${poids} ${t}px ${CARTE.police}`;t-=2;}while(g.measureText(txt).width>maxW&&t>20);
+  g.fillText(txt,x,y);
+}
+
+// Radar des zones travaillées, dessiné avec les couleurs de CARTE
+function dessinerRadar(g,cx,cy,R,valeurs,labels){
+  const K=CARTE.couleurs, n=labels.length, max=Math.max(1,...valeurs);
+  const pt=(i,v)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const r=R*v/max;return [cx+r*Math.cos(ang),cy+r*Math.sin(ang)];};
+  g.strokeStyle=K.grille;g.lineWidth=2;
+  [0.25,0.5,0.75,1].forEach(f=>{g.beginPath();labels.forEach((_,i)=>{const [x,y]=pt(i,max*f);i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();g.stroke();});
+  labels.forEach((_,i)=>{const [x,y]=pt(i,max);g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();});
+  g.beginPath();valeurs.forEach((v,i)=>{const [x,y]=pt(i,v);i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();
+  g.fillStyle=K.radar;g.fill();g.strokeStyle=K.accent;g.lineWidth=4;g.stroke();
+  g.fillStyle=K.mut;g.font=`600 28px ${CARTE.police}`;g.textBaseline="middle";
+  labels.forEach((nom,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const x=cx+(R+46)*Math.cos(ang),y=cy+(R+46)*Math.sin(ang);
+    g.textAlign=Math.abs(Math.cos(ang))<0.2?"center":(Math.cos(ang)>0?"left":"right");g.fillText(nom,x,y);});
+  g.textAlign="left";g.textBaseline="alphabetic";
 }
 
 // Dessin de la carte : ne fait qu'appliquer CARTE
@@ -50,24 +90,47 @@ async function dessinerCarte(r){
   const c=document.createElement("canvas");c.width=CARTE.largeur;c.height=CARTE.hauteur;
   const g=c.getContext("2d"), K=CARTE.couleurs, W=CARTE.largeur, H=CARTE.hauteur, M=80;
   g.fillStyle=K.fond;g.fillRect(0,0,W,H);
-  g.fillStyle=K.accent;g.fillRect(M,M,120,10);
-  g.fillStyle=K.texte;g.font=`800 96px ${CARTE.police}`;g.fillText(CARTE.titre.toUpperCase(),M,M+150);
-  g.fillStyle=K.mut;g.font=`600 44px ${CARTE.police}`;g.fillText(r.theme.toUpperCase()+" · "+r.niveau.toUpperCase(),M,M+215);
-  let y=M+300;
-  CARTE.champs.filter(f=>f!=="theme").forEach(f=>{
-    g.fillStyle=K.carte;g.fillRect(M,y,W-2*M,150);
-    g.fillStyle=K.mut;g.font=`600 36px ${CARTE.police}`;g.fillText(LIBELLES_CHAMPS[f].toUpperCase(),M+40,y+56);
-    g.fillStyle=K.texte;g.font=`800 60px ${CARTE.police}`;g.fillText(valeurChamp(r,f),M+40,y+122);
-    y+=180;
+  let y=M;
+  const tuile=(x,yy,w,h,lib,val)=>{g.fillStyle=K.carte;g.fillRect(x,yy,w,h);
+    g.fillStyle=K.mut;texteAjuste(g,lib.toUpperCase(),x+32,yy+44,w-64,28,600);
+    g.fillStyle=K.texte;texteAjuste(g,val,x+32,yy+h-28,w-64,50,800);};
+  CARTE.blocs.forEach(bloc=>{
+    if(bloc==="entete"){
+      g.fillStyle=K.accent;g.fillRect(M,y,120,10);
+      g.fillStyle=K.texte;texteAjuste(g,CARTE.titre.toUpperCase(),M,y+120,W-2*M,96,800);
+      g.fillStyle=K.mut;texteAjuste(g,(r.theme+" · "+r.niveau).toUpperCase(),M,y+180,W-2*M,42,600);
+      y+=220;
+    }
+    if(bloc==="radar"){
+      const R=CARTE.radarRayon, cy=y+R+60;
+      dessinerRadar(g,W/2,cy,R,r.zones,RADAR_ZONES);
+      y=cy+R+100;
+    }
+    if(bloc==="seance"){
+      const cols=2, gap=24, w=(W-2*M-gap)/cols, h=CARTE.tuileHauteur;
+      CARTE.champs.forEach((f,i)=>{const col=i%cols,row=Math.floor(i/cols);
+        tuile(M+col*(w+gap),y+row*(h+gap),w,h,LIBELLES_CHAMPS[f],valeurChamp(r,f));});
+      y+=Math.ceil(CARTE.champs.length/cols)*(h+gap)+6;
+    }
+    if(bloc==="historique"&&CARTE.historique.length){
+      const gap=24, w=(W-2*M-gap*(CARTE.historique.length-1))/CARTE.historique.length, h=CARTE.tuileHauteur;
+      g.fillStyle=K.mut;g.font=`600 30px ${CARTE.police}`;g.fillText("TON HISTORIQUE",M,y+26);
+      y+=46;
+      CARTE.historique.forEach((f,i)=>tuile(M+i*(w+gap),y,w,h,LIBELLES_CHAMPS[f],valeurChamp(r,f)));
+      y+=h+gap;
+    }
+    if(bloc==="pied"){
+      g.fillStyle=K.barre;g.fillRect(M,H-M-40,W-2*M,2);
+      g.fillStyle=K.mut;g.font=`600 36px ${CARTE.police}`;g.fillText(CARTE.signature,M,H-M+20);
+      if(y>H-M-60)console.warn("carte : contenu trop haut ("+y+")");
+    }
   });
-  g.fillStyle=K.barre;g.fillRect(M,H-M-40,W-2*M,2);
-  g.fillStyle=K.mut;g.font=`600 36px ${CARTE.police}`;g.fillText(CARTE.signature,M,H-M+20);
   return new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error("carte non générée")),"image/png"));
 }
 
 // Partage : image + texte si le téléphone le permet, sinon téléchargement de la carte
 async function partagerSeance(e){
-  const r=resumeSeance(e);
+  const r=resumeSeance(e,histLocal());
   const nom=`seance-${(e.date||"").slice(0,10)||"carte"}.png`;
   let blob;
   try{blob=await dessinerCarte(r);}catch(err){logErr("partage",err);showToast("Impossible de créer la carte");return;}
