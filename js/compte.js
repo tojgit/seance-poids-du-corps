@@ -1,0 +1,184 @@
+// Compte, synchronisation et données — découpé depuis index.html (ordre de chargement : voir index.html)
+const SB_URL="https://hixtbrwowdwakgfgfudy.supabase.co";
+const SB_KEY="sb_publishable_KYvGRMUD-PLFOS8tV37jYw_qSRP4pxc";
+let sb=null,sbUser=null,syncT=null,applying=false,syncing=false;
+async function getSB(){
+  if(!sb){const m=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");sb=m.createClient(SB_URL,SB_KEY);}
+  return sb;
+}
+function snapshot(){return {mat:MAT,excl:[...EXCL],eq,theme,level,ts:{...TS}};}
+function cloudSave(){
+  if(!sbUser||applying)return;
+  clearTimeout(syncT);
+  syncT=setTimeout(async()=>{
+    try{const c=await getSB();await c.from("profiles").upsert({user_id:sbUser.id,data:snapshot(),updated_at:new Date().toISOString()});}catch(e){logErr("profil",e)}
+  },800);
+}
+function applyData(d){
+  // Fusion par réglage : la valeur la plus récente (horodatage) l'emporte
+  const rts=d.ts||{};
+  // Un réglage sans horodatage vient d'une ancienne version : le serveur fait foi
+  const newer=k=>!rts[k]||rts[k]>=(TS[k]||"");
+  applying=true;
+  try{
+    if(newer("mat")&&d.mat&&typeof d.mat==="object"){MAT=d.mat;TS.mat=rts.mat||TS.mat||"";try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){logErr("stockage",e)}}
+    if(newer("excl")&&Array.isArray(d.excl)){EXCL=new Set(d.excl);TS.excl=rts.excl||TS.excl||"";saveEx();}
+    if(newer("choice")&&(d.theme||d.level||d.eq)){
+      if(d.eq&&typeof d.eq==="object")eq=d.eq;
+      if(THEMES[d.theme])theme=d.theme;
+      if(LEVELS[d.level])level=d.level;
+      TS.choice=rts.choice||TS.choice||"";
+      try{localStorage.setItem("pdc-choice",JSON.stringify({t:theme,l:level,e:eq}))}catch(e){logErr("stockage",e)}
+    }
+    try{localStorage.setItem("pdc-ts",JSON.stringify(TS))}catch(e){logErr("stockage",e)}
+    pending=draw(theme,eq,recent);
+  }finally{applying=false;}
+  choose();
+}
+function claimLocal(uid){
+  let owner=null;try{owner=localStorage.getItem("pdc-owner")}catch(e){logErr("stockage",e)}
+  if(owner===uid)return;
+  if(owner){
+    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl");localStorage.removeItem("pdc-ts");localStorage.removeItem("pdc-synced")}catch(e){logErr("stockage",e)}
+    MAT={};EXCL=new Set();TS={};
+  }
+  try{localStorage.setItem("pdc-owner",uid)}catch(e){logErr("stockage",e)}
+}
+async function syncDown(){
+  if(!sbUser||syncing)return;
+  claimLocal(sbUser.id);
+  syncing=true;
+  syncHist().catch(()=>{});
+  try{
+    const c=await getSB();
+    const {data,error}=await c.from("profiles").select("data").eq("user_id",sbUser.id).maybeSingle();
+    if(error)return;
+    if(data&&data.data&&Object.keys(data.data).length)applyData(data.data);
+    cloudSave();
+  }finally{syncing=false;choose();}
+}
+let authBusy=false;
+function showToast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.remove("hidden","fade");
+  setTimeout(()=>t.classList.add("fade"),2600);
+  setTimeout(()=>t.classList.add("hidden"),3100);
+}
+function showWelcome(){$("welcome").classList.remove("hidden");}
+function hideWelcome(){$("welcome").classList.add("hidden");}
+$("wClose").onclick=hideWelcome;
+$("wLater").onclick=hideWelcome;
+$("wGo").onclick=async()=>{
+  const mail=$("wMail").value.trim();if(!mail)return;
+  try{
+    const c=await getSB();
+    const {error}=await c.auth.signInWithOtp({email:mail,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error)throw error;
+    localStorage.setItem("pdc-acc","1");
+    $("wNote").textContent="Lien envoyé à "+mail+". Ouvre-le sur ce téléphone.";
+  }catch(e){$("wNote").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
+};
+async function initAuth(){
+  const url=new URL(location.href);
+  const fromLink=url.searchParams.has("token_hash")||/access_token=|type=magiclink/.test(location.hash+location.search);
+  if(!localStorage.getItem("pdc-acc")&&!fromLink){setTimeout(showWelcome,600);return;}
+  authBusy=true;choose();
+  try{
+    const c=await getSB();
+    const th=url.searchParams.get("token_hash"),ty=url.searchParams.get("type");
+    if(th&&ty){await c.auth.verifyOtp({token_hash:th,type:ty});}
+    const {data}=await c.auth.getSession();
+    if(fromLink){history.replaceState(null,"",location.pathname);}
+    if(data.session){sbUser=data.session.user;localStorage.setItem("pdc-acc","1");await syncDown();}
+    c.auth.onAuthStateChange((ev,sess)=>{
+      sbUser=sess?sess.user:null;
+      if(ev==="SIGNED_IN"&&sbUser){localStorage.setItem("pdc-acc","1");syncDown();}
+      if(ev==="SIGNED_OUT"){localStorage.removeItem("pdc-acc");choose();}
+    });
+  }catch(e){logErr("app",e)}
+  finally{
+    authBusy=false;choose();
+    if(sbUser)showToast("✓ Connecté en tant que "+sbUser.email);
+    else setTimeout(showWelcome,600);
+  }
+}
+function accBlock(){
+  if(authBusy)return `<p class="note"><b>Vérification de ta connexion…</b></p>`;
+  if(sbUser)return `<p class="note" style="color:var(--ok)"><b>✓ Tu es connecté</b> en tant que ${esc(sbUser.email)}.</p>
+    <button class="reroll" id="accHist">Mon historique</button>
+    <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
+  return `<p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et ton historique sur tous tes appareils.</p>
+    <input id="accMail" type="email" placeholder="ton@email.fr" autocomplete="email">
+    <button class="reroll" id="accGo">Recevoir un lien de connexion</button>
+    <button class="reroll" id="accHist">Mon historique</button>
+    <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
+}
+const ACC_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+function openPriv(){
+  ["vChoose","vTimer","vPlan","vStats","vHist"].forEach(id=>$(id).classList.add("hidden"));
+  $("vPriv").classList.remove("hidden");renderPriv();window.scrollTo(0,0);
+}
+function getUI(){try{return localStorage.getItem("pdc-ui")||"auto"}catch(e){return "auto"}}
+function applyUI(){
+  const m=getUI(),l=m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.ui=l?"light":"dark";
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=l?"#f4f4f1":"#0f1115";
+}
+function setUI(m){try{localStorage.setItem("pdc-ui",m)}catch(e){logErr("stockage",e)}applyUI();renderPriv();}
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyUI);
+function renderPriv(){
+  $("privBody").innerHTML=sbUser?`<p class="note">Connecté en tant que <b>${esc(sbUser.email)}</b>.</p>
+    <button class="reroll" id="privOut">Se déconnecter</button>
+    <button class="reroll" id="privDel">Supprimer mon compte et mes données</button>
+    <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`
+  :`<p class="note">Tu n'es pas connecté. Sans compte, tes réglages et ton historique restent sur cet appareil.</p>
+    <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
+  const cur=getUI();
+  $("privBody").insertAdjacentHTML("afterbegin",`<p class="note">Apparence</p><div class="chips">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button class="${cur===k?"on":""}" data-ui="${k}">${l}</button>`).join("")}</div>`);
+  $("privBody").querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>setUI(b.dataset.ui));
+  $("privBody").insertAdjacentHTML("beforeend",`<p class="note" style="margin-top:28px">Diagnostic · version ${APP_VERSION}</p><div id="logList">${logHtml()}</div><div class="hiAct"><button class="reroll" id="logCopy">Copier le journal</button><button class="reroll" id="logClear">Effacer</button></div>`);
+  $("logCopy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(logRead(),null,1));showToast("Journal copié");}catch(e){showToast("Copie impossible : sélectionne le texte à la main");}};
+  $("logClear").onclick=()=>{try{localStorage.removeItem("pdc-log")}catch(e){}renderPriv();};
+  const out=$("privOut");if(out)out.onclick=signOut;
+  const del=$("privDel");if(del)del.onclick=deleteAccount;
+}
+async function signOut(){
+  const c=await getSB();await c.auth.signOut();
+  sbUser=null;localStorage.removeItem("pdc-acc");choose();renderPriv();
+}
+async function deleteAccount(){
+  if(!confirm("Supprimer définitivement ton compte et tes réglages en ligne ? Cette action est irréversible. Les réglages de cet appareil restent."))return;
+  try{
+    const c=await getSB();
+    const {error}=await c.rpc("delete_my_account");
+    if(error)throw error;
+    await c.auth.signOut();
+    sbUser=null;localStorage.removeItem("pdc-acc");choose();renderPriv();
+    alert("Ton compte a été supprimé.");
+  }catch(e){alert("Suppression impossible : "+(e.message||e));}
+}
+$("privBack").onclick=()=>show("choose");
+function bindAcc(){
+  const btn=$("accBtn");
+  if(btn){
+    btn.classList.toggle("on",!!sbUser);
+    btn.innerHTML=sbUser?(sbUser.email||"?")[0].toUpperCase():ACC_ICON;
+    btn.onclick=()=>{
+      if($("vChoose").classList.contains("hidden")){show("choose");$("acc").classList.remove("hidden");}
+      else $("acc").classList.toggle("hidden");
+    };
+  }
+  const el=$("acc");if(!el)return;
+  el.innerHTML=accBlock();
+  const go=$("accGo");if(go)go.onclick=async()=>{
+    const mail=$("accMail").value.trim();if(!mail)return;
+    try{
+      const c=await getSB();
+      const {error}=await c.auth.signInWithOtp({email:mail,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error)throw error;
+      localStorage.setItem("pdc-acc","1");
+      el.querySelector(".note").textContent="Lien envoyé à "+mail+". Ouvre-le sur ce téléphone pour te connecter.";
+    }catch(e){el.querySelector(".note").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
+  };
+  const hb=$("accHist");if(hb)hb.onclick=openHist;
+  const pv=$("accPriv");if(pv)pv.onclick=openPriv;
+}
