@@ -86,6 +86,15 @@ function dessinerRadar(g,cx,cy,R,valeurs,labels){
   g.textAlign="left";g.textBaseline="alphabetic";
 }
 
+// Couleurs de la carte = couleurs de l'appli au moment du partage (clair ou sombre).
+// L'accent et la police restent ceux de CARTE.
+function couleursAppli(){
+  const st=getComputedStyle(document.documentElement), v=n=>st.getPropertyValue(n).trim();
+  const d=CARTE.couleurs;
+  return {...d, fond:v("--bg")||d.fond, carte:v("--card")||d.carte, texte:v("--txt")||d.texte,
+    mut:v("--mut")||d.mut, barre:v("--line")||d.barre, grille:v("--grid")||d.grille};
+}
+
 // Rectangle aux coins arrondis (chemin sans roundRect, compatible partout)
 function rectArrondi(g,x,y,w,h,r){
   g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
@@ -96,7 +105,7 @@ function rectArrondi(g,x,y,w,h,r){
 async function dessinerCarte(r){
   try{await document.fonts.load(`800 48px "Barlow Condensed"`);}catch(e){logErr("partage",e)}
   const c=document.createElement("canvas");c.width=CARTE.largeur;c.height=CARTE.hauteur;
-  const g=c.getContext("2d"), K=CARTE.couleurs, W=CARTE.largeur, H=CARTE.hauteur, M=80, RY=CARTE.rayon;
+  const g=c.getContext("2d"), K=couleursAppli(), W=CARTE.largeur, H=CARTE.hauteur, M=80, RY=CARTE.rayon;
   g.fillStyle=K.fond;g.fillRect(0,0,W,H);
   let y=M;
   // Case arrondie style « carte de thème » : fond, bordure fine, libellé et valeur
