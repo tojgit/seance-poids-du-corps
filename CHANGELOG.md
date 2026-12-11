@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- Partage : bouton « Partager » à la fin de la séance et sur chaque séance de l'historique. Une carte image est créée (durée, exercices, date, effort), avec le texte, et envoyée via le partage du téléphone. Sans partage possible, la carte est téléchargée.
+- Les indicateurs de santé (énergie, gêne) et les remarques ne sont jamais partagés.
+
 ## 1.3.0
 
 - Mise à jour : une bannière « Nouvelle version disponible » apparaît quand une nouvelle version est prête, avec un bouton « Mettre à jour ».

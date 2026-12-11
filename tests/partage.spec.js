@@ -1,0 +1,73 @@
+const { test, expect } = require('@playwright/test');
+const { FAKE_MODULE } = require('./fake-supabase');
+const fs = require('fs');
+
+const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SEANCE = { id: 's1', date: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-01T10:00:00.000Z', theme: 'full', level: 'normal', dur: 1860, ex: ['Pompes', 'Squat', 'Fentes'], keys: [], effort: 4, energie: 2, gene: 3, note: 'Dos un peu raide' };
+
+test.beforeEach(async ({ page }) => {
+  await page.route(SUPA, route => route.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
+  page.on('dialog', d => d.accept());
+  // Force le repli (téléchargement) : le partage natif n'est pas disponible en test
+  await page.addInitScript(() => { navigator.canShare = () => false; });
+});
+
+async function ouvrir(page) {
+  await page.goto('/');
+  await page.evaluate(seance => {
+    localStorage.clear();
+    localStorage.setItem('pdc-hist', JSON.stringify([seance]));
+  }, SEANCE);
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('welcome'));
+  await page.evaluate(() => document.getElementById('welcome').classList.add('hidden'));
+}
+
+test('la carte est une image PNG de la taille prévue', async ({ page }) => {
+  await ouvrir(page);
+  const res = await page.evaluate(async seance => {
+    const b = await dessinerCarte(resumeSeance(seance));
+    return { type: b.type, size: b.size };
+  }, SEANCE);
+  expect(res.type).toBe('image/png');
+  expect(res.size).toBeGreaterThan(10000);
+});
+
+test('la carte et le texte ne contiennent pas les indicateurs de santé ni la remarque', async ({ page }) => {
+  await ouvrir(page);
+  const res = await page.evaluate(seance => {
+    const r = resumeSeance(seance);
+    return { cles: Object.keys(r), texte: texteResume(r) };
+  }, SEANCE);
+  expect(res.cles).not.toContain('energie');
+  expect(res.cles).not.toContain('gene');
+  expect(res.cles).not.toContain('note');
+  expect(res.texte).not.toMatch(/Énergie|Gêne|douleur|raide/);
+  expect(res.texte).toContain('4/5');
+  expect(res.texte).toContain('3 exercices');
+});
+
+test('depuis l\'historique, « Partager » télécharge la carte en repli', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => openHist());
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    (async () => {
+      await page.evaluate(() => document.querySelector('[data-share="s1"]').click());
+      await page.locator('.sheetBg.open [data-p="tout"]').click();
+    })(),
+  ]);
+  expect(download.suggestedFilename()).toBe('seance-2026-12-01.png');
+  const chemin = await download.path();
+  const octets = fs.readFileSync(chemin);
+  expect(octets.slice(1, 4).toString('ascii')).toBe('PNG');
+});
+
+test('à la fin de séance, le bouton Partager n\'apparaît qu\'après un enregistrement', async ({ page }) => {
+  await ouvrir(page);
+  await expect(page.locator('#partageFin')).toBeHidden();
+  // Écran de fin de séance tel qu'il s'affiche à la fin d'une séance
+  await page.evaluate(() => { show('timer'); $('doneBox').classList.remove('hidden'); pendingSess = { theme: 'full', level: 'normal', dur: 1800, ex: ['Pompes'], keys: [] }; $('bilan').classList.remove('hidden'); $('bilanOk').classList.add('hidden'); });
+  await page.evaluate(() => $('bilanSave').click());
+  await expect(page.locator('#partageFin')).toBeVisible();
+});

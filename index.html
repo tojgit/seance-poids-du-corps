@@ -252,6 +252,12 @@ html,body,.sheet{scrollbar-width:thin;scrollbar-color:var(--mutc) transparent}
 ::-webkit-scrollbar-thumb{background:var(--mutc);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:var(--txt);background-clip:padding-box}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Saison : accent et lueur de fond (le réglage se fait ici) */
+html[data-saison="hiver"]{--acc:#7fa9cc;--glow:rgba(127,169,204,.16)}
+html[data-saison="printemps"]{--acc:#7fb88f;--glow:rgba(127,184,143,.16)}
+html[data-saison="ete"]{--acc:#e0a04a;--glow:rgba(224,160,74,.16)}
+html[data-saison="automne"]{--acc:#c57a4a;--glow:rgba(197,122,74,.16)}
+html[data-saison] body{background-image:radial-gradient(120% 40% at 50% -6%,var(--glow),transparent 70%);background-repeat:no-repeat}
 </style>
 </head>
 <body>
@@ -335,7 +341,7 @@ html,body,.sheet{scrollbar-width:thin;scrollbar-color:var(--mutc) transparent}
         <button class="reroll" id="bilanSave">Enregistrer ma séance</button>
         <button class="reroll" id="bilanSkip">Passer</button>
       </div>
-      <div id="bilanOk" class="hidden"><p style="color:var(--ok);margin:8px 0"><b>✓ Séance enregistrée</b></p><button class="reroll" id="bilanHist">Voir mon historique</button></div>
+      <div id="bilanOk" class="hidden"><p style="color:var(--ok);margin:8px 0"><b>✓ Séance enregistrée</b></p><button class="reroll" id="partageFin">Partager ma séance</button> <button class="reroll" id="bilanHist">Voir mon historique</button></div>
     </div>
   </section>
 
@@ -400,6 +406,8 @@ html,body,.sheet{scrollbar-width:thin;scrollbar-color:var(--mutc) transparent}
 <script src="js/compte.js"></script>
 <script src="js/historique.js"></script>
 <script src="js/statistiques.js"></script>
+<script src="js/saison.js"></script>
+<script src="js/partage.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
