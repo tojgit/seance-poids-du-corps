@@ -252,11 +252,12 @@ html,body,.sheet{scrollbar-width:thin;scrollbar-color:var(--mutc) transparent}
 ::-webkit-scrollbar-thumb{background:var(--mutc);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:var(--txt);background-clip:padding-box}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#saisonCouche{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-#saisonCouche i{position:absolute;top:-16px;display:block;border-radius:50%;opacity:.7;animation:saisonTombe linear infinite}
-@keyframes saisonTombe{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--dx,0),110vh,0) rotate(var(--rot,0deg))}}
-html[data-saison="ete"] #saisonCouche{background:radial-gradient(120% 45% at 50% -8%,rgba(255,210,122,.18),transparent 70%)}
-@media (prefers-reduced-motion:reduce){#saisonCouche i{display:none}}
+/* Saison : accent et lueur de fond (le réglage se fait ici) */
+html[data-saison="hiver"]{--acc:#7fa9cc;--glow:rgba(127,169,204,.16)}
+html[data-saison="printemps"]{--acc:#7fb88f;--glow:rgba(127,184,143,.16)}
+html[data-saison="ete"]{--acc:#e0a04a;--glow:rgba(224,160,74,.16)}
+html[data-saison="automne"]{--acc:#c57a4a;--glow:rgba(197,122,74,.16)}
+html[data-saison] body{background-image:radial-gradient(120% 40% at 50% -6%,var(--glow),transparent 70%);background-repeat:no-repeat}
 </style>
 </head>
 <body>
