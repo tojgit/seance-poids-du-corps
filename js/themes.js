@@ -42,6 +42,10 @@ const THEMES={
     warm:[["bras"],["hanches"],["inclinaisonLat"]],
     slots:[["chatVache"],["birdDog"],["chienTeteBas"],["fenteBasse"],["planche","upDown"],["pigeon","stFessier"],["planteLat"],["cobra"],["deadBug","hollow","pont"],["torsion"],["squatProfond","papillon"],["aiguille","stEpaule"],["superman","birdDog","pontUneJambe"],["stIschio","papillon"]],
     cool:[["stDos"],["respiration"]]},
+  pilates:{name:"Pilates",desc:"Lent, contrôlé, gainage et posture",flow:true,
+    warm:[["bras"],["hanches"],["chatVache"]],
+    slots:[["cent"],["roule"],["deadBug","hollow"],["pont","pontUneJambe"],["jambeLat"],["planteLat"],["natation","superman"],["cobra","birdDog"]],
+    cool:[["stDos"],["respiration"]]},
   cardio:{name:"Cardio",desc:"Ça monte dans les tours",slots:[
     ["jacks","corde","talons"],
     ["squatSaute","fentesSautees","swing","thruster"],
