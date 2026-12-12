@@ -1,0 +1,49 @@
+// Invitation à installer l'appli sur l'écran d'accueil.
+// Android (Chrome) : bouton « Installer » qui ouvre l'invite du navigateur.
+// iPhone (Safari) : pas d'invite automatique, donc on explique comment faire.
+// « Plus tard » masque la proposition pendant 14 jours. Rien n'est affiché si l'appli est déjà installée.
+const INSTALL_DELAI_JOURS=14;
+let installPrompt=null;
+
+const estInstallee=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const estIphone=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+
+function reportee(){
+  try{const t=+localStorage.getItem("pdc-install-reporte");return !!t&&Date.now()-t<INSTALL_DELAI_JOURS*864e5;}
+  catch(e){return false;}
+}
+function reporter(){try{localStorage.setItem("pdc-install-reporte",String(Date.now()));}catch(e){}}
+
+function afficherInstall(){
+  if(estInstallee()||reportee())return;
+  const iphone=!installPrompt&&estIphone();
+  if(!installPrompt&&!iphone)return;
+  const fond=document.createElement("div");fond.className="sheetBg";
+  fond.innerHTML=`<div class="sheet" role="dialog" aria-label="Installer l'application">
+    <h3 style="margin:4px 0 12px;font:800 20px 'Barlow Condensed';text-transform:uppercase;letter-spacing:.5px">Installer l'application</h3>
+    <p style="margin:0 0 16px">${iphone
+      ?"Touchez le bouton Partager de Safari, puis « Sur l'écran d'accueil ». L'appli s'ouvrira ensuite comme une application, sans barre d'adresse."
+      :"Ajoutez l'appli sur l'écran d'accueil pour l'ouvrir en un geste, même hors connexion."}</p>
+    <div class="hiAct">${iphone?"":'<button class="reroll" data-i="oui">Installer</button>'}<button class="reroll" data-i="non">Plus tard</button></div>
+  </div>`;
+  const fin=()=>{fond.classList.remove("open");setTimeout(()=>fond.remove(),250);};
+  fond.onclick=async ev=>{
+    if(ev.target===fond){reporter();fin();return;}
+    const b=ev.target.closest("[data-i]");if(!b)return;
+    if(b.dataset.i==="oui"&&installPrompt){
+      const p=installPrompt;installPrompt=null;
+      fin();
+      try{p.prompt();const c=await p.userChoice;if(c.outcome!=="accepted")reporter();}
+      catch(e){logErr("installation",e)}
+    }else{reporter();fin();}
+  };
+  document.body.appendChild(fond);
+  requestAnimationFrame(()=>fond.classList.add("open"));
+}
+
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();installPrompt=e;
+  setTimeout(afficherInstall,4000);
+});
+window.addEventListener("appinstalled",()=>{installPrompt=null;});
+if(estIphone())setTimeout(afficherInstall,4000);
