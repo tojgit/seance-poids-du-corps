@@ -91,6 +91,19 @@ const ANIM={
   stDos:{f:[po({K:[76,100],F:[56,100],P:[58,84],S:[86,93],head:[97,92],E:[104,99],H:[118,100]}),po({K:[76,100],F:[56,100],P:[58,82],S:[86,92],head:[97,91],E:[104,99],H:[118,100]})],p:4}
 };
 [["pompesPieds","pompes"],["pompesRotation","pompes"],["dipsSol","dips"],["rowingInverse","tractions"],["curlMarteau","curl"],["developpeEpaules","pressKb"],["hipThrust","pont"],["fentesMarchees","fentes"],["planchePlusBras","planche"]].forEach(([a,b])=>{if(ANIM[b]&&!ANIM[a])ANIM[a]=ANIM[b]});
+// Animations ajoutées : Pilates et étirements
+ANIM.cent={f:[po({head:[40,62],S:[54,76],E:[72,76],H:[92,74],P:[74,98],K:[104,72],F:[126,50]}),po({head:[40,62],S:[54,76],E:[72,84],H:[92,86],P:[74,98],K:[104,72],F:[126,50]})],p:2.4};
+ANIM.roule={f:[po({head:[34,94],S:[44,97],E:[26,92],H:[12,92],P:[72,98],K:[110,98],F:[140,98]}),po({head:[56,70],S:[62,86],E:[80,70],H:[98,62],P:[72,98],K:[110,98],F:[140,98]}),po({head:[84,82],S:[90,92],E:[106,96],H:[126,98],P:[72,98],K:[110,98],F:[140,98]})],p:5};
+ANIM.natation={f:[po({head:[28,90],S:[44,96],E:[48,100],H:[22,88],P:[72,98],K:[100,100],F:[126,98]}),po({head:[28,92],S:[44,94],E:[54,84],H:[26,70],P:[72,94],K:[100,88],F:[126,74]})],p:2.4};
+ANIM.jambeLat={f:[po({head:[28,82],S:[42,90],E:[44,100],H:[36,100],P:[72,94],K:[100,96],F:[126,98]}),po({head:[28,82],S:[42,90],E:[44,100],H:[36,100],P:[72,94],K:[100,80],F:[126,58]})],p:2.6};
+ANIM.extTriceps={f:[po({head:[80,18],S:[80,30],E:[72,20],H:[78,10],P:[80,60],K:[80,80],F:[81,100]}),po({head:[80,18],S:[80,30],E:[76,14],H:[80,2],P:[80,60],K:[80,80],F:[81,100]})],p:2.5};
+const ETIR_STATIQUE=p=>({f:[p,p],p:4});
+ANIM.stMollets=ETIR_STATIQUE(po({head:[72,22],S:[74,34],E:[70,48],H:[64,62],P:[78,60],K:[86,80],F:[84,100],K2:[66,88],F2:[44,100]}));
+ANIM.stTriceps=ETIR_STATIQUE(po({head:[80,22],S:[80,34],E:[92,22],H:[82,10],P:[80,60],K:[80,80],F:[81,100]}));
+ANIM.stBiceps=ETIR_STATIQUE(po({head:[80,18],S:[80,30],E:[66,44],H:[56,50],P:[80,60],K:[80,80],F:[81,100]}));
+ANIM.stDorsaux=ETIR_STATIQUE(po({head:[60,40],S:[68,52],E:[50,36],H:[36,24],P:[78,80],K:[92,98],F:[66,100]}));
+ANIM.stAbdos=ANIM.cobra;
+ANIM.soulevePDT=ANIM.sdtKb;
 const BONES=[["S","E2","bk"],["E2","H2","bk"],["P","K2","bk"],["K2","F2","bk"],["S","P"],["P","K"],["K","F"],["S","E"],["E","H"]];
 function makeFig(svg){
   svg.innerHTML=`<line class="gr" x1="15" y1="103" x2="140" y2="103"/><g class="props"></g><g class="toolsBack"></g>`+BONES.map(b=>`<line class="${b[2]||""}"/>`).join("")+`<circle r="7" class="hd"/><g class="tools"></g>`;

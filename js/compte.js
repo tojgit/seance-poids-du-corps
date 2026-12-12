@@ -135,7 +135,7 @@ function renderPriv(){
   const cur=getUI();
   $("privBody").insertAdjacentHTML("afterbegin",`<p class="note">Apparence</p><div class="chips">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button class="${cur===k?"on":""}" data-ui="${k}">${l}</button>`).join("")}</div>`);
   $("privBody").querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>setUI(b.dataset.ui));
-  $("privBody").insertAdjacentHTML("beforeend",`<p class="note" style="margin-top:28px">Diagnostic · version ${APP_VERSION}</p><div id="logList">${logHtml()}</div><div class="hiAct"><button class="reroll" id="logCopy">Copier le journal</button><button class="reroll" id="logClear">Effacer</button></div>`);
+  $("privBody").insertAdjacentHTML("beforeend",`<details class="diag" style="margin-top:28px"><summary class="note" style="cursor:pointer;list-style:none">Diagnostic · version ${APP_VERSION} ▸</summary><div id="logList" style="margin-top:10px">${logHtml()}</div><div class="hiAct"><button class="reroll" id="logCopy">Copier le journal</button><button class="reroll" id="logClear">Effacer</button></div></details>`);
   $("logCopy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(logRead(),null,1));showToast("Journal copié");}catch(e){showToast("Copie impossible : sélectionne le texte à la main");}};
   $("logClear").onclick=()=>{try{localStorage.removeItem("pdc-log")}catch(e){}renderPriv();};
   const out=$("privOut");if(out)out.onclick=signOut;
