@@ -10,7 +10,7 @@ function plan(src=cur){
     const F=FLOW[level];
     const hold=(src.holds&&src.holds[level])||F.hold;
     const noteFlow=src.souffle
-      ?`<p class="note"><b>Le Pilates, c'est d'abord le souffle.</b> Respiration latérale : inspire par le nez en ouvrant les côtes sur les côtés et dans le dos, expire par la bouche en rentrant le nombril. En général, on inspire pour préparer et on expire pendant l'effort. Ne bloque jamais ta respiration. Mouvements lents, précis et contrôlés : la qualité compte plus que le nombre. La voix te rappelle le rythme de chaque exercice.</p>`
+      ?`<p class="note"><b>Le Pilates, c'est d'abord le souffle.</b> Respiration latérale : inspire par le nez en ouvrant les côtes sur les côtés et dans le dos, expire par la bouche en rentrant le nombril. En général, on inspire pour préparer et on expire pendant l'effort. Ne bloque jamais ta respiration. Mouvements lents, précis et contrôlés : la qualité compte plus que le nombre. La voix te rappelle le rythme de chaque exercice. <a href="https://tojgit.github.io/tiroir-des-habitudes/carnet/respiration-pilates/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">En savoir plus sur la respiration ›</a></p>`
       :`<p class="note">Respire lentement et profondément. Cherche une tension agréable, jamais une douleur. Sur les positions « 2 côtés », un signal te dit quand changer.</p>`;
     h+=blk("2 · Enchaînement",`${hold}s par position · 10s pour se placer`,cl.map(k=>row(k,hold+" s","--stretch",fi(k,"flow"))).join("")+noteFlow);
   }else
