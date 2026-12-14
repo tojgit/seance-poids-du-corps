@@ -6,6 +6,7 @@
 - 21 nouveaux exercices de Pilates, inspirés de la séquence classique du tapis et des exercices de base : enroulement du bassin et du buste, toe taps, cercles de jambe, rouler comme une balle, étirement d'une jambe et des deux jambes, ciseaux, criss-cross, étirement de la colonne, la scie, torsion assise, le cygne, battement d'une jambe, teaser, sirène, coquillage, battement latéral, planche jambe levée.
 - Chaque exercice de Pilates a son rythme de respiration : affiché sous le nom, dans la fiche, et annoncé au début de la position.
 - Rappels réguliers du souffle pendant les positions (inspire par le nez, expire pendant l'effort, ne bloque pas). Case « Souffle » pour les couper.
+- Mention « Une appli du Tiroir des Habitudes » avec son logo, en bas de l'accueil et dans la page Compte, avec un lien vers les autres applis.
 - Voix : l'appli choisit la voix la plus naturelle de l'appareil, et on peut en choisir une autre (avec un bouton pour la tester).
 
 ## 1.4.1
