@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.2
+
+- Arrivée depuis le bouton « Installer » du hub (adresse `?installer`) : la fenêtre d'installation s'ouvre directement, sans l'invitation à se connecter.
+- iPhone et iPad : les étapes d'installation sont illustrées (bouton Partager, « Sur l'écran d'accueil », Ajouter), avec une flèche animée vers le bouton Partager. Si la page est ouverte dans une autre appli (Instagram, Facebook…), on explique comment l'ouvrir dans Safari.
+
 ## 1.5.1
 
 - Bouton « Installer l'appli » dans la page Compte, toujours disponible tant que l'appli n'est pas installée (même après « Plus tard » ou une désinstallation). Sans invite du navigateur, il explique comment installer depuis le menu.
