@@ -16,7 +16,7 @@ let MAT={};try{MAT=JSON.parse(localStorage.getItem("pdc-mat")||"{}")}catch(e){lo
 function saveMat(){touch("mat");try{localStorage.setItem("pdc-mat",JSON.stringify(MAT))}catch(e){logErr("stockage",e)}cloudSave();}
 function saveEx(){touch("excl");try{localStorage.setItem("pdc-excl",JSON.stringify([...EXCL]))}catch(e){logErr("stockage",e)}cloudSave();}
 const ZONE_OF={talons:"Cardio",jacks:"Cardio",mountain:"Cardio",burpees:"Cardio",squatSaute:"Cardio",skaters:"Cardio",corde:"Cardio",fentesSautees:"Cardio",pompes:"Pectoraux",pike:"Pectoraux",pompesDiamant:"Pectoraux",floorPress:"Pectoraux",upDown:"Pectoraux",pompesPieds:"Pectoraux",pompesRotation:"Pectoraux",taps:"Épaules",pressKb:"Épaules",elevLat:"Épaules",thruster:"Épaules",developpeEpaules:"Épaules",dips:"Bras",curl:"Bras",curlElastique:"Bras",dipsSol:"Bras",curlMarteau:"Bras",extTriceps:"Bras",superman:"Dos",rowingKb:"Dos",rowingHaltere:"Dos",tirageElastique:"Dos",pullApart:"Dos",tractions:"Dos",birdDog:"Dos",cobra:"Dos",rowingInverse:"Dos",crunch:"Abdos",planche:"Abdos",releves:"Abdos",planteLat:"Abdos",velo:"Abdos",russianTwist:"Abdos",genouxSuspendu:"Abdos",inchworm:"Abdos",deadBug:"Abdos",hollow:"Abdos",inclinaisonLat:"Abdos",planchePlusBras:"Abdos",pont:"Fessiers",swing:"Fessiers",sdtKb:"Fessiers",marcheLat:"Fessiers",pontUneJambe:"Fessiers",soulevePDT:"Fessiers",hipThrust:"Fessiers",squatLent:"Cuisses",squat:"Cuisses",fentes:"Cuisses",chaise:"Cuisses",fentesLat:"Cuisses",gobletSquat:"Cuisses",fentesHalteres:"Cuisses",bulgare:"Cuisses",squatSumo:"Cuisses",fentesArriere:"Cuisses",squatProfond:"Cuisses",stepUp:"Cuisses",fentesMarchees:"Cuisses",mollets:"Mollets",bras:"Mobilité & étirements",hanches:"Mobilité & étirements",stFessier:"Mobilité & étirements",stEpaule:"Mobilité & étirements",chatVache:"Mobilité & étirements",chienTeteBas:"Mobilité & étirements",fenteBasse:"Mobilité & étirements",pigeon:"Mobilité & étirements",torsion:"Mobilité & étirements",papillon:"Mobilité & étirements",aiguille:"Mobilité & étirements",respiration:"Mobilité & étirements",stQuad:"Mobilité & étirements",stIschio:"Mobilité & étirements",stPec:"Mobilité & étirements",stDos:"Mobilité & étirements",cent:"Abdos",roule:"Abdos",natation:"Dos",jambeLat:"Fessiers",stMollets:"Mobilité & étirements",stTriceps:"Mobilité & étirements",stBiceps:"Mobilité & étirements",stDorsaux:"Mobilité & étirements",stAbdos:"Mobilité & étirements"};
-const zoneOf=k=>ZONE_OF[k]||"Autre";
+const zoneOf=k=>ZONE_OF[k]||(typeof PILATES_ZONES!=="undefined"&&PILATES_ZONES[k])||"Autre";
 let cur=draw(theme,eq,recent),pending=cur;
 let steps=build(cur,level),TOTAL=totalOf(steps);
 const LOAD_Q={doux:.25,normal:.4,intense:.9};
@@ -56,14 +56,15 @@ function render(){
   $("name").textContent=isRest?(s.type==="prep"?"C'est parti !":"Respire"):e.name;
   const avec=e.eq?" · avec "+EQUIP[e.eq].toLowerCase():"";
   const sides=e.sides&&!isRest?" · ↔ change de côté à mi-temps":"";
-  $("sub").textContent=isRest?"Prochain : "+e.name+avec+(e.sides?" · 2 côtés":""):s.type==="flow"?"Respire lentement, sans forcer"+sides:(s.type==="work"?(e.eq?"Avec "+EQUIP[e.eq].toLowerCase()+(loadOf(s.ex)?" · charge conseillée : "+loadOf(s.ex):" · choisis une charge pour 10-15 rép propres"):"Enchaîne les répétitions proprement"):s.type==="warm"?"Rythme modéré, on chauffe"+avec:"Relâche et respire")+(s.type==="work"||s.type==="warm"||s.type==="stretch"?sides:"");
+  const souffleTxt=souffleActif()&&e.souffle&&!isRest?"Souffle : "+e.souffle:"";
+  $("sub").textContent=souffleTxt?souffleTxt+sides:isRest?"Prochain : "+e.name+avec+(e.sides?" · 2 côtés":""):s.type==="flow"?"Respire lentement, sans forcer"+sides:(s.type==="work"?(e.eq?"Avec "+EQUIP[e.eq].toLowerCase()+(loadOf(s.ex)?" · charge conseillée : "+loadOf(s.ex):" · choisis une charge pour 10-15 rép propres"):"Enchaîne les répétitions proprement"):s.type==="warm"?"Rythme modéré, on chauffe"+avec:"Relâche et respire")+(s.type==="work"||s.type==="warm"||s.type==="stretch"?sides:"");
   $("howTitle").textContent=isRest?"Prochain mouvement : "+e.name:"Le mouvement";
   $("desc").textContent=e.desc;
   $("sheetName").textContent=e.name;
   $("miniLbl").textContent=isRest?"À suivre · détails ⤢":"Détails ⤢";
   curAnim=s.ex;
   $("demo").href="https://www.youtube.com/results?search_query="+encodeURIComponent(e.name+" exercice poids du corps bonne technique");
-  $("cues").innerHTML=e.cues.map(c=>`<li>${c}</li>`).join("");
+  $("cues").innerHTML=(e.souffle?[`<b>Respiration :</b> ${e.souffle}`]:[]).concat(e.cues).map(c=>`<li>${c}</li>`).join("");
   $("vars").style.display=(e.hard==="—")?"none":"grid";
   $("easy").textContent=e.easy;$("hard").textContent=e.hard;
   const circuitStep=["work","rest","flow"].includes(s.type)&&cur.circuit.includes(s.ex);
@@ -89,7 +90,30 @@ function beep(f=880,d=.12,v=.25){
   o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){logErr("app",e)}
 }
 let sideDone=false,flashT=null,frVoice=null;
-function pickVoice(){try{const v=speechSynthesis.getVoices();frVoice=v.find(x=>/^fr(-|_)FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null;}catch(e){logErr("app",e)}}
+// Choix de la voix de synthèse : on prend la plus naturelle disponible sur l'appareil
+// (voix « naturelles », « neuronales », « en ligne », « améliorées », ou voix Google), sauf si l'utilisateur en a choisi une.
+// « pdc-voix » vide = voix enregistrée de l'appli pour les noms d'exercices, et meilleure voix de l'appareil pour le reste.
+let VOIX_CHOIX="";try{VOIX_CHOIX=localStorage.getItem("pdc-voix")||""}catch(e){logErr("stockage",e)}
+function noteVoix(v){
+  let n=0;const nm=v.name||"";
+  if(/^fr(-|_)FR/i.test(v.lang))n+=3;else if(/^fr/i.test(v.lang))n+=2;else return -1;
+  if(/natural|naturel|neural|neuron|online|en ligne|premium|enhanced|amélior|wavenet|studio/i.test(nm))n+=6;
+  if(/google/i.test(nm))n+=4;
+  if(/denise|henri|vivienne|remy|rémy|eloise|éloïse|amélie|audrey|aurélie|thomas|marie|julie|paul|hortense|yves|virginie/i.test(nm))n+=1;
+  if(v.localService===false)n+=1;
+  if(/compact|espeak|robot/i.test(nm))n-=5;
+  return n;
+}
+function voixFr(){try{return speechSynthesis.getVoices().filter(v=>noteVoix(v)>=0).sort((a,b)=>noteVoix(b)-noteVoix(a));}catch(e){return [];}}
+function pickVoice(){
+  try{const v=voixFr();frVoice=(VOIX_CHOIX&&v.find(x=>x.name===VOIX_CHOIX))||v[0]||null;remplirVoix();}catch(e){logErr("app",e)}
+}
+function remplirVoix(){
+  const sel=$("voixSel");if(!sel)return;
+  const v=voixFr();
+  sel.innerHTML=`<option value="">Voix de l'appli (conseillée)</option>`+v.map(x=>`<option value="${x.name.replace(/"/g,"&quot;")}">${x.name.replace(/</g,"&lt;")}</option>`).join("");
+  sel.value=VOIX_CHOIX&&v.some(x=>x.name===VOIX_CHOIX)?VOIX_CHOIX:"";
+}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){logErr("app",e)}
 // Voix enregistrée (lue comme les bips, marche partout) + secours : synthèse vocale du navigateur
 const VOICE_KEYS=["talons", "jacks", "bras", "hanches", "squatLent", "squat", "pompes", "fentes", "pont", "mountain", "crunch", "planche", "dips", "superman", "taps", "pike", "chaise", "fentesLat", "mollets", "planteLat", "releves", "velo", "burpees", "squatSaute", "skaters", "pompesDiamant", "swing", "gobletSquat", "rowingKb", "pressKb", "sdtKb", "russianTwist", "floorPress", "rowingHaltere", "curl", "elevLat", "fentesHalteres", "thruster", "tirageElastique", "pullApart", "curlElastique", "marcheLat", "tractions", "genouxSuspendu", "corde", "stepUp", "bulgare", "squatSumo", "fentesArriere", "fentesSautees", "pontUneJambe", "upDown", "inchworm", "deadBug", "hollow", "stFessier", "stEpaule", "chatVache", "birdDog", "chienTeteBas", "fenteBasse", "pigeon", "torsion", "papillon", "cobra", "aiguille", "squatProfond", "inclinaisonLat", "respiration", "stQuad", "stIschio", "stPec", "stDos", "_go", "_side", "_done"];
@@ -105,17 +129,33 @@ function ensureAudio(){
 }
 function playVoice(key,text){
   if(!$("optVoice").checked)return;
-  if(actx&&vbuf[key]){try{const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1;src.buffer=vbuf[key];src.connect(g).connect(actx.destination);src.start();return;}catch(e){logErr("app",e)}}
+  if(!VOIX_CHOIX&&actx&&vbuf[key]){try{const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1;src.buffer=vbuf[key];src.connect(g).connect(actx.destination);src.start();return;}catch(e){logErr("app",e)}}
   say(text);
 }
 function say(t){
   if(!$("optVoice").checked||!("speechSynthesis" in window))return;
-  try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1.1;if(frVoice)u.voice=frVoice;speechSynthesis.speak(u);}catch(e){logErr("app",e)}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1;u.pitch=1;if(frVoice){u.voice=frVoice;u.lang=frVoice.lang;}speechSynthesis.speak(u);}catch(e){logErr("app",e)}
 }
 const spoken=k=>EX[k].name.replace(/\(.*?\)/g,"").replace(/\bKB\b/,"kettlebell").trim();
 function announceNext(){
   const n=steps[idx+1];
   if(n&&n.type!=="rest")playVoice(n.ex,spoken(n.ex));
+}
+// Pilates : rappels du souffle pendant les positions
+const souffleActif=()=>!!(THEMES[curTheme]&&THEMES[curTheme].souffle)&&!!$("optBreath")&&$("optBreath").checked;
+let rappelIdx=0,dernierRappel=0;
+function rappelSouffle(w){
+  const s=steps[idx],e=EX[s.ex];
+  if(!souffleActif()||!["flow","warm","stretch"].includes(s.type))return;
+  const ecoule=s.dur-w;
+  // Au début de la position : le rythme propre à l'exercice
+  if(ecoule===2){dernierRappel=2;if(e.souffle)say(e.souffle);return;}
+  // Ensuite, un court rappel régulier, loin des autres annonces (changement de côté, exercice suivant)
+  if(ecoule-dernierRappel>=RAPPEL_TOUTES_S&&w>9&&!(e.sides&&Math.abs(w-s.dur/2)<5)){
+    dernierRappel=ecoule;
+    const t=(rappelIdx++%3===2&&e.souffle)?e.souffle:RAPPELS_SOUFFLE[rappelIdx%RAPPELS_SOUFFLE.length];
+    say(t);
+  }
 }
 function sideCue(){
   beep(523,.16,.3);setTimeout(()=>beep(784,.16,.3),190);setTimeout(()=>beep(523,.16,.3),380);
@@ -128,11 +168,11 @@ function loop(){
   const now=performance.now(),dt=(now-lastTick)/1000;lastTick=now;
   left-=dt;
   const w=Math.ceil(left);
-  if(w!==lastWhole){lastWhole=w;if(w<=3&&w>=1)beep(660,.1);if(w===6&&steps[idx].dur>8)announceNext();}
+  if(w!==lastWhole){lastWhole=w;if(w<=3&&w>=1)beep(660,.1);if(w===6&&steps[idx].dur>8)announceNext();rappelSouffle(w);}
   const cs=steps[idx];
   if(!sideDone&&EX[cs.ex].sides&&cs.type!=="rest"&&cs.type!=="prep"&&left<=cs.dur/2){sideDone=true;sideCue();}
   if(left<=0){
-    if(idx<steps.length-1){idx++;left=steps[idx].dur;lastWhole=null;
+    if(idx<steps.length-1){idx++;left=steps[idx].dur;lastWhole=null;dernierRappel=0;
       const t=steps[idx].type;beep(t==="work"||t==="flow"?1100:880,.35,.3);vib(t==="work"?[200,80,200]:300);render();}
     else{finish();return;}
   }
@@ -162,8 +202,11 @@ function finish(){
 function reset(){finished=false;idx=0;left=steps[0].dur;lastWhole=null;$("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");render();}
 function go(i){if(finished)reset();idx=Math.max(0,Math.min(steps.length-1,i));left=steps[idx].dur;lastWhole=null;render();}
 
-try{const o=JSON.parse(localStorage.getItem("pdc-opts")||"{}");["optSound","optVib","optVoice"].forEach(id=>{if(typeof o[id]==="boolean")$(id).checked=o[id];});}catch(e){logErr("stockage",e)}
-["optSound","optVib","optVoice"].forEach(id=>$(id).onchange=()=>{try{const o={};["optSound","optVib","optVoice"].forEach(i=>o[i]=$(i).checked);localStorage.setItem("pdc-opts",JSON.stringify(o));}catch(e){logErr("stockage",e)}});
+try{const o=JSON.parse(localStorage.getItem("pdc-opts")||"{}");["optSound","optVib","optVoice","optBreath"].forEach(id=>{if(typeof o[id]==="boolean")$(id).checked=o[id];});}catch(e){logErr("stockage",e)}
+["optSound","optVib","optVoice","optBreath"].forEach(id=>$(id).onchange=()=>{try{const o={};["optSound","optVib","optVoice","optBreath"].forEach(i=>o[i]=$(i).checked);localStorage.setItem("pdc-opts",JSON.stringify(o));}catch(e){logErr("stockage",e)}});
+$("voixSel").onchange=()=>{VOIX_CHOIX=$("voixSel").value;try{localStorage.setItem("pdc-voix",VOIX_CHOIX)}catch(e){logErr("stockage",e)}pickVoice();};
+$("voixTest").onclick=()=>{ensureAudio();const was=$("optVoice").checked;$("optVoice").checked=true;try{speechSynthesis.cancel()}catch(e){}say("Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre.");$("optVoice").checked=was;};
+remplirVoix();
 function openSheet(){$("sheet").classList.add("open");$("howCard").scrollTop=0;}
 function closeSheet(){$("sheet").classList.remove("open");}
 $("miniBtn").onclick=openSheet;$("name").onclick=openSheet;

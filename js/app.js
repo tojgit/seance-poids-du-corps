@@ -8,7 +8,11 @@ function plan(src=cur){
   const tip=L.rec==="easy"?"Niveau doux : prends la variante « plus facile » sans hésiter, l'objectif est de bouger proprement.":L.rec==="hard"?"Niveau intense : vise la variante « plus dur » dès que tu peux, et garde une technique propre jusqu'au bout.":"Fais un maximum de répétitions propres. Note ton nombre au tour 1 et essaie de le tenir ensuite.";
   if(src.flow){
     const F=FLOW[level];
-    h+=blk("2 · Enchaînement",`${F.hold}s par position · 10s pour se placer`,cl.map(k=>row(k,F.hold+" s","--stretch",fi(k,"flow"))).join("")+`<p class="note">Respire lentement et profondément. Cherche une tension agréable, jamais une douleur. Sur les positions « 2 côtés », un signal te dit quand changer.</p>`);
+    const hold=(src.holds&&src.holds[level])||F.hold;
+    const noteFlow=src.souffle
+      ?`<p class="note"><b>Le Pilates, c'est d'abord le souffle.</b> Respiration latérale : inspire par le nez en ouvrant les côtes sur les côtés et dans le dos, expire par la bouche en rentrant le nombril. En général, on inspire pour préparer et on expire pendant l'effort. Ne bloque jamais ta respiration. Mouvements lents, précis et contrôlés : la qualité compte plus que le nombre. La voix te rappelle le rythme de chaque exercice.</p>`
+      :`<p class="note">Respire lentement et profondément. Cherche une tension agréable, jamais une douleur. Sur les positions « 2 côtés », un signal te dit quand changer.</p>`;
+    h+=blk("2 · Enchaînement",`${hold}s par position · 10s pour se placer`,cl.map(k=>row(k,hold+" s","--stretch",fi(k,"flow"))).join("")+noteFlow);
   }else
   h+=blk(`2 · Circuit ×${L.rounds}`,`${L.work}s effort / ${L.rest}s récup · ${L.rr}s entre tours`,cl.map(k=>row(k,L.work+" s","--work",fi(k,"work"))).join("")+`<p class="note">${tip}</p>`);
   h+=blk("3 · Retour au calme",Math.round(src.cool.reduce((a,k)=>a+(EX[k].cd||30),0)/60)+" min",src.cool.map(k=>row(k,(EX[k].cd||30)+" s","--stretch",fi(k,"stretch"))).join(""));
