@@ -93,6 +93,18 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .mini:active{transform:scale(.97)}
 .sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
 .sheetBg.open{opacity:1;pointer-events:auto}
+.sheetBg.haut{align-items:flex-start}
+.guide-ios{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.guide-ios li{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.guide-ios li{padding-left:0!important}.guide-ios li::before{content:none!important;display:none!important}
+.guide-ios .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--work);color:#fff}
+.fleche-ios{position:fixed;z-index:21;font-size:44px;line-height:1;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);animation:fleche-ios 1s ease-in-out infinite alternate;pointer-events:none}
+.fleche-ios.bas{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);margin-left:-14px}
+.fleche-ios.haut{right:18px;top:calc(env(safe-area-inset-top,0px) + 4px)}
+@keyframes fleche-ios{from{transform:translateY(0)}to{transform:translateY(10px)}}
+.fleche-ios.haut{animation-name:fleche-ios-h}
+@keyframes fleche-ios-h{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+
 .sheet{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s}
 .sheetBg.open .sheet{transform:none}
 .sheetHead{display:flex;justify-content:space-between;align-items:center}

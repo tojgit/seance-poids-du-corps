@@ -63,3 +63,10 @@ test('compte : le bouton Installer explique quoi faire même après « Plus tard
   await expect(page.locator('[aria-label="Installer l\'application"]')).toBeVisible();
   await expect(page.locator('[aria-label="Installer l\'application"]')).toContainText('menu');
 });
+
+test('hub : l’adresse ?installer ouvre directement la fenêtre d’installation', async ({ page }) => {
+  await page.goto('/?installer');
+  await expect(page.locator('[aria-label="Installer l\'application"]')).toBeVisible({ timeout: 8000 });
+  expect(page.url()).not.toContain('installer');
+  await expect(page.locator('#welcome')).toHaveClass(/hidden/);
+});

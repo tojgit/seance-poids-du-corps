@@ -70,7 +70,7 @@ function welcomeReportee(){
   try{const t=+localStorage.getItem("pdc-welcome-reporte");return !!t&&Date.now()-t<WELCOME_DELAI_JOURS*864e5;}
   catch(e){return false;}
 }
-function showWelcome(){if(sbUser||welcomeReportee())return;$("welcome").classList.remove("hidden");}
+function showWelcome(){if(sbUser||welcomeReportee()||(typeof DEMANDE_INSTALL!=="undefined"&&DEMANDE_INSTALL))return;$("welcome").classList.remove("hidden");}
 function hideWelcome(){$("welcome").classList.add("hidden");}
 function laterWelcome(){try{localStorage.setItem("pdc-welcome-reporte",String(Date.now()));}catch(e){}hideWelcome();}
 $("wClose").onclick=laterWelcome;
