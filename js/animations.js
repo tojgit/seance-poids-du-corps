@@ -97,6 +97,9 @@ ANIM.roule={f:[po({head:[34,94],S:[44,97],E:[26,92],H:[12,92],P:[72,98],K:[110,9
 ANIM.natation={f:[po({head:[28,90],S:[44,96],E:[48,100],H:[22,88],P:[72,98],K:[100,100],F:[126,98]}),po({head:[28,92],S:[44,94],E:[54,84],H:[26,70],P:[72,94],K:[100,88],F:[126,74]})],p:2.4};
 ANIM.jambeLat={f:[po({head:[28,82],S:[42,90],E:[44,100],H:[36,100],P:[72,94],K:[100,96],F:[126,98]}),po({head:[28,82],S:[42,90],E:[44,100],H:[36,100],P:[72,94],K:[100,80],F:[126,58]})],p:2.6};
 ANIM.extTriceps={f:[po({head:[80,18],S:[80,30],E:[72,20],H:[78,10],P:[80,60],K:[80,80],F:[81,100]}),po({head:[80,18],S:[80,30],E:[76,14],H:[80,2],P:[80,60],K:[80,80],F:[81,100]})],p:2.5};
+ANIM.rouleBalle={f:[po({head:[64,60],S:[70,72],E:[82,74],H:[94,80],P:[80,98],K:[96,70],F:[104,88]}),po({head:[104,92],S:[96,88],E:[86,82],H:[80,74],P:[74,82],K:[62,66],F:[52,76]})],p:2.6};
+// Exercices de Pilates ajoutés : on reprend l'animation la plus proche
+[["respLaterale","respiration"],["basculeBassin","pont"],["enroulementBassin","pont"],["chestLift","crunch"],["toeTaps","deadBug"],["cercleJambe","releves"],["etirementJambe","velo"],["etirementDouble","hollow"],["ciseaux","releves"],["crissCross","velo"],["spineStretch","stIschio"],["scie","russianTwist"],["spineTwist","russianTwist"],["cygnePrep","cobra"],["battementJambe","superman"],["teaser","roule"],["sirene","inclinaisonLat"],["coquillage","jambeLat"],["sideKick","jambeLat"],["legPullFront","planche"]].forEach(([a,b])=>{if(ANIM[b]&&!ANIM[a])ANIM[a]=ANIM[b]});
 const ETIR_STATIQUE=p=>({f:[p,p],p:4});
 ANIM.stMollets=ETIR_STATIQUE(po({head:[72,22],S:[74,34],E:[70,48],H:[64,62],P:[78,60],K:[86,80],F:[84,100],K2:[66,88],F2:[44,100]}));
 ANIM.stTriceps=ETIR_STATIQUE(po({head:[80,22],S:[80,34],E:[92,22],H:[82,10],P:[80,60],K:[80,80],F:[81,100]}));

@@ -42,12 +42,17 @@ const THEMES={
     warm:[["bras"],["hanches"],["inclinaisonLat"]],
     slots:[["chatVache"],["birdDog"],["chienTeteBas"],["fenteBasse"],["planche","upDown"],["pigeon","stFessier"],["planteLat"],["cobra"],["deadBug","hollow","pont"],["torsion"],["squatProfond","papillon"],["aiguille","stEpaule"],["superman","birdDog","pontUneJambe"],["stIschio","papillon"]],
     cool:[["stDos"],["respiration"]]},
-  pilates:{name:"Pilates",desc:"Lent, contrôlé, gainage et posture",flow:true,
+  pilates:{name:"Pilates",desc:"Lent, contrôlé, centré sur le souffle",flow:true,souffle:true,
     // Tenue des positions par niveau : une séance dure environ 15 min (doux) à 30 min (intense)
     hold:{doux:35,normal:75,intense:100},
-    warm:[["bras"],["hanches"],["chatVache"]],
-    slots:[["cent"],["roule"],["deadBug","hollow"],["pont","pontUneJambe"],["jambeLat"],["planteLat"],["natation","superman"],["cobra","birdDog"],["planche","hollow"],["torsion"],["pontUneJambe","pont"],["jambeLat","planteLat"],["chatVache","aiguille"],["birdDog","superman"],["stFessier","pigeon"],["roule","cent"]],
-    cool:[["stDos"],["respiration"]]},
+    // On commence par apprendre la respiration latérale et placer le bassin
+    warm:[["respLaterale"],["basculeBassin"],["chatVache"]],
+    // Ordre inspiré de la séquence classique du tapis : abdominaux, enroulements, série des jambes,
+    // étirements de la colonne, extensions sur le ventre, travail latéral, puis gainage
+    slots:[["cent"],["roule","chestLift"],["cercleJambe"],["rouleBalle","toeTaps"],["etirementJambe"],["etirementDouble","deadBug"],["ciseaux","crissCross"],["spineStretch"],["scie","spineTwist"],["cygnePrep","cobra"],["battementJambe","natation"],["enroulementBassin","pontUneJambe"],["sideKick","jambeLat","coquillage"],["teaser","hollow"],["legPullFront","planche","planteLat"],["natation","birdDog","superman"]],
+    cool:[["sirene"],["stDos"],["respiration"]],
+    // La séance se termine toujours par quelques respirations allongées
+    fin:["respiration"]},
   cardio:{name:"Cardio",desc:"Ça monte dans les tours",slots:[
     ["jacks","corde","talons"],
     ["squatSaute","fentesSautees","swing","thruster"],
@@ -71,7 +76,7 @@ const WARM_SLOTS=[["talons","jacks","corde"],["jacks","talons","corde"],["bras"]
 const ETIRE_ZONES={
   stPec:["Pectoraux"], stEpaule:["Épaules"], stTriceps:["Bras"], stBiceps:["Bras"],
   stDos:["Dos"], stDorsaux:["Dos"], stAbdos:["Abdos"],
-  chatVache:["Dos","Abdos"], torsion:["Abdos","Dos"], aiguille:["Dos","Épaules","Abdos"],
+  chatVache:["Dos","Abdos"], torsion:["Abdos","Dos"], sirene:["Abdos","Dos"], aiguille:["Dos","Épaules","Abdos"],
   chienTeteBas:["Dos","Épaules","Mollets","Cuisses"],
   stFessier:["Fessiers"], pigeon:["Fessiers","Cuisses"], fenteBasse:["Cuisses","Fessiers"],
   stQuad:["Cuisses"], stIschio:["Cuisses"], papillon:["Cuisses"], stMollets:["Mollets"]
@@ -121,11 +126,12 @@ function draw(th,eq,recent,ex=EXCL){
   const cu=new Set();
   choisirEtirements(circuit,ex,eq).forEach(k=>{cu.add(k);cool.push(k);});
   if(!cool.length)THEMES[th].cool.forEach(s=>{const k=pick(s,cu,eq,new Set(),ex);if(k){cu.add(k);cool.push(k);}});
+  (THEMES[th].fin||[]).forEach(k=>{if(EX[k]&&!ex.has(k)&&!cu.has(k)){cu.add(k);cool.push(k);}});
   let warn=false;
   if(!circuit.length){circuit.push("pompes");warn=true;}
   if(!warm.length){warm.push("jacks");warn=true;}
   if(!cool.length){cool.push("stQuad");warn=true;}
-  return {circuit,warm,cool,flow:!!THEMES[th].flow,holds:THEMES[th].hold||null,warn};
+  return {circuit,warm,cool,flow:!!THEMES[th].flow,holds:THEMES[th].hold||null,souffle:!!THEMES[th].souffle,warn};
 }
 function build(d,lv){
   const L=LEVELS[lv],c=d.circuit,st=[];

@@ -13,7 +13,7 @@ test('invitation : Installer déclenche l’invite du navigateur', async ({ page
   expect(await page.evaluate(() => window.__invite)).toBe(true);
 });
 
-test('invitation : Plus tard masque la proposition pendant 14 jours', async ({ page }) => {
+test('invitation : Plus tard masque la proposition pendant 7 jours', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => {
     const e = new Event('beforeinstallprompt');
@@ -26,4 +26,29 @@ test('invitation : Plus tard masque la proposition pendant 14 jours', async ({ p
   await expect(page.locator('[aria-label="Installer l\'application"]')).toHaveCount(0);
   const reporte = await page.evaluate(() => { afficherInstall(); return document.querySelectorAll('[aria-label="Installer l\'application"]').length; });
   expect(reporte).toBe(0);
+});
+
+test('invitation : attend que la fenêtre de connexion soit fermée', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.getElementById('welcome').classList.remove('hidden');
+    const e = new Event('beforeinstallprompt');
+    e.prompt = () => {};
+    e.userChoice = Promise.resolve({ outcome: 'dismissed' });
+    window.dispatchEvent(e);
+    afficherInstall();
+  });
+  await expect(page.locator('[aria-label="Installer l\'application"]')).toHaveCount(0);
+});
+
+test('connexion : Plus tard masque l’invitation pendant 7 jours', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { showWelcome(); });
+  await expect(page.locator('#welcome')).not.toHaveClass(/hidden/);
+  await page.locator('#wLater').click();
+  await expect(page.locator('#welcome')).toHaveClass(/hidden/);
+  await page.evaluate(() => { showWelcome(); });
+  await expect(page.locator('#welcome')).toHaveClass(/hidden/);
+  const t = await page.evaluate(() => +localStorage.getItem('pdc-welcome-reporte'));
+  expect(Date.now() - t).toBeLessThan(60000);
 });

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0
+
+- Pilates : séance revue autour du souffle. On commence par la respiration latérale et la bascule du bassin, on finit par des respirations allongées.
+- 21 nouveaux exercices de Pilates, inspirés de la séquence classique du tapis et des exercices de base : enroulement du bassin et du buste, toe taps, cercles de jambe, rouler comme une balle, étirement d'une jambe et des deux jambes, ciseaux, criss-cross, étirement de la colonne, la scie, torsion assise, le cygne, battement d'une jambe, teaser, sirène, coquillage, battement latéral, planche jambe levée.
+- Chaque exercice de Pilates a son rythme de respiration : affiché sous le nom, dans la fiche, et annoncé au début de la position.
+- Rappels réguliers du souffle pendant les positions (inspire par le nez, expire pendant l'effort, ne bloque pas). Case « Souffle » pour les couper.
+- Mention « Une appli du Tiroir des Habitudes » avec son logo, en bas de l'accueil et dans la page Compte, avec un lien vers les autres applis.
+- Voix : l'appli choisit la voix la plus naturelle de l'appareil, et on peut en choisir une autre (avec un bouton pour la tester).
+
+## 1.4.1
+
+- Invitations alignées sur les autres applis du Tiroir des Habitudes : « Plus tard » masque l'invitation à installer pendant 7 jours (au lieu de 14).
+- L'invitation à se connecter est aussi masquée 7 jours après « Plus tard », la croix ou un appui à côté (elle revenait à chaque ouverture).
+- L'invitation à installer attend que la fenêtre de connexion soit fermée.
+- Mises à jour : la recherche d'une nouvelle version se fait aussi au retour dans l'appli, pas seulement à son ouverture.
+
 ## 1.4.0
 
 - Partage : bouton « Partager » à la fin de la séance et sur chaque séance de l'historique. Une carte image est créée (durée, exercices, date, effort), avec le texte, et envoyée via le partage du téléphone. Sans partage possible, la carte est téléchargée.

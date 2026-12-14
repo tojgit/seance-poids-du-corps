@@ -71,6 +71,10 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .next b{font-weight:600;text-align:right}
 .next span{color:var(--mut)}
 .opts{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.voixRow{display:flex;gap:8px;justify-content:center;margin:-6px 0 6px;flex-wrap:wrap}
+.voixRow select{max-width:230px;font:inherit;font-size:12px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.voixRow button{font:inherit;font-size:12px;color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.voixNote{font-size:11px;color:var(--mut);text-align:center;margin:0 auto 14px;max-width:340px;line-height:1.4}
 .opts label{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:999px;cursor:pointer}
 .blk{margin-bottom:18px}
 .blk h2{font:800 20px "Barlow Condensed";text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
@@ -81,6 +85,7 @@ h1 small{display:block;font:500 12px Inter;color:var(--mut);text-transform:none;
 .row span{font-size:13px;color:var(--mut);line-height:1.4}
 .row .t{margin-left:auto;font:600 14px Inter;color:var(--mut);white-space:nowrap}
 .note{font-size:13px;color:var(--mut);line-height:1.5;margin-top:8px}
+.tiroir{display:flex;align-items:center;gap:12px;margin:18px auto 6px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;color:var(--txt);text-decoration:none;max-width:340px}.tiroir b{display:block;font-size:.9rem}.tiroir small{display:block;color:var(--mut);font-size:.8rem}.tiroir-logo{display:flex;flex:none}.tiroir-logo i{width:18px;height:18px;border-radius:0 100% 0 0;display:block}.tiroir-logo i+i{margin-left:-4px}@media (prefers-color-scheme: dark){.tiroir-logo i:first-child{box-shadow:0 0 0 1px rgba(255,255,255,.25)}}
 .fig{background:var(--bg);border-radius:12px;margin:-4px 0 14px;display:flex;justify-content:center}
 .mini{flex:1;max-width:220px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 6px 6px;flex-direction:column;align-items:center;cursor:pointer;color:var(--mut);font:600 11px Inter;position:relative}
 .mini svg{width:100%;height:auto}
@@ -293,6 +298,7 @@ html[data-saison] body{background-image:radial-gradient(120% 40% at 50% -6%,var(
       <button class="reroll" id="rerollBtn">🎲 Autre combinaison</button>
     </div>
     <button class="go" id="goBtn">Lancer la séance</button>
+      <a class="tiroir" href="https://tojgit.github.io/tiroir-des-habitudes/" target="_blank" rel="noopener"><span class="tiroir-logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span><span><b>Une appli du Tiroir des Habitudes</b><small>Découvrir les autres applis ›</small></span></a>
   </section>
 
   <section id="vTimer" class="hidden">
@@ -320,7 +326,10 @@ html[data-saison] body{background-image:radial-gradient(120% 40% at 50% -6%,var(
       <label><input type="checkbox" id="optSound" checked> Bips</label>
       <label><input type="checkbox" id="optVib" checked> Vibration</label>
       <label><input type="checkbox" id="optVoice" checked> Voix</label>
+      <label title="Rappels de respiration pendant le Pilates"><input type="checkbox" id="optBreath" checked> Souffle</label>
     </div>
+    <div class="voixRow"><select id="voixSel" aria-label="Voix de guidage"></select><button id="voixTest" type="button">Tester la voix</button></div>
+    <p class="voixNote">Voix trop robotique ? Choisis une voix marquée « naturelle », « en ligne » ou « Google ». Sur Android, des voix de meilleure qualité s'installent dans Paramètres › Synthèse vocale.</p>
     <div class="card" id="nextCard"><div class="next"><span>Ensuite</span><b id="nextName"></b></div></div>
     <div class="sheetBg" id="sheet"><div class="sheet" id="howCard">
       <div class="sheetHead"><h3 id="howTitle">Le mouvement</h3><button id="sheetClose" aria-label="Fermer">✕</button></div>
@@ -398,6 +407,7 @@ html[data-saison] body{background-image:radial-gradient(120% 40% at 50% -6%,var(
 </div>
 <script src="js/journal.js"></script>
 <script src="js/exercices.js"></script>
+<script src="js/pilates.js"></script>
 <script src="js/themes.js"></script>
 <script src="js/animations.js"></script>
 <script src="js/etat.js"></script>
