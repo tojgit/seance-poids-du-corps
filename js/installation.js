@@ -15,30 +15,33 @@ function reportee(){
 }
 function reporter(){try{localStorage.setItem("pdc-install-reporte",String(Date.now()));}catch(e){}}
 
-function afficherInstall(){
-  if(estInstallee()||reportee())return;
+// force : demandé depuis la page Compte, on ignore le délai et on explique quoi faire même sans invite du navigateur
+function afficherInstall(force){
+  if(estInstallee())return;
+  if(!force&&reportee())return;
   const w=document.getElementById("welcome");
-  if(w&&!w.classList.contains("hidden")){setTimeout(afficherInstall,3000);return;}
+  if(!force&&w&&!w.classList.contains("hidden")){setTimeout(afficherInstall,3000);return;}
   const iphone=!installPrompt&&estIphone();
-  if(!installPrompt&&!iphone)return;
+  if(!installPrompt&&!iphone&&!force)return;
   const fond=document.createElement("div");fond.className="sheetBg";
   fond.innerHTML=`<div class="sheet" role="dialog" aria-label="Installer l'application">
     <h3 style="margin:4px 0 12px;font:800 20px 'Barlow Condensed';text-transform:uppercase;letter-spacing:.5px">Installer l'application</h3>
-    <p style="margin:0 0 16px">${iphone
-      ?"Touchez le bouton Partager de Safari, puis « Sur l'écran d'accueil ». L'appli s'ouvrira ensuite comme une application, sans barre d'adresse."
-      :"Ajoutez l'appli sur l'écran d'accueil pour l'ouvrir en un geste, même hors connexion."}</p>
-    <div class="hiAct">${iphone?"":'<button class="reroll" data-i="oui">Installer</button>'}<button class="reroll" data-i="non">Plus tard</button></div>
+    <p style="margin:0 0 16px">${installPrompt
+      ?"Ajoutez l'appli sur l'écran d'accueil pour l'ouvrir en un geste, même hors connexion."
+      :iphone?"Touchez le bouton Partager de Safari, puis « Sur l'écran d'accueil ». L'appli s'ouvrira ensuite comme une application, sans barre d'adresse."
+      :"Dans le menu ⋮ du navigateur, choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ». Après une désinstallation, le navigateur peut mettre un moment avant de proposer à nouveau l'installation automatiquement."}</p>
+    <div class="hiAct">${installPrompt?'<button class="reroll" data-i="oui">Installer</button>':""}<button class="reroll" data-i="non">${force?"Fermer":"Plus tard"}</button></div>
   </div>`;
   const fin=()=>{fond.classList.remove("open");setTimeout(()=>fond.remove(),250);};
   fond.onclick=async ev=>{
-    if(ev.target===fond){reporter();fin();return;}
+    if(ev.target===fond){if(!force)reporter();fin();return;}
     const b=ev.target.closest("[data-i]");if(!b)return;
     if(b.dataset.i==="oui"&&installPrompt){
       const p=installPrompt;installPrompt=null;
       fin();
-      try{p.prompt();const c=await p.userChoice;if(c.outcome!=="accepted")reporter();}
+      try{p.prompt();const c=await p.userChoice;if(c.outcome!=="accepted"&&!force)reporter();}
       catch(e){logErr("installation",e)}
-    }else{reporter();fin();}
+    }else{if(!force)reporter();fin();}
   };
   document.body.appendChild(fond);
   requestAnimationFrame(()=>fond.classList.add("open"));

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+- Bouton « Installer l'appli » dans la page Compte, toujours disponible tant que l'appli n'est pas installée (même après « Plus tard » ou une désinstallation). Sans invite du navigateur, il explique comment installer depuis le menu.
+
 ## 1.5.0
 
 - Pilates : séance revue autour du souffle. On commence par la respiration latérale et la bascule du bassin, on finit par des respirations allongées.
