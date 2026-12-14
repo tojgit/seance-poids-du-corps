@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.3
+
+- Liens vers le Carnet du Tiroir des Habitudes : dans la page Compte, et un article sur la respiration depuis le détail d'une séance de Pilates.
+
 ## 1.5.2
 
 - Arrivée depuis le bouton « Installer » du hub (adresse `?installer`) : la fenêtre d'installation s'ouvre directement, sans l'invitation à se connecter.
