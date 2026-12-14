@@ -52,3 +52,14 @@ test('connexion : Plus tard masque l’invitation pendant 7 jours', async ({ pag
   const t = await page.evaluate(() => +localStorage.getItem('pdc-welcome-reporte'));
   expect(Date.now() - t).toBeLessThan(60000);
 });
+
+test('compte : le bouton Installer explique quoi faire même après « Plus tard »', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => document.getElementById('welcome'));
+  await page.evaluate(() => { localStorage.setItem('pdc-install-reporte', String(Date.now())); document.getElementById('welcome').classList.add('hidden'); });
+  await page.evaluate(() => openPriv());
+  await expect(page.locator('#privInstall')).toBeVisible();
+  await page.evaluate(() => document.getElementById('privInstall').click());
+  await expect(page.locator('[aria-label="Installer l\'application"]')).toBeVisible();
+  await expect(page.locator('[aria-label="Installer l\'application"]')).toContainText('menu');
+});
