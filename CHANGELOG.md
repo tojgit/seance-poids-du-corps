@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1
+
+- Invitations alignées sur les autres applis du Tiroir des Habitudes : « Plus tard » masque l'invitation à installer pendant 7 jours (au lieu de 14).
+- L'invitation à se connecter est aussi masquée 7 jours après « Plus tard », la croix ou un appui à côté (elle revenait à chaque ouverture).
+- L'invitation à installer attend que la fenêtre de connexion soit fermée.
+- Mises à jour : la recherche d'une nouvelle version se fait aussi au retour dans l'appli, pas seulement à son ouverture.
+
 ## 1.4.0
 
 - Partage : bouton « Partager » à la fin de la séance et sur chaque séance de l'historique. Une carte image est créée (durée, exercices, date, effort), avec le texte, et envoyée via le partage du téléphone. Sans partage possible, la carte est téléchargée.

@@ -63,10 +63,19 @@ function showToast(msg){
   setTimeout(()=>t.classList.add("fade"),2600);
   setTimeout(()=>t.classList.add("hidden"),3100);
 }
-function showWelcome(){$("welcome").classList.remove("hidden");}
+// Invitation à se connecter : « Plus tard », la croix ou un appui à côté la masquent pendant 7 jours,
+// comme dans les autres applis du Tiroir des Habitudes (Fléchettes, Score de jeux).
+const WELCOME_DELAI_JOURS=7;
+function welcomeReportee(){
+  try{const t=+localStorage.getItem("pdc-welcome-reporte");return !!t&&Date.now()-t<WELCOME_DELAI_JOURS*864e5;}
+  catch(e){return false;}
+}
+function showWelcome(){if(sbUser||welcomeReportee())return;$("welcome").classList.remove("hidden");}
 function hideWelcome(){$("welcome").classList.add("hidden");}
-$("wClose").onclick=hideWelcome;
-$("wLater").onclick=hideWelcome;
+function laterWelcome(){try{localStorage.setItem("pdc-welcome-reporte",String(Date.now()));}catch(e){}hideWelcome();}
+$("wClose").onclick=laterWelcome;
+$("wLater").onclick=laterWelcome;
+$("welcome").addEventListener("click",ev=>{if(ev.target===$("welcome"))laterWelcome();});
 $("wGo").onclick=async()=>{
   const mail=$("wMail").value.trim();if(!mail)return;
   try{

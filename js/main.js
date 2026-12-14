@@ -11,5 +11,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",async()=>{
     let reloaded=false;
     navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload();}});
     reg.update().catch(()=>{});
+    // Appli restée ouverte : on vérifie aussi les mises à jour au retour dans l'appli
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{});});
   }catch(e){logErr("sw",e)}
 });}

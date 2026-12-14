@@ -1,8 +1,9 @@
 // Invitation à installer l'appli sur l'écran d'accueil.
 // Android (Chrome) : bouton « Installer » qui ouvre l'invite du navigateur.
 // iPhone (Safari) : pas d'invite automatique, donc on explique comment faire.
-// « Plus tard » masque la proposition pendant 14 jours. Rien n'est affiché si l'appli est déjà installée.
-const INSTALL_DELAI_JOURS=14;
+// « Plus tard » masque la proposition pendant 7 jours (comme les autres applis du Tiroir). Rien n'est affiché si l'appli est déjà installée.
+// Elle attend que l'invitation à se connecter soit fermée.
+const INSTALL_DELAI_JOURS=7;
 let installPrompt=null;
 
 const estInstallee=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
@@ -16,6 +17,8 @@ function reporter(){try{localStorage.setItem("pdc-install-reporte",String(Date.n
 
 function afficherInstall(){
   if(estInstallee()||reportee())return;
+  const w=document.getElementById("welcome");
+  if(w&&!w.classList.contains("hidden")){setTimeout(afficherInstall,3000);return;}
   const iphone=!installPrompt&&estIphone();
   if(!installPrompt&&!iphone)return;
   const fond=document.createElement("div");fond.className="sheetBg";
