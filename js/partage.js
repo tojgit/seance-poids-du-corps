@@ -22,7 +22,7 @@ const CARTE={
 const LIBELLES_CHAMPS={theme:"Thème",date:"Date",duree:"Durée",exercices:"Exercices",effort:"Effort ressenti",depuis:"Depuis le",seances:"Séances",minutes:"Temps total"};
 
 // Données partagées : uniquement ce qui valorise l'effort (jamais énergie, gêne, remarque)
-function resumeSeance(e,hist){
+function resumeSeance(e,hist,periode){
   const h=hist||[e];
   const zones=zoneMinutes([e]);
   const premiere=h.reduce((m,x)=>(!m||x.date<m?x.date:m),null);
@@ -43,6 +43,8 @@ function resumeSeance(e,hist){
     semaine:{jours:jours,aujourdhui:(new Date(e.date).getDay()+6)%7,seances:semN},
     serie:serieJusqua(h,e.date),
     historique:{
+      periode:periode==="annee"?"annee":"tout",
+      annee:new Date(e.date).getFullYear(),
       depuis:premiere?new Date(premiere).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}):"–",
       seances:h.length,
       minutes:Math.round(h.reduce((t,x)=>t+(x.dur||0),0)/60)
@@ -79,7 +81,8 @@ function valeurChamp(r,c){
 function texteResume(r){
   const lignes=[`${CARTE.titre} : ${r.theme} (${r.niveau})`];
   CARTE.champs.forEach(c=>{if(c!=="theme")lignes.push(`${LIBELLES_CHAMPS[c]} : ${valeurChamp(r,c)}`);});
-  lignes.push(`Historique : ${r.historique.seances} séance${r.historique.seances>1?"s":""} depuis ${r.historique.depuis}, ${r.historique.minutes} min au total`);
+  const h=r.historique,ns=`${h.seances} séance${h.seances>1?"s":""}`;
+  lignes.push(h.periode==="annee"?`En ${h.annee} : ${ns}, ${dureeTotale(h.minutes)} au total`:`Historique : ${ns} depuis ${h.depuis}, ${dureeTotale(h.minutes)} au total`);
   lignes.push(CARTE.signature);
   return lignes.join("\n");
 }
@@ -112,6 +115,17 @@ function ligneMixte(g,morceaux,x,y,taille,couleur,couleurGras,align){
   morceaux.forEach(([t,b],i)=>{g.font=`${b?800:600} ${taille}px ${CARTE.texte}`;g.fillStyle=b?couleurGras:couleur;g.fillText(t,cx,y);cx+=larg[i];});
 }
 const pluriel=(n,mot)=>`${n} ${mot}${n>1?"s":""}`;
+// Temps total lisible : « 45 min », « 3 h », « 12 h 05 »
+const dureeTotale=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?" "+String(m%60).padStart(2,"0"):""}`;
+// Infos d'historique (discrètes, sous la séance) selon la période choisie au partage
+function infosHisto(r){
+  const h=r.historique,an=h.periode==="annee";
+  return {
+    titre:an?`MON ANNÉE ${h.annee}`:"MON HISTORIQUE",
+    chiffres:[[String(h.seances),h.seances>1?"séances":"séance"],[dureeTotale(h.minutes),"au total"]],
+    detail:an?`${ordinal(r.numero)} séance de l'année`:`depuis ${h.depuis}`
+  };
+}
 const ordinal=n=>n===1?"1re":n+"e";
 
 // Style « Affiche » : fond encre, durée géante, thème surligné, les 7 jours de la semaine
@@ -133,6 +147,10 @@ function carteAffiche(g,r,W,H){
     rectArrondi(g,x,y,w,70,18);g.fillStyle=on?K.accent:"#26262a";g.fill();
     g.fillStyle=K.gris;g.font=`700 26px ${CARTE.texte}`;g.textAlign="center";g.fillText(l,x+w/2,y+112);g.textAlign="left";
   });
+  const hi=infosHisto(r),hy=1050;
+  g.fillStyle="#2a2a2e";g.fillRect(M,hy,W-2*M,2);
+  g.fillStyle=K.gris;g.font=`900 22px ${CARTE.police}`;g.fillText(hi.titre,M,hy+56);
+  ligneMixte(g,[[hi.chiffres[0][0],true],[" "+hi.chiffres[0][1]+"  ·  ",false],[hi.chiffres[1][0],true],[" "+hi.chiffres[1][1]+"  ·  "+hi.detail,false]],M,hy+104,30,K.gris,K.clair);
   const pied=[[ordinal(r.semaine.seances)+" séance",true],[" cette semaine",false]];
   if(r.serie>1)pied.push([" · ",false],[r.serie+" semaines",true],[" d'affilée",false]);
   ligneMixte(g,pied,M,H-80,30,K.gris,K.clair);
@@ -166,8 +184,12 @@ function carteCarnet(g,r,W,H){
       rectArrondi(g,bx,ly-8,Math.max(20,bw*p/max),20,10);g.fillStyle=K.accent;g.fill();
       g.fillStyle=K.mut;g.font=`700 26px ${CARTE.texte}`;g.textAlign="right";g.fillText(p+" %",W-M-40,ly+10);g.textAlign="left";});
   }
+  const hi=infosHisto(r),hy=H-200;
+  g.fillStyle="#e4e1d8";g.fillRect(M,hy-46,W-2*M,2);
+  g.fillStyle=K.mut;g.font=`900 22px ${CARTE.police}`;g.fillText(hi.titre,M,hy);
+  ligneMixte(g,[[hi.chiffres[0][0],true],[" "+hi.chiffres[0][1]+"  ·  ",false],[hi.chiffres[1][0],true],[" "+hi.chiffres[1][1],false]],W-M,hy,28,K.mut,K.encre,"right");
   g.fillStyle=K.mut;g.font=`700 28px ${CARTE.texte}`;g.fillText(CARTE.signature,M,H-70);
-  g.textAlign="right";g.fillText(`${ordinal(r.numero)} séance · ${r.historique.minutes} min au total`,W-M,H-70);g.textAlign="left";
+  g.textAlign="right";g.fillText(hi.detail.charAt(0).toUpperCase()+hi.detail.slice(1),W-M,H-70);g.textAlign="left";
 }
 
 // Style « Orange » : fond orange plein, grand anneau du logo, numéro de séance, durée géante
@@ -176,7 +198,11 @@ function carteOrange(g,r,W,H){
   g.fillStyle=K.accent;g.fillRect(0,0,W,H);
   g.save();g.globalAlpha=.16;dessinerLogo(g,W-680,-160,900,K.blanc,K.blanc);g.restore();
   g.fillStyle=K.blanc;g.globalAlpha=.85;g.font=`700 30px ${CARTE.texte}`;g.fillText(r.date,M,M+30);g.globalAlpha=1;
-  g.font=`900 64px ${CARTE.police}`;g.globalAlpha=.9;g.fillText(`SÉANCE N°${r.numero}`,M,520);g.globalAlpha=1;
+  const hi=infosHisto(r);
+  g.globalAlpha=.8;g.font=`900 22px ${CARTE.police}`;g.fillText(hi.titre,M,M+110);
+  ligneMixte(g,[[hi.chiffres[0][0],true],[" "+hi.chiffres[0][1]+"  ·  ",false],[hi.chiffres[1][0],true],[" "+hi.chiffres[1][1]+(r.historique.periode==="annee"?"":"  ·  "+hi.detail),false]],M,M+154,30,K.blanc,K.blanc);
+  g.globalAlpha=1;
+  g.font=`900 64px ${CARTE.police}`;g.globalAlpha=.9;g.fillText(r.historique.periode==="annee"?`SÉANCE N°${r.numero} DE ${r.historique.annee}`:`SÉANCE N°${r.numero}`,M,520);g.globalAlpha=1;
   g.font=`900 260px ${CARTE.police}`;g.fillText(String(r.duree),M-6,760);g.fillText("MIN",M-6,980);
   g.fillStyle=K.encre;texteAjuste(g,`${r.theme} · ${r.niveau}`.toUpperCase(),M,1080,W-2*M,72,900);
   const chips=[pluriel(r.exercices,"exercice")].concat(r.effort?[`Effort ${r.effort}/5`]:[]).concat(r.zonesTop.length?["Surtout "+r.zonesTop[0][0].toLowerCase()]:[]);
@@ -260,7 +286,7 @@ function historiquePour(e,periode){
 async function partagerSeance(e){
   const periode=await choisirPeriode();
   if(!periode)return;
-  const r=resumeSeance(e,historiquePour(e,periode));
+  const r=resumeSeance(e,historiquePour(e,periode),periode);
   const nom=`seance-${(e.date||"").slice(0,10)||"carte"}.png`;
   let blobs;
   try{blobs=await Promise.all(CARTE.styles.map(s=>dessinerCarte(r,s[0])));}catch(err){logErr("partage",err);showToast("Impossible de créer l'image");return;}

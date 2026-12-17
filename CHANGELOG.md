@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.0
+
+- Images de partage : un bandeau discret « Mon historique » (ou « Mon année 2026 » si on partage seulement l’année) avec le nombre de séances et le temps total, sous la séance qui reste au premier plan. Sur l’image Orange, le numéro devient « Séance n°35 de 2026 » quand on partage l’année.
+- Le texte partagé suit aussi la période choisie (« En 2026 : 35 séances, 19 h 35 au total »).
+
 ## 1.12.1
 
 - La séance en cours est gardée dans le téléphone : si la page se recharge (glisser vers le bas, fermeture de l’onglet…), l’appli rouvre le minuteur en pause à la même étape, pendant 12 h.
