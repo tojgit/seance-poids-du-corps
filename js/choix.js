@@ -1,9 +1,23 @@
 // Écran de choix — découpé depuis index.html (ordre de chargement : voir index.html)
 // ================= CHOIX =================
+let ETAPE2=false,ANIM_FLECHE=false;
+function montrerEtape2(anim){
+  const e=$("etape2");
+  if(anim){e.classList.remove("montre");void e.offsetWidth;e.classList.add("montre");}
+  setTimeout(()=>{try{e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}catch(x){}},anim?260:0);
+}
 function choose(){
   bindAcc();
   cloudSave();
-  $("themes").innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" class="${k===theme?"on":""}"><b>${t.name}</b><span>${t.desc}</span></button>`).join("");
+  // Thème en deux touches : 1re touche = choix, 2e touche sur le thème choisi = la carte s'ouvre en deux
+  // avec une flèche, et l'étape 2 (matériel, niveau, résumé, lancement) apparaît.
+  $("themes").innerHTML=Object.entries(THEMES).map(([k,t])=>{
+    const on=k===theme,ouv=on&&ETAPE2;
+    return `<button data-t="${k}" class="${on?"on":""}${ouv?" ouvert":""}${ouv&&ANIM_FLECHE?" anim":""}"${ouv?' aria-expanded="true"':""}><b>${t.name}</b><span>${t.desc}</span><i class="thGo" aria-hidden="true"><b>↓</b></i></button>`;
+  }).join("");
+  ANIM_FLECHE=false;
+  $("astuce").classList.toggle("hidden",ETAPE2);
+  $("etape2").classList.toggle("hidden",!ETAPE2);
   $("levels").innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button data-l="${k}" class="${k===level?"on":""}"><div class="fl">${[1,2,3].map(n=>`<i class="${n<=l.f?"f":""}"></i>`).join("")}</div><b>${l.name}</b><span>${l.desc}</span></button>`).join("");
   $("eqs").innerHTML=Object.entries(EQUIP).map(([k,n])=>`<button data-e="${k}" class="${eq[k]?"on":""}">${n}</button>`).join("");
   $("eqs").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.e;eq[k]=!eq[k];if(!eq[k])delete eq[k];pending=draw(theme,eq,recent);choose()});
@@ -11,7 +25,14 @@ function choose(){
     let v=inp.value.split(",").map(x=>x.trim()).filter(Boolean);
     if(k!=="band"){v=[...new Set(v.map(Number).filter(n=>n>0&&isFinite(n)))].sort((a,b)=>a-b);}
     if(v.length)MAT[k]=v;else delete MAT[k];saveMat();choose();};});
-  $("themes").querySelectorAll("button").forEach(b=>b.onclick=()=>{theme=b.dataset.t;pending=draw(theme,eq,recent);choose()});
+  $("themes").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.t;
+    if(k===theme){
+      if(ETAPE2){montrerEtape2();return;}
+      ETAPE2=true;ANIM_FLECHE=true;choose();montrerEtape2(true);return;
+    }
+    theme=k;pending=draw(theme,eq,recent);if(ETAPE2)ANIM_FLECHE=true;choose();
+  });
   $("levels").querySelectorAll("button").forEach(b=>b.onclick=()=>{level=b.dataset.l;choose()});
   const L=LEVELS[level],tot=totalOf(build(pending,level)),cl=pending.circuit,fl=pending.flow;
   $("eqWrap").classList.toggle("off",fl);

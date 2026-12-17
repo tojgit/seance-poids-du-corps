@@ -21,6 +21,7 @@ function plan(src=cur){
   $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{if(src!==cur)launch();go(+r.dataset.i);show("timer")});
 }
 function show(v){
+  document.documentElement.dataset.vue=v;
   closeSheet();$("vHist").classList.add("hidden");$("vStats").classList.add("hidden");$("vPriv").classList.add("hidden");
   ["Choose","Timer","Plan"].forEach(n=>{$("v"+n).classList.toggle("hidden",v!==n.toLowerCase());$("t"+n).classList.toggle("on",v===n.toLowerCase());});
   if(v==="choose")choose();

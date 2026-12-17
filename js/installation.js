@@ -42,7 +42,7 @@ function afficherInstall(force){
   if(!installPrompt&&!iphone&&!force)return;
   const fond=document.createElement("div");fond.className="sheetBg";
   fond.innerHTML=`<div class="sheet" role="dialog" aria-label="Installer l'application">
-    <h3 style="margin:4px 0 12px;font:800 20px 'Barlow Condensed';text-transform:uppercase;letter-spacing:.5px">Installer l'application</h3>
+    <h3 style="margin:4px 0 12px;font:800 20px Archivo;text-transform:uppercase;letter-spacing:.5px">Installer l'application</h3>
     ${iphone?`<div style="margin:0 0 16px">${guideIos()}</div>`:""}<p style="margin:0 0 16px${iphone?";display:none":""}">${installPrompt
       ?"Ajoute l'appli sur l'écran d'accueil pour l'ouvrir en un geste, même hors connexion."
       :iphone?""
