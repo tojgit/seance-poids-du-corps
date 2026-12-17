@@ -20,6 +20,10 @@ const journal = read('js/journal.js');
 if (!/const APP_VERSION="[^"]*";/.test(journal)) throw new Error('const APP_VERSION absente de js/journal.js');
 write('js/journal.js', journal.replace(/const APP_VERSION="[^"]*";/, `const APP_VERSION="${version}";`));
 
+// Les scripts de index.html portent ?v=<version> : le navigateur ne peut pas garder un ancien
+// script dans son cache HTTP alors que la page est déjà la nouvelle.
+write('index.html', read('index.html').replace(/(<script src="js\/[\w-]+\.js)(\?v=[^"]*)?"/g, `$1?v=${version}"`));
+
 const jsFiles = fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js')).sort();
 const hasher = crypto.createHash('sha256').update(read('index.html'));
 jsFiles.forEach(f => hasher.update(read('js/' + f)));

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2
+
+- Mise à jour plus fiable : les scripts de l’appli portent le numéro de version, pour que le navigateur ne mélange plus une page neuve avec un ancien script gardé en mémoire (le résumé des exercices exclus pouvait rester vide juste après une mise à jour).
+
 ## 1.9.1
 
 - Compte : « Mon matériel » et « Exercices à exclure » deviennent deux cartes bien visibles sous « Mes réglages », avec une icône et un résumé (poids enregistrés, exercices exclus) lisible sans rien ouvrir.
