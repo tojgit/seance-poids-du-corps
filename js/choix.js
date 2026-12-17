@@ -53,7 +53,7 @@ $("rerollBtn").onclick=()=>{
 };
 $("goBtn").onclick=()=>{launch();show("timer");};
 function launch(){
-  pause();cur=pending;steps=build(cur,level);TOTAL=totalOf(steps);
+  pause();lancee=true;cur=pending;steps=build(cur,level);TOTAL=totalOf(steps);
   recent=new Set(cur.circuit);
   try{const nc=JSON.stringify({t:theme,l:level,e:eq});if(nc!==localStorage.getItem("pdc-choice")){localStorage.setItem("pdc-choice",nc);touch("choice");}localStorage.setItem("pdc-last",JSON.stringify(cur.circuit))}catch(e){logErr("stockage",e)}
   pending=draw(theme,eq,recent);

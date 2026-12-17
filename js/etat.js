@@ -30,7 +30,7 @@ function loadOf(k){
   return e.eq==="band"?"élastique "+v:v+" kg";
 }
 const tagOf=k=>EX[k].eq?`<span class="tag">${EQSHORT[EX[k].eq]}${loadOf(k)?" · "+loadOf(k):""}</span>`:"";
-let idx=0,left=steps[0].dur,running=false,timer=null,lastTick=0,actx=null,wake=null,finished=false,lastWhole=null;
+let idx=0,left=steps[0].dur,running=false,timer=null,lastTick=0,actx=null,wake=null,finished=false,lastWhole=null,lancee=false;
 
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const elapsedBefore=i=>{let a=0;for(let j=0;j<i;j++)a+=steps[j].dur;return a};

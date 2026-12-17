@@ -76,7 +76,9 @@ test('le bouton Compte ramène à l\'accueil depuis le minuteur', async ({ page 
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.click('#wLater');
-  await page.click('#tTimer');
+  await page.click('#tPlan');
+  await page.locator('#vPlan .row').first().click();
+  await expect(page.locator('#vTimer')).toBeVisible();
   await expect(page.locator('#vChoose')).toBeHidden();
   await page.click('#accBtn');
   await expect(page.locator('#vChoose')).toBeVisible();

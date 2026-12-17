@@ -26,7 +26,10 @@ function show(v){
   ["Choose","Timer","Plan"].forEach(n=>{$("v"+n).classList.toggle("hidden",v!==n.toLowerCase());$("t"+n).classList.toggle("on",v===n.toLowerCase());});
   if(v==="choose")choose();
   if(v==="plan"){plan(pending);selHeader();}
-  if(v==="timer")header();
+  if(v==="timer"){header();lancee=true;}
+  majReprendre();
   window.scrollTo(0,0);
 }
+function majReprendre(){$("tTimer").classList.toggle("hidden",!(lancee&&!finished)||document.documentElement.dataset.vue==="timer");}
+$("logo").addEventListener("click",()=>{if(document.documentElement.dataset.vue!=="choose"||!$("vHist").classList.contains("hidden")||!$("vStats").classList.contains("hidden")||!$("vPriv").classList.contains("hidden"))show("choose");});
 $("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");$("tPlan").onclick=()=>show("plan");

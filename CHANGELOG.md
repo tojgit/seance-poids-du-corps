@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0
+
+- Une touche sur le logo ramène à la première page (cinq touches rapides réveillent toujours le Coach caché).
+- L’onglet « Minuteur » disparaît : un bouton « Reprendre » apparaît à sa place seulement quand une séance est ouverte et pas terminée.
+
 ## 1.8.2
 
 - Léa et Pierre disent de nouveau tout en français, noms d’exercices compris, avec une prononciation à la française plus claire (Swing, Hip thrust, Burpees…).
