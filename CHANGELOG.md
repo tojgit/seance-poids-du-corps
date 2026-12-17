@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1
+
+- Le logo garde l'anneau orange de l'icône de l'appli, sans fond : la figurine est noire en thème clair et blanche en thème sombre.
+- Le nom de la séance choisie passe sous la barre du haut, au-dessus des thèmes, en entier (il n'est plus coupé sur téléphone).
+
 ## 1.6.0
 
 - Nouveau logo en haut à gauche (anneau de progression et figurine).
