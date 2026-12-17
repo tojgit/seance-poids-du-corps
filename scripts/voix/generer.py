@@ -1,61 +1,75 @@
 """Génère les voix enregistrées de l'appli (sounds/voix/<voix>/<clé>.mp3) avec Piper.
 
 Voix (modèles libres, https://huggingface.co/rhasspy/piper-voices) :
-  lea    : fr_FR-siwis-medium  (données SIWIS, CC BY 4.0)
-  pierre : fr_FR-upmc-medium, locuteur « pierre » (données UPMC/MaryTTS, CC BY-SA 4.0)
+  lea    : fr_FR-siwis-medium (SIWIS, CC BY 4.0) ; mots anglais : en_US-kristin-medium (LibriVox, domaine public)
+  pierre : fr_FR-upmc-medium, locuteur « pierre » (UPMC, CC BY-SA 4.0) ; mots anglais : en_US-joe-medium (CC0)
+Les mots anglais (liste ANGLAIS) sont dits par la voix anglaise du même genre, le reste par la voix française.
 
 Usage :
   pip install piper-tts
-  python3 -m piper.download_voices --data-dir /tmp/voix fr_FR-siwis-medium fr_FR-upmc-medium
-  node scripts/voix/phrases.js          # met à jour phrases.json
+  python3 -m piper.download_voices --data-dir /tmp/voix fr_FR-siwis-medium fr_FR-upmc-medium en_US-kristin-medium en_US-joe-medium
+  node scripts/voix/phrases.js          # met à jour phrases.json (serveur local sur le port 8123)
   python3 scripts/voix/generer.py /tmp/voix
 Seuls les fichiers manquants sont créés (ajouter --tout pour tout refaire).
 """
-import json, subprocess, sys, tempfile, wave
+import json, re, subprocess, sys, tempfile, wave
 from pathlib import Path
+import numpy as np
 from piper import PiperVoice, SynthesisConfig
 
 RACINE = Path(__file__).resolve().parents[2]
 VOIX = {
-    "lea": ("fr_FR-siwis-medium", None),
-    "pierre": ("fr_FR-upmc-medium", 1),
+    "lea": (("fr_FR-siwis-medium", None), ("en_US-kristin-medium", None)),
+    "pierre": (("fr_FR-upmc-medium", 1), ("en_US-joe-medium", None)),
 }
-# Prononciation : orthographe « à la française » des mots anglais, pour la synthèse seulement
-PRONONCE = {
-    "Jumping jacks": "Djompingue djacks", "Burpees": "Beurpize", "Mountain climbers": "Maoun-tine claïmeurze",
-    "Skaters": "Skèïteurze", "Swing": "Souingue", "kettlebell": "kètelbèle", "Kettlebell": "Kètelbèle",
-    "Russian twist": "Rachane touiste", "Floor press": "Flor prèsse", "Thrusters": "Freusteurze",
-    "Pull apart": "Poul apart", "Curl": "Keurl", "Dead bug": "Dèd beug", "Hollow hold": "Holo hold",
-    "Inchworm": "Inch-oueurm", "Bird dog": "Beurd dog", "Superman": "Supèrmane", "Toe taps": "To tapse",
-    "Criss-cross": "Crisse crosse", "Teaser": "Tizeur", "Step-up": "Stèp eup", "Up-down": "Eup daoun",
-    "Goblet squat": "Goblète scouate", "squat": "scouate", "Squat": "Scouate", "Squats": "Scouates",
-    "Rowing": "Rowingue", "Hip thrust": "Hip freust", "Pike": "Païke", "Dips": "Dipse", "Taps": "Tapse",
-}
+# Mots et expressions anglais, dits par la voix anglaise (les plus longs d'abord)
+ANGLAIS = ["Jumping jacks", "Mountain climbers", "Russian twist", "Goblet squat", "Hip thrust", "Hollow hold",
+           "Dead bug", "Bird dog", "Toe taps", "Criss-cross", "Inchworm", "Thrusters", "Superman", "Burpees",
+           "Swing", "kettlebell", "Rowing", "Curl", "Teaser", "Dips"]
+TAUX = 24000
 
-def prononcer(t):
-    for a, b in sorted(PRONONCE.items(), key=lambda x: -len(x[0])):
-        t = t.replace(a, b)
-    return t
+def segments(t):
+    motif = re.compile(r"\b(" + "|".join(re.escape(m) for m in sorted(ANGLAIS, key=len, reverse=True)) + r")\b")
+    out, i = [], 0
+    for m in motif.finditer(t):
+        if t[i:m.start()].strip(): out.append((t[i:m.start()].strip(), "fr"))
+        out.append((m.group(0).replace("-", " "), "en")); i = m.end()
+    if t[i:].strip(): out.append((t[i:].strip(), "fr"))
+    return out
+
+def rendre(voix, locuteur, texte):
+    ids = []
+    for ph in voix.phonemize(texte):
+        ids += voix.phonemes_to_ids(ph)
+    a = voix.phoneme_ids_to_audio(ids, SynthesisConfig(speaker_id=locuteur, length_scale=0.95))
+    sr = voix.config.sample_rate
+    n = int(len(a) * TAUX / sr)
+    a = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a)
+    return a / max(1e-6, float(np.abs(a).max()))
 
 def main():
     dossier = Path(sys.argv[1])
     tout = "--tout" in sys.argv
     phrases = json.loads((RACINE / "scripts/voix/phrases.json").read_text(encoding="utf-8"))
-    for nom, (modele, locuteur) in VOIX.items():
-        voix = PiperVoice.load(str(dossier / f"{modele}.onnx"))
-        cfg = SynthesisConfig(speaker_id=locuteur, length_scale=0.95)
+    for nom, ((mfr, lfr), (men, len_)) in VOIX.items():
+        vfr = PiperVoice.load(str(dossier / f"{mfr}.onnx"))
+        ven = PiperVoice.load(str(dossier / f"{men}.onnx"))
         sortie = RACINE / "sounds/voix" / nom
         sortie.mkdir(parents=True, exist_ok=True)
         for p in phrases:
             mp3 = sortie / f"{p['fichier']}.mp3"
             if mp3.exists() and not tout:
                 continue
+            morceaux = []
+            for t, langue in segments(p["texte"]):
+                morceaux += [rendre(ven, len_, t) if langue == "en" else rendre(vfr, lfr, t), np.zeros(int(TAUX * 0.05))]
+            a = (np.concatenate(morceaux) * 0.9 * 32767).astype(np.int16)
             with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
                 with wave.open(tmp.name, "wb") as w:
-                    voix.synthesize_wav(prononcer(p["texte"]), w, syn_config=cfg)
+                    w.setnchannels(1); w.setsampwidth(2); w.setframerate(TAUX); w.writeframes(a.tobytes())
                 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name,
                                 "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5",
-                                "-ac", "1", "-ar", "24000", "-b:a", "40k", str(mp3)], check=True)
+                                "-ac", "1", "-ar", str(TAUX), "-b:a", "40k", str(mp3)], check=True)
         print(nom, "ok")
 
 if __name__ == "__main__":

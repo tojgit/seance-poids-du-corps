@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1
+
+- Léa et Pierre : les mots anglais des exercices (Jumping jacks, Burpees, Mountain climbers, Swing, kettlebell, Hip thrust…) sont dits par une voix anglaise du même genre, avec le bon accent ; le reste du nom reste en français.
+- Voix anglaises libres : Kristin (LibriVox, domaine public) avec Léa, Joe (CC0) avec Pierre.
+
 ## 1.8.0
 
 - Deux nouvelles voix enregistrées dans l’appli : Léa et Pierre. Elles marchent sur tous les téléphones et tous les navigateurs, même hors connexion, et disent tout : noms des exercices, consignes de souffle, rappels, annonces. À choisir dans la liste des voix du minuteur, à tester avec « Tester la voix ».
