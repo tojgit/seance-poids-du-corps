@@ -176,3 +176,26 @@ test('voix enregistrée choisie : les annonces jouent le fichier, sans synthèse
   expect(r.synthese).toBe(0);
   expect(r.memo).toBe('@pierre');
 });
+
+test('1.9.0 : le logo ramène à l\'accueil, « Reprendre » remplace l\'onglet Minuteur', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.click('#wLater');
+  await expect(page.locator('#tTimer')).toBeHidden();
+  await page.click('#tPlan');
+  await expect(page.locator('#tTimer')).toBeHidden();
+  await page.locator('#vPlan .row').first().click();
+  await expect(page.locator('#vTimer')).toBeVisible();
+  await expect(page.locator('#tTimer')).toBeHidden();
+  await page.click('#logo');
+  await expect(page.locator('#vChoose')).toBeVisible();
+  await expect(page.locator('#tTimer')).toBeVisible();
+  await expect(page.locator('#tTimer')).toHaveText('Reprendre');
+  await page.click('#tTimer');
+  await expect(page.locator('#vTimer')).toBeVisible();
+  await page.click('#tPlan');
+  await page.click('#logo');
+  await expect(page.locator('#vChoose')).toBeVisible();
+  await expect(page.locator('.coach')).toHaveCount(0);
+});

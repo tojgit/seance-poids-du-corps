@@ -454,15 +454,19 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 .accbtn:after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;box-sizing:border-box;border:2px solid var(--bg);background:var(--mutc)}
 .accbtn.on:after{background:#2fb380}
 #statsBtn:after{content:none}
+/* 1.9.0 : logo = retour à l'accueil, « Reprendre » remplace l'onglet Minuteur */
+#logo{cursor:pointer}
+.tabs #tTimer{color:var(--orange);font-weight:700}
+.tabs #tTimer:before{content:"";display:inline-block;width:0;height:0;border-style:solid;border-width:4px 0 4px 7px;border-color:transparent transparent transparent currentColor;margin-right:6px;vertical-align:0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="titre"><button id="logo" aria-label="Logo Séances poids du corps"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lgArc" d="M24 5A19 19 0 1 1 5 24" fill="none" stroke-width="7" stroke-linecap="round"/><circle class="lgPoint" cx="10.6" cy="10.6" r="4.6"/></svg></button>
+    <div class="titre"><button id="logo" aria-label="Séances poids du corps : retour à l’accueil"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lgArc" d="M24 5A19 19 0 1 1 5 24" fill="none" stroke-width="7" stroke-linecap="round"/><circle class="lgPoint" cx="10.6" cy="10.6" r="4.6"/></svg></button>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex:none"><button id="accBtn" class="accbtn" title="Compte" aria-label="Compte"></button>
-    <div class="tabs"><button id="tChoose" class="on">Choisir</button><button id="tTimer">Minuteur</button><button id="tPlan">Détail</button></div></div>
+    <div class="tabs"><button id="tChoose" class="on">Choisir</button><button id="tPlan">Détail</button><button id="tTimer" class="hidden" aria-label="Reprendre la séance en cours">Reprendre</button></div></div>
   </header>
   <h1 id="hTitle"><span class="titreMark">Poids du corps</span><small id="hSub">Choisis ta séance</small></h1>
 
