@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.0
+
+- Minuteur : bouton « Arrêter la séance » sous les commandes. Au choix : terminer et enregistrer le temps déjà fait (le bilan s’ouvre, avec les exercices commencés), arrêter sans rien enregistrer (retour au choix de séance), ou continuer.
+
 ## 1.11.1
 
 - « Reprendre » quitte la barre du haut : un grand bouton orange apparaît juste sous « Ta séance » quand une séance est en cours, avec le thème, l’étape et le temps restant.
