@@ -62,6 +62,9 @@ function renderStats(){
   $("stNote").textContent=list.length?"":"Aucune séance sur cette période.";
   if(!list.length){$("stVolets").innerHTML="";return;}
   const V=[voletRegularite(list),voletSemaines(list),voletZones(list),voletRessenti(list),voletRecords(list)];
+  // Garde ouverts les volets ouverts à l'écran (l'événement « toggle » arrive après coup)
+  const affiches=$("stVolets").querySelectorAll("details");
+  if(affiches.length)stOuverts=new Set([...affiches].filter(d=>d.open).map(d=>d.dataset.v));
   if(!stOuverts)stOuverts=new Set(["reg"]);
   $("stVolets").innerHTML=V.map(v=>`<details class="regCarte stV" data-v="${v.id}"${stOuverts.has(v.id)?" open":""}><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24">${v.ico}</svg></span><span class="regTxt"><b>${v.titre}</b><small>${v.resume}</small></span><span class="regChev" aria-hidden="true"></span></summary><div class="regCorps">${v.corps}</div></details>`).join("");
   $("stVolets").querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{d.open?stOuverts.add(d.dataset.v):stOuverts.delete(d.dataset.v);}));
