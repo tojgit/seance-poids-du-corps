@@ -199,3 +199,26 @@ test('1.9.0 : le logo ramène à l\'accueil, « Reprendre » remplace l\'onglet 
   await expect(page.locator('#vChoose')).toBeVisible();
   await expect(page.locator('.coach')).toHaveCount(0);
 });
+
+test('1.9.1 : réglages du Compte en cartes avec résumé et recherche', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('pdc-welcome-reporte', String(Date.now()));
+    localStorage.setItem('pdc-mat', JSON.stringify({ kb: [8, 12] }));
+    localStorage.setItem('pdc-excl', JSON.stringify(['burpees']));
+  });
+  await page.goto('/');
+  await page.click('#accBtn');
+  await expect(page.locator('#matResume')).toHaveText('Kettlebells 8, 12 kg');
+  await expect(page.locator('#exclResume')).toContainText('1 exclu');
+  await expect(page.locator('#exclResume')).toContainText('Burpees');
+  await page.locator('.exclC summary').click();
+  await page.fill('#exclCherche', 'pompe');
+  const visibles = page.locator('#excl button:visible');
+  expect(await visibles.count()).toBeGreaterThan(0);
+  for (const t of await visibles.allTextContents()) expect(t.toLowerCase()).toContain('pompe');
+  await visibles.first().click();
+  await expect(page.locator('#exclResume')).toContainText('2 exclus');
+  await expect(page.locator('#exclCherche')).toHaveValue('pompe');
+  await page.fill('#exclCherche', 'zzz');
+  await expect(page.locator('#exclRien')).toBeVisible();
+});

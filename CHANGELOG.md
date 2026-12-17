@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1
+
+- Compte : « Mon matériel » et « Exercices à exclure » deviennent deux cartes bien visibles sous « Mes réglages », avec une icône et un résumé (poids enregistrés, exercices exclus) lisible sans rien ouvrir.
+- Exercices à exclure : champ de recherche (sans tenir compte des accents) et « Tout réintégrer » affiché seulement s’il y a des exclus.
+
 ## 1.9.0
 
 - Une touche sur le logo ramène à la première page (cinq touches rapides réveillent toujours le Coach caché).
