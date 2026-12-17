@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2
+
+- Compte connecté plus visible : l'initiale en haut est entourée d'un contour orange.
+
 ## 1.7.1
 
 - Le nom de la séance en haut est plus petit, et sa place est fixe (deux lignes réservées) : changer de thème ou de niveau ne fait plus bouger les cartes en dessous. Les cartes de thème ont aussi une hauteur fixe : ouvrir un thème (flèche) ne décale plus les autres.
