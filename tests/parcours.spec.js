@@ -222,3 +222,31 @@ test('1.9.1 : réglages du Compte en cartes avec résumé et recherche', async (
   await page.fill('#exclCherche', 'zzz');
   await expect(page.locator('#exclRien')).toBeVisible();
 });
+
+test('1.10.0 : statistiques en volets (chiffres clés, régularité, semaines, zones, ressenti, records)', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('pdc-welcome-reporte', String(Date.now()));
+    const j = 864e5, now = Date.now();
+    localStorage.setItem('pdc-hist', JSON.stringify([
+      { id: 'a', date: new Date(now - 1 * j).toISOString(), theme: 'full', level: 'normal', dur: 1800, keys: ['pompes', 'burpees'], ex: ['Pompes', 'Burpees'], effort: 3, energie: 4, gene: 1 },
+      { id: 'b', date: new Date(now - 9 * j).toISOString(), theme: 'cardio', level: 'normal', dur: 2400, keys: ['jacks'], ex: ['Jumping jacks'], effort: 4, energie: 3, gene: 1 },
+    ]));
+  });
+  await page.goto('/');
+  await page.evaluate(() => { openHist(); openStats(); });
+  await expect(page.locator('#hTitle')).toBeHidden();
+  await expect(page.locator('#stKpi .stK')).toHaveCount(4);
+  await expect(page.locator('#stKpi')).toContainText('70');
+  await expect(page.locator('#stVolets details')).toHaveCount(5);
+  await expect(page.locator('#stVolets details[data-v="reg"]')).toHaveAttribute('open', '');
+  await expect(page.locator('#stVolets details[data-v="rec"] summary')).toContainText('Plus longue : 40 min');
+  await page.locator('#stVolets details[data-v="sem"] summary').click();
+  await page.selectOption('#stObjectif', '60');
+  expect(await page.evaluate(() => localStorage.getItem('pdc-objectif'))).toBe('60');
+  await expect(page.locator('#stVolets details[data-v="sem"] summary')).toContainText('/ 60 min');
+  await expect(page.locator('#stVolets details[data-v="sem"]')).toHaveAttribute('open', '');
+  await page.selectOption('#stTheme', 'cardio');
+  await expect(page.locator('#stKpi .stK').first()).toContainText('1');
+  await page.selectOption('#stTheme', 'pilates');
+  await expect(page.locator('#stNote')).toContainText('Aucune séance');
+});

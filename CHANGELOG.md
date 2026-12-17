@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0
+
+- Statistiques refaites : titre « Mes stats », période et thème en deux menus compacts, quatre chiffres clés (séances, minutes, semaines d’affilée, effort moyen) comparés à la période précédente.
+- Volets dépliables, chacun avec son résumé lisible fermé : Régularité (calendrier jour par jour), Semaines (minutes par semaine avec un objectif réglable en pointillés), Parties du corps (classement et conseil pour rééquilibrer), Ressenti (courbes d’effort et d’énergie), Records.
+- Fin des barres à 11 couleurs et du radar : une seule couleur, l’orange pour ce qui compte.
+
 ## 1.9.2
 
 - Mise à jour plus fiable : les scripts de l’appli portent le numéro de version, pour que le navigateur ne mélange plus une page neuve avec un ancien script gardé en mémoire (le résumé des exercices exclus pouvait rester vide juste après une mise à jour).
