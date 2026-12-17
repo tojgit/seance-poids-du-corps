@@ -456,8 +456,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 #statsBtn:after{content:none}
 /* 1.9.0 : logo = retour à l'accueil, « Reprendre » remplace l'onglet Minuteur */
 #logo{cursor:pointer}
-.tabs #tTimer{color:var(--orange);font-weight:700}
-.tabs #tTimer:before{content:"";display:inline-block;width:0;height:0;border-style:solid;border-width:4px 0 4px 7px;border-color:transparent transparent transparent currentColor;margin-right:6px;vertical-align:0}
 /* 1.9.1 : réglages du Compte en cartes lisibles */
 .regTitre{margin:6px 0 10px}
 .regCarte{background:var(--card);border-radius:20px;margin:0 0 10px;box-shadow:var(--ombre,none);overflow:hidden}
@@ -551,6 +549,17 @@ html[data-ui="dark"] .stCases i.a,html[data-ui="dark"] .stLeg i.a{background:#5a
 .pAct .reroll{flex:0 0 auto;margin:0}
 .pGo{flex:1;border:0;border-radius:999px;background:var(--ink);color:var(--onink);font:700 15px Figtree,sans-serif;padding:14px;cursor:pointer}
 @media (min-width:700px){.pSlide{flex-basis:60%}}
+/* 1.11.1 : « Reprendre » en grand sous le titre */
+.reprendre{display:flex;align-items:center;gap:14px;width:100%;margin:-30px 0 24px;padding:14px 18px 14px 14px;border:0;border-radius:20px;background:var(--orange);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(239,79,59,.32);animation:rise .4s var(--ease)}
+.reprendre.hidden{display:none}
+.repIco{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(255,255,255,.2);position:relative}
+.repIco:after{content:"";position:absolute;left:17px;top:13px;border-style:solid;border-width:9px 0 9px 14px;border-color:transparent transparent transparent #fff}
+.repTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.repTxt b{font:900 16px var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.02em}
+.repTxt small{font:600 13px Figtree,sans-serif;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repFl{font:800 22px Figtree,sans-serif;transition:transform .25s var(--ease)}
+.reprendre:active{transform:scale(.98)}
+.reprendre:hover .repFl{transform:translateX(4px)}
 </style>
 </head>
 <body>
@@ -559,9 +568,10 @@ html[data-ui="dark"] .stCases i.a,html[data-ui="dark"] .stLeg i.a{background:#5a
     <div class="titre"><button id="logo" aria-label="Séances poids du corps : retour à l’accueil"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lgArc" d="M24 5A19 19 0 1 1 5 24" fill="none" stroke-width="7" stroke-linecap="round"/><circle class="lgPoint" cx="10.6" cy="10.6" r="4.6"/></svg></button>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex:none"><button id="accBtn" class="accbtn" title="Compte" aria-label="Compte"></button>
-    <div class="tabs"><button id="tChoose" class="on">Choisir</button><button id="tPlan">Détail</button><button id="tTimer" class="hidden" aria-label="Reprendre la séance en cours">Reprendre</button></div></div>
+    <div class="tabs"><button id="tChoose" class="on">Choisir</button><button id="tPlan">Détail</button></div></div>
   </header>
   <h1 id="hTitle"><span class="titreMark">Poids du corps</span><small id="hSub">Choisis ta séance</small></h1>
+  <button id="tTimer" class="reprendre hidden" aria-label="Reprendre la séance en cours"><span class="repIco" aria-hidden="true"></span><span class="repTxt"><b>Reprendre ta séance</b><small id="repInfo"></small></span><span class="repFl" aria-hidden="true">→</span></button>
 
   <section id="vChoose">
     <div class="card acc hidden" id="acc"></div>
@@ -702,21 +712,21 @@ html[data-ui="dark"] .stCases i.a,html[data-ui="dark"] .stLeg i.a{background:#5a
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.11.0"></script>
-<script src="js/exercices.js?v=1.11.0"></script>
-<script src="js/pilates.js?v=1.11.0"></script>
-<script src="js/themes.js?v=1.11.0"></script>
-<script src="js/animations.js?v=1.11.0"></script>
-<script src="js/etat.js?v=1.11.0"></script>
-<script src="js/choix.js?v=1.11.0"></script>
-<script src="js/app.js?v=1.11.0"></script>
-<script src="js/compte.js?v=1.11.0"></script>
-<script src="js/historique.js?v=1.11.0"></script>
-<script src="js/statistiques.js?v=1.11.0"></script>
-<script src="js/saison.js?v=1.11.0"></script>
-<script src="js/installation.js?v=1.11.0"></script>
-<script src="js/partage.js?v=1.11.0"></script>
-<script src="js/main.js?v=1.11.0"></script>
-<script src="js/surprise.js?v=1.11.0"></script>
+<script src="js/journal.js?v=1.11.1"></script>
+<script src="js/exercices.js?v=1.11.1"></script>
+<script src="js/pilates.js?v=1.11.1"></script>
+<script src="js/themes.js?v=1.11.1"></script>
+<script src="js/animations.js?v=1.11.1"></script>
+<script src="js/etat.js?v=1.11.1"></script>
+<script src="js/choix.js?v=1.11.1"></script>
+<script src="js/app.js?v=1.11.1"></script>
+<script src="js/compte.js?v=1.11.1"></script>
+<script src="js/historique.js?v=1.11.1"></script>
+<script src="js/statistiques.js?v=1.11.1"></script>
+<script src="js/saison.js?v=1.11.1"></script>
+<script src="js/installation.js?v=1.11.1"></script>
+<script src="js/partage.js?v=1.11.1"></script>
+<script src="js/main.js?v=1.11.1"></script>
+<script src="js/surprise.js?v=1.11.1"></script>
 </body>
 </html>

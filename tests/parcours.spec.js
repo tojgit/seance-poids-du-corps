@@ -191,7 +191,8 @@ test('1.9.0 : le logo ramène à l\'accueil, « Reprendre » remplace l\'onglet 
   await page.click('#logo');
   await expect(page.locator('#vChoose')).toBeVisible();
   await expect(page.locator('#tTimer')).toBeVisible();
-  await expect(page.locator('#tTimer')).toHaveText('Reprendre');
+  await expect(page.locator('#tTimer')).toContainText('Reprendre ta séance');
+  await expect(page.locator('#repInfo')).toContainText('Étape');
   await page.click('#tTimer');
   await expect(page.locator('#vTimer')).toBeVisible();
   await page.click('#tPlan');

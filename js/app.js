@@ -30,6 +30,12 @@ function show(v){
   majReprendre();
   window.scrollTo(0,0);
 }
-function majReprendre(){$("tTimer").classList.toggle("hidden",!(lancee&&!finished)||document.documentElement.dataset.vue==="timer");}
+function majReprendre(){
+  const v=document.documentElement.dataset.vue,on=lancee&&!finished&&(v==="choose"||v==="plan");
+  $("tTimer").classList.toggle("hidden",!on);
+  if(!on)return;
+  const reste=Math.max(0,Math.round(((left||0)+steps.slice(idx+1).reduce((t,s)=>t+(s.dur||0),0))/60));
+  $("repInfo").textContent=`Étape ${idx+1}/${steps.length} · ≈ ${reste} min restantes`;
+}
 $("logo").addEventListener("click",()=>{if(document.documentElement.dataset.vue!=="choose"||!$("vHist").classList.contains("hidden")||!$("vStats").classList.contains("hidden")||!$("vPriv").classList.contains("hidden"))show("choose");});
 $("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");$("tPlan").onclick=()=>show("plan");
