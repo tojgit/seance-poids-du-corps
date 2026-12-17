@@ -42,6 +42,7 @@ function choose(){
   $("excl").innerHTML=Object.keys(EX).sort((a,b)=>EX[a].name.localeCompare(EX[b].name,"fr")).map(k=>`<button data-x="${k}" class="${EXCL.has(k)?"ex":""}">${EX[k].name}</button>`).join("");
   $("excl").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.x;EXCL.has(k)?EXCL.delete(k):EXCL.add(k);saveEx();pending=draw(theme,eq,recent);choose()});
   $("exclCount").textContent=EXCL.size?`(${EXCL.size} exclu${EXCL.size>1?"s":""})`:"";
+  majReglages();
   $("exclReset").onclick=()=>{EXCL.clear();saveEx();pending=draw(theme,eq,recent);choose()};
   if(pending.warn)$("sumEx").innerHTML+="<br><span style='color:var(--warm)'>Trop d'exercices exclus pour ce thème : un exercice de secours a été ajouté.</span>";
   selHeader();
@@ -63,3 +64,22 @@ function launch(){
 }
 
 // ================= DÉTAIL =================
+
+// 1.9.1 : résumés des réglages (Compte) et recherche dans les exercices à exclure
+function majReglages(){
+  const LIB={kb:"Kettlebells",db:"Haltères",band:"Élastiques"};
+  const m=Object.keys(LIB).filter(k=>Array.isArray(MAT[k])&&MAT[k].length).map(k=>LIB[k]+" "+MAT[k].join(", ")+(k==="band"?"":" kg"));
+  const mr=$("matResume");mr.textContent=m.length?m.join(" · "):"Aucun poids indiqué";mr.classList.toggle("vide",!m.length);
+  const ex=[...EXCL].filter(k=>EX[k]).map(k=>EX[k].name).sort((a,b)=>a.localeCompare(b,"fr"));
+  const er=$("exclResume");er.classList.toggle("vide",!ex.length);
+  er.innerHTML=ex.length?`<i>${ex.length} exclu${ex.length>1?"s":""}</i> · `+ex.join(", ").replace(/[<>&]/g,""):"Aucun exercice exclu";
+  $("exclReset").classList.toggle("hidden",!ex.length);
+  filtrerExcl();
+}
+function sansAccent(t){return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+function filtrerExcl(){
+  const q=sansAccent($("exclCherche").value.trim());let n=0;
+  $("excl").querySelectorAll("button").forEach(b=>{const ok=!q||sansAccent(b.textContent).includes(q);b.hidden=!ok;if(ok)n++;});
+  $("exclRien").classList.toggle("hidden",n>0);
+}
+$("exclCherche").addEventListener("input",filtrerExcl);

@@ -458,6 +458,31 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 #logo{cursor:pointer}
 .tabs #tTimer{color:var(--orange);font-weight:700}
 .tabs #tTimer:before{content:"";display:inline-block;width:0;height:0;border-style:solid;border-width:4px 0 4px 7px;border-color:transparent transparent transparent currentColor;margin-right:6px;vertical-align:0}
+/* 1.9.1 : réglages du Compte en cartes lisibles */
+.regTitre{margin:6px 0 10px}
+.regCarte{background:var(--card);border-radius:20px;margin:0 0 10px;box-shadow:var(--ombre,none);overflow:hidden}
+.regCarte summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer}
+.regCarte summary::-webkit-details-marker{display:none}
+.regIco{width:42px;height:42px;flex:none;border-radius:50%;background:var(--seg);display:grid;place-items:center;color:var(--orange)}
+.regIco svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.regTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.regTxt b{font:800 15px var(--fd);text-transform:uppercase;letter-spacing:.02em;color:var(--txt)}
+.regTxt small{font:500 13px Figtree,sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.regTxt small.vide{font-style:italic}
+.regTxt small i{font-style:normal;color:var(--orange);font-weight:700}
+.regChev{width:9px;height:9px;flex:none;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg) translate(-2px,-2px);transition:transform .3s var(--ease)}
+.regCarte[open] .regChev{transform:rotate(225deg) translate(-2px,-2px)}
+.regCarte[open] summary{border-bottom:1px solid var(--line)}
+.regCorps{padding:14px 18px 18px;animation:rise .35s var(--ease)}
+.regCorps .note{margin:0 0 12px}
+.regCarte.mat label{display:block;margin:0 0 12px;font:700 14px Figtree,sans-serif;color:var(--txt)}
+.regCarte.mat label em{font:500 12px Figtree,sans-serif;color:var(--mut);font-style:normal;margin-left:4px}
+.regCarte.mat input,.regCherche{width:100%;box-sizing:border-box;margin-top:6px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 13px;font:15px Figtree,sans-serif}
+.regCherche{margin:0 0 12px}
+.regCarte.mat input:focus,.regCherche:focus{border-color:var(--orange);outline:none}
+.regCarte .eqs{margin-bottom:12px;max-height:340px;overflow:auto;padding:2px}
+.regCarte .eqs button.ex{background:rgba(239,79,59,.1);border-color:var(--orange);color:var(--orange)}
+#exclReset{margin:0}
 </style>
 </head>
 <body>
@@ -473,16 +498,23 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
   <section id="vChoose">
     <div class="card acc hidden" id="acc"></div>
     <div class="reglages hidden" id="reglages">
-    <details class="card excl mat"><summary>Mon matériel</summary>
-      <p class="note">Indique les poids que tu possèdes, une seule fois. L'app propose ensuite une charge adaptée au niveau du jour. Laisse vide si tu n'en as pas.</p>
-      <label>Kettlebells (kg, séparés par des virgules)<input data-mat="kb" placeholder="8, 12, 16"></label>
-      <label>Haltères (kg, séparés par des virgules)<input data-mat="db" placeholder="5, 8, 12"></label>
-      <label>Élastiques (du plus léger au plus fort)<input data-mat="band" placeholder="léger, moyen, fort"></label>
+    <p class="lbl regTitre">Mes réglages</p>
+    <details class="regCarte mat"><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 10.2V7.6a3.4 3.4 0 0 1 6.8 0v2.6"/><circle cx="12" cy="14.6" r="5.6"/></svg></span><span class="regTxt"><b>Mon matériel</b><small id="matResume"></small></span><span class="regChev" aria-hidden="true"></span></summary>
+      <div class="regCorps">
+      <p class="note">Les poids que tu possèdes, une seule fois : l'appli propose ensuite une charge adaptée au niveau du jour. Laisse vide si tu n'en as pas.</p>
+      <label>Kettlebells <em>kg, séparés par des virgules</em><input data-mat="kb" inputmode="decimal" placeholder="8, 12, 16"></label>
+      <label>Haltères <em>kg, séparés par des virgules</em><input data-mat="db" inputmode="decimal" placeholder="5, 8, 12"></label>
+      <label>Élastiques <em>du plus léger au plus fort</em><input data-mat="band" placeholder="léger, moyen, fort"></label>
+      </div>
     </details>
-    <details class="card excl"><summary>Exercices à exclure <span id="exclCount"></span></summary>
-      <p class="note">Touche un exercice pour ne plus le recevoir. Touche-le à nouveau pour le remettre.</p>
+    <details class="regCarte exclC"><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg></span><span class="regTxt"><b>Exercices à exclure</b><small id="exclResume"></small></span><span class="regChev" aria-hidden="true"></span><span id="exclCount" hidden></span></summary>
+      <div class="regCorps">
+      <p class="note">Touche un exercice pour ne plus le recevoir, touche-le à nouveau pour le remettre.</p>
+      <input type="search" id="exclCherche" class="regCherche" placeholder="Chercher un exercice" aria-label="Chercher un exercice" autocomplete="off">
       <div class="eqs" id="excl"></div>
+      <p class="note hidden" id="exclRien">Aucun exercice ne correspond.</p>
       <button class="reroll" id="exclReset">Tout réintégrer</button>
+      </div>
     </details>
     </div>
     <div class="lbl">Thème</div>
