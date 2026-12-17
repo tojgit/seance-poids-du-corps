@@ -4,7 +4,7 @@ Appli web (PWA) de séances de poids du corps : minuteur, thèmes, niveaux et ma
 
 ## Structure
 - `index.html` : l'appli (structure, styles, logique)
-- `sounds/` : voix de guidage (mp3) ; `sounds/voix/lea` et `sounds/voix/pierre` : voix enregistrées Léa et Pierre, une phrase par fichier, nommé d'après le texte (`cleVoix`). Les régénérer avec `scripts/voix/` (voir `generer.py`). Crédits : Piper, corpus SIWIS (CC BY 4.0) et UPMC « pierre » (CC BY-SA 4.0)
+- `sounds/` : voix de guidage (mp3) ; `sounds/voix/lea` et `sounds/voix/pierre` : voix enregistrées Léa et Pierre, une phrase par fichier, nommé d'après le texte (`cleVoix`). Les régénérer avec `scripts/voix/` (voir `generer.py`). Crédits : Piper, corpus SIWIS (CC BY 4.0) et UPMC « pierre » (CC BY-SA 4.0) ; mots anglais en_US-kristin (domaine public) et en_US-joe (CC0)
 - `manifest.webmanifest`, `icon-*.png` : installation sur téléphone
 - `sw.js` : mode hors ligne (**incrémenter `CACHE` à chaque mise en ligne**)
 - `CHANGELOG.md` : journal des versions
