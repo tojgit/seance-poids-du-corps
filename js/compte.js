@@ -172,6 +172,7 @@ function bindAcc(){
   const btn=$("accBtn");
   if(btn){
     btn.classList.toggle("on",!!sbUser);
+    const lib=sbUser?"Compte connecté":"Compte : non connecté";btn.title=lib;btn.setAttribute("aria-label",lib);
     btn.innerHTML=sbUser?(sbUser.email||"?")[0].toUpperCase():ACC_ICON;
     btn.onclick=()=>{
       // Le Compte regroupe aussi « Mon matériel » et « Exercices à exclure »

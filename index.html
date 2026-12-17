@@ -447,6 +447,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 
 /* 1.7.2 : compte connecté plus visible (contour orange autour de l'initiale) */
 .accbtn.on{border:2px solid var(--orange);color:var(--txt);font:800 15px var(--fd);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 18%,transparent)}
+
+/* 1.7.3 : état du compte lisible d'un coup d'œil (pastille verte = connecté, contour pointillé + pastille grise = déconnecté) */
+.accbtn{position:relative;overflow:visible}
+.accbtn:not(.on){border:1.5px dashed var(--mut);color:var(--txt)}
+.accbtn:after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;box-sizing:border-box;border:2px solid var(--bg);background:var(--mutc)}
+.accbtn.on:after{background:#2fb380}
+#statsBtn:after{content:none}
 </style>
 </head>
 <body>

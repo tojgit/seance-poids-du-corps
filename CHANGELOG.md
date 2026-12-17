@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.3
+
+- Compte : on voit tout de suite si on est connecté. Déconnecté : contour en pointillés et petite pastille grise. Connecté : contour orange et pastille verte.
+
 ## 1.7.2
 
 - Compte connecté plus visible : l'initiale en haut est entourée d'un contour orange.
