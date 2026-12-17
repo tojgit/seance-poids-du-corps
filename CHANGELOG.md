@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0
+
+- Partage : trois nouvelles images au choix, on swipe de l’une à l’autre (ou on touche les points) puis « Partager cette image ». Affiche (fond encre, durée en très gros, les 7 jours de la semaine), Carnet (clair, titre surligné, 3 chiffres, zones travaillées), Orange (numéro de séance, durée géante). L’appli retient le dernier style choisi.
+- Les données de santé (énergie, gêne) et les remarques ne sont toujours jamais partagées.
+
 ## 1.10.0
 
 - Statistiques refaites : titre « Mes stats », période et thème en deux menus compacts, quatre chiffres clés (séances, minutes, semaines d’affilée, effort moyen) comparés à la période précédente.
