@@ -251,3 +251,34 @@ test('1.10.0 : statistiques en volets (chiffres clés, régularité, semaines, z
   await page.selectOption('#stTheme', 'pilates');
   await expect(page.locator('#stNote')).toContainText('Aucune séance');
 });
+
+test('1.12.0 : arrêter la séance en cours (enregistrer ce qui est fait, ou abandonner)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+  await page.goto('/');
+  await page.click('#tPlan');
+  await page.locator('#vPlan .row').nth(6).click();
+  await expect(page.locator('#stopBtn')).toBeVisible();
+  // Abandon : rien n'est enregistré, retour au choix, plus de « Reprendre »
+  await page.click('#stopBtn');
+  await expect(page.locator('.sheetBg.open .stopSheet')).toBeVisible();
+  await page.locator('.sheetBg.open .stopSheet [data-s="continuer"]').click();
+  await expect(page.locator('#vTimer')).toBeVisible();
+  await page.click('#stopBtn');
+  await page.locator('.sheetBg.open .stopSheet [data-s="jeter"]').click();
+  await expect(page.locator('#vChoose')).toBeVisible();
+  await expect(page.locator('#tTimer')).toBeHidden();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pdc-hist') || '[]').length)).toBe(0);
+  // Enregistrer : le bilan s'ouvre avec la durée réellement faite
+  await page.click('#tPlan');
+  await page.locator('#vPlan .row').nth(6).click();
+  await page.click('#stopBtn');
+  await page.locator('.sheetBg.open .stopSheet [data-s="garder"]').click();
+  await expect(page.locator('#doneTitre')).toContainText('Séance arrêtée');
+  await expect(page.locator('#stopBtn')).toBeHidden();
+  await page.click('#bilanSave');
+  const h = await page.evaluate(() => JSON.parse(localStorage.getItem('pdc-hist') || '[]'));
+  expect(h.length).toBe(1);
+  const total = await page.evaluate(() => TOTAL);
+  expect(h[0].dur).toBeGreaterThan(0);
+  expect(h[0].dur).toBeLessThan(total);
+});

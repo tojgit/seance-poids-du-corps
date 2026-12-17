@@ -225,9 +225,43 @@ function finish(){
   beep(990,.5,.3);vib([300,100,300,100,500]);setTimeout(()=>playVoice("_done","Séance terminée, bravo"),700);
   closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");
   pendingSess={theme:curTheme,level:curLevel,dur:TOTAL,ex:cur.circuit.map(k=>EX[k].name),keys:cur.circuit.slice()};
+  $("doneTitre").textContent="Séance terminée 💪";$("stopBtn").classList.add("hidden");
   bilanReset();
 }
-function reset(){finished=false;idx=0;left=steps[0].dur;lastWhole=null;$("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");render();}
+// Arrêt avant la fin : temps réellement fait et exercices du circuit déjà commencés
+function tempsFait(){return steps.slice(0,idx).reduce((t,s)=>t+(s.dur||0),0)+Math.max(0,(steps[idx].dur||0)-(left||0));}
+function arreterSeance(){
+  const avant=running;pause();
+  const fait=tempsFait(),min=Math.round(fait/60);
+  const fond=document.createElement("div");fond.className="sheetBg";
+  fond.innerHTML=`<div class="sheet stopSheet" role="dialog" aria-label="Arrêter la séance">
+    <h3>Arrêter la séance ?</h3><p>Tu en es à ${min} min, étape ${idx+1}/${steps.length}.</p>
+    <div class="stopCh">
+      ${fait>=60?`<button data-s="garder">Terminer et enregistrer<small>Les ${min} min faites vont dans ton historique</small></button>`:""}
+      <button data-s="jeter">Arrêter sans enregistrer<small>Rien n'est gardé, retour au choix de séance</small></button>
+      <button data-s="continuer">Continuer la séance</button>
+    </div></div>`;
+  const fin=()=>{fond.classList.remove("open");setTimeout(()=>fond.remove(),250);};
+  fond.onclick=ev=>{
+    const b=ev.target.closest("[data-s]");
+    if(ev.target===fond||(b&&b.dataset.s==="continuer")){fin();if(avant)start();return;}
+    if(!b)return;fin();
+    if(b.dataset.s==="garder")terminerTot(fait);
+    else{lancee=false;reset();show("choose");showToast("Séance arrêtée");}
+  };
+  document.body.appendChild(fond);requestAnimationFrame(()=>fond.classList.add("open"));
+}
+function terminerTot(fait){
+  const vus=new Set(steps.slice(0,idx+1).map(s=>s.ex).filter(k=>k&&cur.circuit.includes(k)));
+  const keys=cur.circuit.filter(k=>vus.has(k));
+  pause();finished=true;closeSheet();
+  $("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");$("stopBtn").classList.add("hidden");
+  $("doneTitre").textContent=`Séance arrêtée · ${Math.round(fait/60)} min`;
+  pendingSess={theme:curTheme,level:curLevel,dur:Math.round(fait),ex:keys.map(k=>EX[k].name),keys};
+  bilanReset();
+}
+$("stopBtn").onclick=arreterSeance;
+function reset(){finished=false;idx=0;left=steps[0].dur;lastWhole=null;$("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");$("stopBtn").classList.remove("hidden");render();}
 function go(i){if(finished)reset();idx=Math.max(0,Math.min(steps.length-1,i));left=steps[idx].dur;lastWhole=null;render();}
 
 try{const o=JSON.parse(localStorage.getItem("pdc-opts")||"{}");["optSound","optVib","optVoice","optBreath"].forEach(id=>{if(typeof o[id]==="boolean")$(id).checked=o[id];});}catch(e){logErr("stockage",e)}
