@@ -59,6 +59,7 @@ $("bilanHist").onclick=openHist;
 $("histBack").onclick=()=>show("choose");
 function openHist(){
   ["vChoose","vTimer","vPlan","vStats"].forEach(id=>$(id).classList.add("hidden"));
+  document.documentElement.dataset.vue="hist";
   $("vHist").classList.remove("hidden");
   renderHist();window.scrollTo(0,0);
 }

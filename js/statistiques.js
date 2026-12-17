@@ -1,90 +1,165 @@
-// Statistiques — découpé depuis index.html (ordre de chargement : voir index.html)
-const ST={period:90,theme:"all",mode:"evo",metric:"min"};
+// Statistiques (1.10.0) : en-tête « Mes stats », filtres compacts, chiffres clés,
+// puis des volets dépliables : régularité, semaines + objectif, parties du corps, ressenti, records.
+const ST={period:90,theme:"all"};
 const PERIODS=[[30,"1 mois"],[60,"2 mois"],[90,"3 mois"],[180,"6 mois"],[365,"1 an"],[0,"Tout"]];
+const RADAR_ZONES=["Pectoraux","Épaules","Bras","Dos","Abdos","Fessiers","Cuisses","Mollets","Cardio","Mobilité & étirements"];
+// Thème à proposer pour rééquilibrer une zone peu travaillée
+const ZONE_THEME={"Pectoraux":"haut","Épaules":"haut","Bras":"haut","Dos":"haut","Abdos":"abdos","Fessiers":"bas","Cuisses":"bas","Mollets":"bas","Cardio":"cardio","Mobilité & étirements":"stretch"};
+const JOUR=86400000;
+let stOuverts=null;
+
 function keysOf(e){return (e.keys||(e.ex||[]).map(n=>Object.keys(EX).find(k=>EX[k].name===n))).filter(k=>k&&EX[k]);}
 function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function dayStart(d){const x=new Date(d);x.setHours(0,0,0,0);return x;}
+function duTheme(e){return ST.theme==="all"||e.theme===ST.theme;}
 function statsEntries(){
-  const cut=ST.period?Date.now()-ST.period*86400000:0;
-  return histLocal().filter(e=>new Date(e.date).getTime()>=cut&&(ST.theme==="all"||e.theme===ST.theme));
+  const cut=ST.period?Date.now()-ST.period*JOUR:0;
+  return histLocal().filter(e=>new Date(e.date).getTime()>=cut&&duTheme(e));
 }
-function renderStats(){
-  $("stPeriod").innerHTML=PERIODS.map(([d,n])=>`<button data-p="${d}" class="${ST.period===d?"on":""}">${n}</button>`).join("");
-  $("stTheme").innerHTML=`<button data-t="all" class="${ST.theme==="all"?"on":""}">Tous les thèmes</button>`+Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" class="${ST.theme===k?"on":""}">${t.name}</button>`).join("");
-  $("stMode").innerHTML=[["evo","Évolution"],["zone","Parties du corps"]].map(([k,n])=>`<button data-m="${k}" class="${ST.mode===k?"on":""}">${n}</button>`).join("");
-  $("stMetric").innerHTML=ST.mode==="evo"?[["min","Minutes"],["count","Séances"]].map(([k,n])=>`<button data-x="${k}" class="${ST.metric===k?"on":""}">${n}</button>`).join(""):"";
-  const list=statsEntries();
-  const total=Math.round(list.reduce((t,e)=>t+(e.dur||0),0)/60);
-  $("stNote").textContent=list.length?`${list.length} séance${list.length>1?"s":""} · ${total} min sur la période.`:"Aucune séance sur cette période.";
-  if(!list.length){$("stChart").innerHTML="<p class='note'>Pas encore de données à afficher.</p>";return;}
-  if(ST.mode==="zone")renderZones(list);else renderEvo(list);
+function statsPrecedentes(){
+  if(!ST.period)return null;
+  const now=Date.now(),P=ST.period*JOUR;
+  return histLocal().filter(e=>{const t=new Date(e.date).getTime();return t>=now-2*P&&t<now-P&&duTheme(e);});
 }
-const ZCOL={"Pectoraux":"#ef5350","Épaules":"#ff8a65","Bras":"#ffca28","Dos":"#66bb6a","Abdos":"#26c6da","Fessiers":"#ec407a","Cuisses":"#42a5f5","Mollets":"#7e57c2","Cardio":"#b0bec5","Mobilité & étirements":"#9ccc65","Autre":"#8a8e98"};
-function renderEvo(list){
-  const start=weekStart(ST.period?Date.now()-ST.period*86400000:Math.min(...list.map(e=>new Date(e.date).getTime())));
-  const end=weekStart(Date.now());
-  const bins=[];for(let d=new Date(start);d<=end;d.setDate(d.getDate()+7))bins.push(new Date(d));
-  const byBin=bins.map(()=>({}));
-  const seen=new Set();
-  list.forEach(e=>{
-    const i=bins.findIndex(b=>b.getTime()===weekStart(e.date).getTime());if(i<0)return;
-    if(ST.metric==="count"){byBin[i]["_"]=(byBin[i]["_"]||0)+1;seen.add("_");return;}
-    const ks=keysOf(e);if(!ks.length)return;
-    const per=(e.dur||0)/60/ks.length;
-    ks.forEach(k=>{const z=zoneOf(k);byBin[i][z]=(byBin[i][z]||0)+per;seen.add(z);});
-  });
-  const totals=byBin.map(o=>Object.values(o).reduce((t,v)=>t+v,0));
-  const max=Math.max(1,...totals);
-  const W=320,H=180,pad=24,bw=(W-pad*2)/bins.length;
-  const bars=byBin.map((o,i)=>{
-    let y=H-pad;
-    return Object.entries(o).map(([z,v])=>{
-      const h=(v/max)*(H-pad-10);y-=h;
-      const col=z==="_"?"var(--warm)":(ZCOL[z]||ZCOL.Autre);
-      return `<rect x="${(pad+i*bw+bw*0.15).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${h.toFixed(1)}" fill="${col}"><title>${bins[i].toLocaleDateString("fr-FR")} · ${z==="_"?"":esc(z)+" · "}${Math.round(v*10)/10}${ST.metric==="min"?" min":""}</title></rect>`;
-    }).join("");
-  }).join("");
-  const step=Math.max(1,Math.ceil(bins.length/5));
-  const labels=bins.map((b,i)=>i%step===0?`<text x="${(pad+i*bw+bw/2).toFixed(1)}" y="${H-6}" font-size="9" text-anchor="middle" class="rmut">${b.getDate()}/${b.getMonth()+1}</text>`:"").join("");
-  const legend=ST.metric==="min"?[...seen].sort().map(z=>`<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;border-radius:3px;background:${ZCOL[z]||ZCOL.Autre};display:inline-block"></i>${esc(z)}</span>`).join(""):"";
-  $("stChart").innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:4px">${ST.metric==="min"?"Minutes par semaine, par zone du corps":"Séances par semaine"} (max ${Math.round(max*10)/10})</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${bars}${labels}</svg><div style="display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;color:var(--mut);margin-top:6px">${legend}</div>`;
-}
-const RADAR_ZONES=["Pectoraux","Épaules","Bras","Dos","Abdos","Fessiers","Cuisses","Mollets","Cardio","Mobilité & étirements"];
 function zoneMinutes(list){
   const z={};RADAR_ZONES.forEach(n=>z[n]=0);
   list.forEach(e=>{const ks=keysOf(e);if(!ks.length)return;const per=(e.dur||0)/60/ks.length;ks.forEach(k=>{const n=zoneOf(k);if(n in z)z[n]+=per;});});
   return z;
 }
-function renderZones(list){
-  const now=Date.now(),P=ST.period*86400000;
-  const cur=zoneMinutes(list);
-  const prevList=ST.period?histLocal().filter(e=>{const t=new Date(e.date).getTime();return t>=now-2*P&&t<now-P&&(ST.theme==="all"||e.theme===ST.theme);}):[];
-  const prev=zoneMinutes(prevList);
-  const max=Math.max(1,...RADAR_ZONES.map(n=>Math.max(cur[n],prev[n])));
-  const C=150,R=105,n=RADAR_ZONES.length;
-  const pt=(i,v)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const r=R*v/max;return [C+r*Math.cos(ang),C+r*Math.sin(ang)];};
-  const poly=vals=>vals.map((v,i)=>pt(i,v).map(x=>x.toFixed(1)).join(",")).join(" ");
-  const rings=[0.25,0.5,0.75,1].map(f=>`<polygon points="${RADAR_ZONES.map((_,i)=>pt(i,max*f).map(x=>x.toFixed(1)).join(",")).join(" ")}" fill="none" class="rgrid" stroke-width="1"/>`).join("");
-  const axes=RADAR_ZONES.map((_,i)=>{const [x,y]=pt(i,max);return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rgrid"/>`;}).join("");
-  const labels=RADAR_ZONES.map((name,i)=>{const ang=-Math.PI/2+i*2*Math.PI/n;const x=C+(R+22)*Math.cos(ang),y=C+(R+22)*Math.sin(ang);const anchor=Math.abs(Math.cos(ang))<0.2?"middle":(Math.cos(ang)>0?"start":"end");return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="10" class="rlab" text-anchor="${anchor}">${esc(name.replace(" & étirements",""))}</text>`;}).join("");
-  const curPts=RADAR_ZONES.map(k=>cur[k]);
-  const prevPts=RADAR_ZONES.map(k=>prev[k]);
-  const prevLayer=ST.period?`<polygon points="${poly(prevPts)}" fill="none" class="rprev"/>`:"";
-  const curLayer=`<polygon points="${poly(curPts)}" fill="var(--warm)" fill-opacity=".35" stroke="var(--warm)" stroke-width="2"/>`;
-  const legend=ST.period?`<div style="font-size:12px;color:var(--mut);display:flex;gap:14px;justify-content:center;margin-top:4px"><span><b style="color:var(--warm)">■</b> Période choisie</span><span><b style="color:#8a8e98">- - -</b> Période précédente</span></div>`:"";
-  const total=curPts.reduce((t,v)=>t+v,0)||1;
-  const top=RADAR_ZONES.map((k,i)=>[k,cur[k]]).sort((x,y)=>y[1]-x[1]).filter(x=>x[1]>0).slice(0,3).map(([k,v])=>`${esc(k)} (${Math.round(v/total*100)} %)`).join(" · ");
-  $("stChart").innerHTML=`<svg viewBox="-40 0 380 300" width="100%" style="display:block;max-width:400px;margin:0 auto">${rings}${axes}${prevLayer}${curLayer}${labels}</svg>${legend}<p class="note" style="text-align:center">Zones les plus travaillées : ${top||"–"}</p><p class="note" style="font-size:11px">Temps estimé : réparti à parts égales entre les exercices d'une séance.</p>`;
+function minutes(list){return Math.round(list.reduce((t,e)=>t+(e.dur||0),0)/60);}
+function objectif(){const v=+localStorage.getItem("pdc-objectif");return v>0?v:90;}
+const pl=(n,mot)=>`${n} ${mot}${n>1?"s":""}`;
+const nombre=n=>String(Math.round(n*10)/10).replace(".",",");
+const dateCourte=d=>new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+
+// Semaines consécutives avec au moins une séance, jusqu'à cette semaine (ou la précédente si celle-ci est encore vide)
+function serie(){
+  const sem=new Set(histLocal().filter(duTheme).map(e=>weekStart(e.date).getTime()));
+  let w=weekStart(Date.now());
+  if(!sem.has(w.getTime()))w.setDate(w.getDate()-7);
+  let n=0;while(sem.has(w.getTime())){n++;w.setDate(w.getDate()-7);}
+  return n;
 }
-$("stPeriod").onclick=ev=>{const b=ev.target.closest("[data-p]");if(b){ST.period=+b.dataset.p;renderStats();}};
-$("stTheme").onclick=ev=>{const b=ev.target.closest("[data-t]");if(b){ST.theme=b.dataset.t;renderStats();}};
-$("stMode").onclick=ev=>{const m=ev.target.closest("[data-m]");if(m){ST.mode=m.dataset.m;renderStats();}};
-$("stMetric").onclick=ev=>{const x=ev.target.closest("[data-x]");if(x){ST.metric=x.dataset.x;renderStats();}};
+function delta(cur,prev,pct){
+  if(prev==null)return "";
+  if(pct&&!prev)return "";const d=pct?Math.round((cur-prev)/prev*100):cur-prev;
+  if(d===0)return `<i class="eg">=</i>`;
+  return `<i class="${d>0?"up":"down"}">${d>0?"▲ +":"▼ "}${d}${pct?" %":""}</i>`;
+}
+
+function renderStats(){
+  $("stPeriod").innerHTML=PERIODS.map(([d,n])=>`<option value="${d}"${ST.period===d?" selected":""}>${n}</option>`).join("");
+  $("stTheme").innerHTML=`<option value="all">Tous les thèmes</option>`+Object.entries(THEMES).map(([k,t])=>`<option value="${k}"${ST.theme===k?" selected":""}>${esc(t.name)}</option>`).join("");
+  const list=statsEntries(),prev=statsPrecedentes();
+  const eff=list.filter(e=>e.effort);const effMoy=eff.length?eff.reduce((t,e)=>t+e.effort,0)/eff.length:null;
+  const s=serie();
+  $("stKpi").innerHTML=[
+    [list.length,pl(list.length,"séance").replace(/^\d+ /,""),delta(list.length,prev&&prev.length,false)],
+    [minutes(list),"minutes",delta(minutes(list),prev&&minutes(prev),true)],
+    [s,s>1?"semaines d'affilée":"semaine d'affilée","",s?"chaud":""],
+    [effMoy==null?"–":nombre(effMoy),"effort /5",""]
+  ].map(([v,l,d,c])=>`<div class="stK ${c||""}"><b>${v}</b><small>${l}</small>${d||""}</div>`).join("");
+  $("stNote").textContent=list.length?"":"Aucune séance sur cette période.";
+  if(!list.length){$("stVolets").innerHTML="";return;}
+  const V=[voletRegularite(list),voletSemaines(list),voletZones(list),voletRessenti(list),voletRecords(list)];
+  // Garde ouverts les volets ouverts à l'écran (l'événement « toggle » arrive après coup)
+  const affiches=$("stVolets").querySelectorAll("details");
+  if(affiches.length)stOuverts=new Set([...affiches].filter(d=>d.open).map(d=>d.dataset.v));
+  if(!stOuverts)stOuverts=new Set(["reg"]);
+  $("stVolets").innerHTML=V.map(v=>`<details class="regCarte stV" data-v="${v.id}"${stOuverts.has(v.id)?" open":""}><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24">${v.ico}</svg></span><span class="regTxt"><b>${v.titre}</b><small>${v.resume}</small></span><span class="regChev" aria-hidden="true"></span></summary><div class="regCorps">${v.corps}</div></details>`).join("");
+  $("stVolets").querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{d.open?stOuverts.add(d.dataset.v):stOuverts.delete(d.dataset.v);}));
+  const o=$("stObjectif");if(o)o.onchange=()=>{try{localStorage.setItem("pdc-objectif",o.value)}catch(e){logErr("stockage",e)}renderStats();};
+}
+
+function voletRegularite(list){
+  const nbSem=ST.period?Math.min(16,Math.max(5,Math.ceil(ST.period/7))):16;
+  const fin=weekStart(Date.now()),debut=new Date(fin);debut.setDate(debut.getDate()-7*(nbSem-1));
+  const parJour={};list.forEach(e=>{const k=dayStart(e.date).getTime();parJour[k]=(parJour[k]||0)+(e.dur||0)/60;});
+  const auj=dayStart(Date.now()).getTime();let actifs=0,cases="";
+  for(let w=0;w<nbSem;w++)for(let j=0;j<7;j++){
+    const d=new Date(debut);d.setDate(d.getDate()+w*7+j);const t=d.getTime(),m=parJour[t]||0;
+    if(m)actifs++;
+    const cl=t>auj?"f":!m?"v":m<20?"a":m<32?"b":"c";
+    cases+=`<i class="${cl}" style="grid-column:${w+1};grid-row:${j+1}" title="${d.toLocaleDateString("fr-FR")}${m?" · "+Math.round(m)+" min":""}"></i>`;
+  }
+  const jours=["L","M","M","J","V","S","D"].map((l,j)=>`<span style="grid-row:${j+1}">${l}</span>`).join("");
+  return {id:"reg",titre:"Régularité",ico:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    resume:`${pl(actifs,"jour")} actif${actifs>1?"s":""} sur ${nbSem} semaines`,
+    corps:`<div class="stHeat"><div class="stJours">${jours}</div><div class="stCases" style="grid-template-columns:repeat(${nbSem},1fr)">${cases}</div></div><div class="stLeg">moins <i class="v"></i><i class="a"></i><i class="b"></i><i class="c"></i> plus</div>`};
+}
+
+function voletSemaines(list){
+  const obj=objectif(),nbSem=ST.period?Math.min(16,Math.max(4,Math.ceil(ST.period/7))):16;
+  const fin=weekStart(Date.now());const sems=[];
+  for(let i=nbSem-1;i>=0;i--){const d=new Date(fin);d.setDate(d.getDate()-7*i);sems.push(d);}
+  const val=sems.map(d=>Math.round(list.filter(e=>weekStart(e.date).getTime()===d.getTime()).reduce((t,e)=>t+(e.dur||0),0)/60));
+  const max=Math.max(obj*1.15,...val,1),cette=val[val.length-1];
+  const atteint=val.filter(v=>v>=obj).length;
+  const barres=val.map((v,i)=>{const last=i===val.length-1;return `<div class="stBc"><span>${last||v===Math.max(...val)?v||"":""}</span><b class="${last?"cur":""}${v>=obj?" ok":""}" style="height:${(v/max*100).toFixed(1)}%" title="Semaine du ${sems[i].toLocaleDateString("fr-FR")} · ${v} min"></b></div>`;}).join("");
+  const opts=[30,45,60,90,120,150,180,240].map(m=>`<option value="${m}"${m===obj?" selected":""}>${m} min</option>`).join("");
+  const pas=Math.max(1,Math.ceil(nbSem/4));
+  const axe=sems.map((d,i)=>i===sems.length-1?"<span>cette sem.</span>":i%pas===0?`<span>${d.getDate()}/${d.getMonth()+1}</span>`:"").filter(Boolean).join("");
+  return {id:"sem",titre:"Semaines",ico:'<path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/>',
+    resume:`Cette semaine : <i>${cette}</i> / ${obj} min`,
+    corps:`<div class="stObj"><label>Objectif par semaine <select id="stObjectif">${opts}</select></label></div><div class="stBars">${barres}<div class="stLigne" style="bottom:${(obj/max*100).toFixed(1)}%"></div></div><div class="stAxe">${axe}</div><p class="note">Objectif atteint ${pl(atteint,"semaine")} sur ${nbSem}.</p>`};
+}
+
+function voletZones(list){
+  const z=zoneMinutes(list),tot=Object.values(z).reduce((t,v)=>t+v,0)||1;
+  const tri=RADAR_ZONES.map(n=>[n,z[n]/tot*100]).sort((a,b)=>b[1]-a[1]);
+  const max=tri[0][1]||1;
+  const bas=ST.theme==="all"?tri.slice(-2):[];
+  const lignes=tri.map(([n,p],i)=>`<div class="stZ${i<3&&p>0?" top":""}${bas.some(b=>b[0]===n)?" faible":""}"><span>${esc(n.replace(" & étirements",""))}</span><em><b style="width:${(p/max*100).toFixed(1)}%"></b></em><small>${Math.round(p)} %</small></div>`).join("");
+  let conseil="";
+  if(bas.length){const th=[...new Set(bas.map(b=>ZONE_THEME[b[0]]))].filter(k=>THEMES[k]);
+    conseil=`<div class="stConseil">À travailler : <b>${esc(bas[1][0])}</b> et <b>${esc(bas[0][0])}</b>. Essaie ${th.map(k=>"« "+esc(THEMES[k].name)+" »").join(" ou ")} cette semaine.</div>`;}
+  return {id:"zon",titre:"Parties du corps",ico:'<circle cx="12" cy="5" r="2.4"/><path d="M12 8v7M7 11h10M12 15l-4 6M12 15l4 6"/>',
+    resume:`Surtout ${esc(tri[0][0].replace(" & étirements",""))}${bas.length?" · à travailler : "+esc(bas[1][0].replace(" & étirements","")):""}`,
+    corps:lignes+conseil+`<p class="note stPetit">Temps estimé : réparti à parts égales entre les exercices d'une séance.</p>`};
+}
+
+function voletRessenti(list){
+  const a=list.filter(e=>e.effort||e.energie).sort((x,y)=>x.date.localeCompare(y.date)).slice(-12);
+  const ico='<path d="M3 12h4l3-7 4 14 3-7h4"/>';
+  if(a.length<2)return {id:"res",titre:"Ressenti",ico,resume:"Note au moins 2 séances pour voir la courbe",corps:`<p class="note">Le ressenti vient du bilan noté en fin de séance (effort, énergie, gêne).</p>`};
+  const W=320,H=110,x=i=>12+i*((W-24)/(a.length-1)),y=v=>H-12-((v-1)/4)*(H-24);
+  const ligne=(k,cl)=>`<polyline class="${cl}" points="${a.map((e,i)=>`${x(i).toFixed(1)},${y(e[k]||1).toFixed(1)}`).join(" ")}"/>`;
+  const grille=[1,3,5].map(v=>`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="g"/><text x="${W}" y="${y(v)-3}" text-anchor="end" class="rmut" font-size="9">${v}</text>`).join("");
+  const moy=(arr,k)=>arr.length?arr.reduce((t,e)=>t+(e[k]||0),0)/arr.length:0;
+  const m=Math.floor(a.length/2),dE=moy(a.slice(m),"energie")-moy(a.slice(0,m),"energie");
+  const tendance=Math.abs(dE)<0.3?"Énergie stable":dE>0?"Énergie en hausse":"Énergie en baisse";
+  return {id:"res",titre:"Ressenti",ico,resume:`${tendance} · effort moyen ${nombre(moy(a,"effort"))}/5`,
+    corps:`<svg viewBox="0 0 ${W} ${H}" width="100%" class="stRes">${grille}${ligne("effort","le")}${ligne("energie","ln")}</svg><div class="stLl"><span><b></b>Effort</span><span><b class="n"></b>Énergie</span></div><p class="note stPetit">${a.length>1?a.length+" dernières séances notées":"Dernière séance notée"}.</p>`};
+}
+
+function voletRecords(list){
+  const longue=list.reduce((b,e)=>(e.dur||0)>(b?b.dur||0:-1)?e:b,null);
+  const parSem={};list.forEach(e=>{const k=weekStart(e.date).getTime();parSem[k]=(parSem[k]||0)+1;});
+  const [semK,semN]=Object.entries(parSem).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0];
+  const fin=new Date(+semK);fin.setDate(fin.getDate()+6);
+  const parTh={};list.forEach(e=>parTh[e.theme]=(parTh[e.theme]||0)+1);
+  const [thK,thN]=Object.entries(parTh).sort((a,b)=>b[1]-a[1])[0];
+  const thNom=THEMES[thK]?THEMES[thK].name:thK;
+  const cartes=[
+    ["Plus longue",`${Math.round((longue.dur||0)/60)} min`,`${esc(THEMES[longue.theme]?THEMES[longue.theme].name:longue.theme)} · ${dateCourte(longue.date)}`],
+    ["Meilleure semaine",pl(semN,"séance"),`du ${dateCourte(+semK)} au ${dateCourte(fin)}`],
+    [ST.theme==="all"?"Thème favori":"Ce thème",esc(thNom),pl(thN,"séance")]
+  ];
+  return {id:"rec",titre:"Records",ico:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8"/>',
+    resume:`Plus longue : ${Math.round((longue.dur||0)/60)} min · meilleure semaine : ${pl(semN,"séance")}`,
+    corps:`<div class="stRec">${cartes.map(([t,v,s])=>`<div><span>${t}</span><b>${v}</b><small>${s}</small></div>`).join("")}</div>`};
+}
+
+$("stPeriod").onchange=ev=>{ST.period=+ev.target.value;renderStats();};
+$("stTheme").onchange=ev=>{ST.theme=ev.target.value;renderStats();};
 function openStats(){
-  ["vHist"].forEach(id=>$(id).classList.add("hidden"));
+  ["vChoose","vTimer","vPlan","vHist"].forEach(id=>$(id).classList.add("hidden"));
+  document.documentElement.dataset.vue="stats";
   $("vStats").classList.remove("hidden");renderStats();window.scrollTo(0,0);
 }
 $("statsBtn").onclick=openStats;
 $("statsBack").onclick=()=>{$("vStats").classList.add("hidden");openHist();};
+
 function renderHist(){
   const a=histLocal().sort((x,y)=>y.date.localeCompare(x.date));
   const mins=Math.round(a.reduce((t,e)=>t+(e.dur||0),0)/60);
