@@ -18,8 +18,8 @@ const CARTE={
   radarHauteur:460,                      // hauteur de la carte radar
   champs:["date","duree","exercices","effort"],                 // infos de la séance
   historique:["depuis","seances","minutes"],                     // infos de l'historique
-  couleurs:{fond:"#0f1115",carte:"#171a21",texte:"#ffffff",mut:"#9aa0ab",accent:"#ff5a3c",barre:"#2a2e38",radar:"rgba(255,90,60,.35)",grille:"#2a2e38"},
-  police:'"Barlow Condensed", "Arial Narrow", sans-serif'
+  couleurs:{fond:"#0f1115",carte:"#171a21",texte:"#ffffff",mut:"#9aa0ab",accent:"#ef4f3b",barre:"#2a2e38",radar:"rgba(239,79,59,.35)",grille:"#2a2e38"},
+  police:'Archivo, "Arial", sans-serif'
 };
 const LIBELLES_CHAMPS={theme:"Thème",date:"Date",duree:"Durée",exercices:"Exercices",effort:"Effort ressenti",depuis:"Depuis le",seances:"Séances",minutes:"Temps total"};
 
@@ -103,7 +103,7 @@ function rectArrondi(g,x,y,w,h,r){
 
 // Dessin de la carte : ne fait qu'appliquer CARTE
 async function dessinerCarte(r){
-  try{await document.fonts.load(`800 48px "Barlow Condensed"`);}catch(e){logErr("partage",e)}
+  try{await document.fonts.load(`800 48px Archivo`);}catch(e){logErr("partage",e)}
   const c=document.createElement("canvas");c.width=CARTE.largeur;c.height=CARTE.hauteur;
   const g=c.getContext("2d"), K=couleursAppli(), W=CARTE.largeur, H=CARTE.hauteur, M=80, RY=CARTE.rayon;
   g.fillStyle=K.fond;g.fillRect(0,0,W,H);
@@ -134,7 +134,7 @@ async function dessinerCarte(r){
         const idx=r.zones.indexOf(max), x0=M+650, xw=W-M-x0-32;
         g.fillStyle=K.mut;texteAjuste(g,"ZONE PRINCIPALE",x0,y+h/2-70,xw,24,800);
         g.fillStyle=K.texte;texteAjuste(g,RADAR_ZONES[idx].toUpperCase(),x0,y+h/2-16,xw,54,800);
-        g.fillStyle=K.accent;texteAjuste(g,`${max} min`,x0,y+h/2+40,xw,40,800);
+        g.fillStyle=K.accent;texteAjuste(g,`${Math.round(max)} min`,x0,y+h/2+40,xw,40,800);
       }
       y+=h+24;
     }
@@ -167,7 +167,7 @@ function choisirPeriode(){
     const fond=document.createElement("div");fond.className="sheetBg";
     const annee=new Date().getFullYear();
     fond.innerHTML=`<div class="sheet" role="dialog" aria-label="Historique à partager">
-      <h3 style="margin:4px 0 12px;font:800 20px 'Barlow Condensed';text-transform:uppercase;letter-spacing:.5px">Historique à partager</h3>
+      <h3 style="margin:4px 0 12px;font:800 20px Archivo;text-transform:uppercase;letter-spacing:.5px">Historique à partager</h3>
       <div class="themes">
         <button data-p="tout"><b>Tout l'historique</b><span>Depuis la première séance</span></button>
         <button data-p="annee"><b>Année ${annee}</b><span>Seulement cette année</span></button>

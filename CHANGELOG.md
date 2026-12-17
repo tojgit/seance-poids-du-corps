@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.0
+
+- Choix du thème en deux touches : la première choisit le thème, la seconde ouvre la carte en deux avec une flèche animée et fait apparaître le matériel du moment, le niveau, le résumé et « Lancer la séance ».
+- « Mon matériel » et « Exercices à exclure » passent dans le Compte (bouton en haut).
+- Minuteur : le nom de la séance est plus petit en haut de l’écran.
+- Voix : l’explication s’ouvre avec un bouton « ? » à côté de la liste, au lieu d’être écrite en dessous.
+- Nouveau look, plus « magazine de sport » : titres en Archivo très grasse et en capitales, texte en Figtree, fond blanc cassé en clair et presque noir en sombre.
+- Nouveau logo : l'anneau orange aux 3/4 et un point dans l'ouverture (noir en clair, blanc en sombre). Icônes de l'appli mises à jour.
+- Titre en deux temps : « Ta séance », puis le thème et le niveau surlignés (jaune en clair, orange en sombre), toujours en entier sous la barre du haut.
+- Cartes de thème et de niveau arrondies, avec un trait orange ; la carte choisie passe en couleur encre.
+- Boutons en pilule couleur encre : « Lancer la séance → », lecture/pause du minuteur, matériel choisi.
+- Fin de séance : les jauges du bilan retrouvent une taille normale.
+- Carte de partage : la durée de la zone principale est arrondie à la minute (elle affichait parfois des décimales).
+
 ## 1.6.1
 
 - Le logo garde l'anneau orange de l'icône de l'appli, sans fond : la figurine est noire en thème clair et blanche en thème sombre.

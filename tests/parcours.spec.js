@@ -59,7 +59,7 @@ test('mode clair : le fond passe en couleur claire', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-ui', 'light');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe('rgb(244, 244, 241)'); // #f4f4f1
+  expect(bg).toBe('rgb(250, 249, 246)'); // #faf9f6
 });
 
 test('mode sombre : le fond reste sombre', async ({ page }) => {
@@ -69,4 +69,62 @@ test('mode sombre : le fond reste sombre', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-ui', 'dark');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(bg).not.toBe('rgb(244, 244, 241)');
+});
+
+test('nouveau look : logo anneau + point, nom de la séance surligné et en entier', async ({ page }) => {
+  await page.goto('/');
+  await closeWelcome(page);
+  await expect(page.locator('#logo .lgArc')).toHaveCount(1);
+  await expect(page.locator('#logo .lgPoint')).toHaveCount(1);
+  await page.evaluate(() => document.querySelectorAll('#themes button')[1].click());
+  const nom = await page.locator('#themes button.on > b').textContent();
+  await expect(page.locator('#hTitle .titreMark')).toContainText(nom);
+  // Le titre n'est pas coupé : pas de débordement masqué
+  const coupe = await page.evaluate(() => { const h = document.getElementById('hTitle'); return h.scrollWidth > h.clientWidth + 1; });
+  expect(coupe).toBe(false);
+});
+
+test('thème en deux touches : la 2e touche ouvre la carte avec une flèche et montre matériel, niveau et lancement', async ({ page }) => {
+  await page.goto('/');
+  await closeWelcome(page);
+  await expect(page.locator('#etape2')).toBeHidden();
+  await expect(page.locator('#astuce')).toBeVisible();
+  // 1re touche sur un autre thème : il est choisi, l'étape 2 reste cachée
+  await page.evaluate(() => document.querySelector('#themes button:not(.on)').click());
+  await expect(page.locator('#themes button.on')).toHaveCount(1);
+  await expect(page.locator('#etape2')).toBeHidden();
+  // 2e touche sur le thème choisi : flèche et étape 2
+  await page.evaluate(() => document.querySelector('#themes button.on').click());
+  await expect(page.locator('#themes button.on.ouvert .thGo')).toHaveCount(1);
+  await expect(page.locator('#etape2')).toBeVisible();
+  await expect(page.locator('#goBtn')).toBeVisible();
+  await expect(page.locator('#astuce')).toBeHidden();
+  // Changer ensuite de thème garde l'étape 2 ouverte, la flèche suit
+  await page.evaluate(() => document.querySelector('#themes button:not(.on)').click());
+  await expect(page.locator('#themes button.on.ouvert')).toHaveCount(1);
+  await expect(page.locator('#etape2')).toBeVisible();
+});
+
+test('« Mon matériel » et « Exercices à exclure » sont rangés dans le Compte', async ({ page }) => {
+  await page.goto('/');
+  await closeWelcome(page);
+  await expect(page.locator('#reglages')).toBeHidden();
+  await page.evaluate(() => document.getElementById('accBtn').click());
+  await expect(page.locator('#acc')).toBeVisible();
+  await expect(page.locator('#reglages')).toBeVisible();
+  await expect(page.locator('#reglages')).toContainText('Mon matériel');
+  await expect(page.locator('#reglages')).toContainText('Exercices à exclure');
+  await page.evaluate(() => document.getElementById('accBtn').click());
+  await expect(page.locator('#reglages')).toBeHidden();
+});
+
+test('minuteur : l\'explication des voix s\'ouvre avec le « ? »', async ({ page }) => {
+  await page.goto('/');
+  await closeWelcome(page);
+  await page.evaluate(() => document.getElementById('goBtn').click());
+  await expect(page.locator('html')).toHaveAttribute('data-vue', 'timer');
+  await expect(page.locator('#voixNote')).toBeHidden();
+  await page.evaluate(() => document.getElementById('voixAide').click());
+  await expect(page.locator('#voixNote')).toBeVisible();
+  await expect(page.locator('#voixAide')).toHaveAttribute('aria-expanded', 'true');
 });

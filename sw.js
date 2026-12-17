@@ -1,5 +1,5 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE="seances-1.6.1-c2c7a12670";
+const CACHE="seances-1.7.0-0ef8d0e2f4";
 const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/exercices.js","js/historique.js","js/installation.js","js/journal.js","js/main.js","js/partage.js","js/pilates.js","js/saison.js","js/statistiques.js","js/surprise.js","js/themes.js"];
 
 // Installation : on prépare le cache, sans prendre le contrôle tout de suite.

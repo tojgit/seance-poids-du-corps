@@ -206,6 +206,7 @@ try{const o=JSON.parse(localStorage.getItem("pdc-opts")||"{}");["optSound","optV
 ["optSound","optVib","optVoice","optBreath"].forEach(id=>$(id).onchange=()=>{try{const o={};["optSound","optVib","optVoice","optBreath"].forEach(i=>o[i]=$(i).checked);localStorage.setItem("pdc-opts",JSON.stringify(o));}catch(e){logErr("stockage",e)}});
 $("voixSel").onchange=()=>{VOIX_CHOIX=$("voixSel").value;try{localStorage.setItem("pdc-voix",VOIX_CHOIX)}catch(e){logErr("stockage",e)}pickVoice();};
 $("voixTest").onclick=()=>{ensureAudio();const was=$("optVoice").checked;$("optVoice").checked=true;try{speechSynthesis.cancel()}catch(e){}say("Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre.");$("optVoice").checked=was;};
+$("voixAide").onclick=()=>{const n=$("voixNote"),ouvert=n.classList.toggle("hidden");$("voixAide").setAttribute("aria-expanded",String(!ouvert));};
 remplirVoix();
 function openSheet(){$("sheet").classList.add("open");$("howCard").scrollTop=0;}
 function closeSheet(){$("sheet").classList.remove("open");}

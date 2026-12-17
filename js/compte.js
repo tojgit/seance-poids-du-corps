@@ -174,8 +174,10 @@ function bindAcc(){
     btn.classList.toggle("on",!!sbUser);
     btn.innerHTML=sbUser?(sbUser.email||"?")[0].toUpperCase():ACC_ICON;
     btn.onclick=()=>{
+      // Le Compte regroupe aussi « Mon matériel » et « Exercices à exclure »
       if($("vChoose").classList.contains("hidden")){show("choose");$("acc").classList.remove("hidden");}
       else $("acc").classList.toggle("hidden");
+      $("reglages").classList.toggle("hidden",$("acc").classList.contains("hidden"));
     };
   }
   const el=$("acc");if(!el)return;
