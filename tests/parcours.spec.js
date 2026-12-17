@@ -142,3 +142,37 @@ test('le titre garde la même hauteur quel que soit le thème (les cartes ne bou
   });
   expect(new Set(hauteurs.map(h => Math.round(h))).size).toBe(1);
 });
+
+test('voix enregistrées : Léa et Pierre sont proposées et chaque phrase a son fichier', async ({ page }) => {
+  await page.goto('/');
+  await closeWelcome(page);
+  const opts = await page.evaluate(() => [...document.querySelectorAll('#voixSel option')].map(o => o.value));
+  expect(opts).toEqual(expect.arrayContaining(['', '@lea', '@pierre']));
+  const manquants = await page.evaluate(async () => {
+    const out = [];
+    for (const v of ['lea', 'pierre']) for (const t of phrasesConnues()) {
+      const r = await fetch(`sounds/voix/${v}/${cleVoix(t)}.mp3`, { method: 'HEAD' });
+      if (!r.ok) out.push(v + ' : ' + t);
+    }
+    return out;
+  });
+  expect(manquants).toEqual([]);
+});
+
+test('voix enregistrée choisie : les annonces jouent le fichier, sans synthèse du navigateur', async ({ page }) => {
+  await page.goto('/');
+  await closeWelcome(page);
+  await page.evaluate(() => document.getElementById('goBtn').click());
+  const r = await page.evaluate(async () => {
+    const sel = document.getElementById('voixSel'); sel.value = '@pierre'; sel.dispatchEvent(new Event('change'));
+    // attend le chargement des fichiers
+    for (let i = 0; i < 50 && !(packBuf['@pierre'] && packBuf['@pierre'][cleVoix("Change de côté")]); i++) await new Promise(r => setTimeout(r, 100));
+    let synthese = 0; const orig = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = () => { synthese++; };
+    playVoice('_side', 'Change de côté');
+    speechSynthesis.speak = orig;
+    return { synthese, charge: !!packBuf['@pierre'][cleVoix("Change de côté")], memo: localStorage.getItem('pdc-voix') };
+  });
+  expect(r.charge).toBe(true);
+  expect(r.synthese).toBe(0);
+  expect(r.memo).toBe('@pierre');
+});
