@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1
+
+- « Reprendre » quitte la barre du haut : un grand bouton orange apparaît juste sous « Ta séance » quand une séance est en cours, avec le thème, l’étape et le temps restant.
+
 ## 1.11.0
 
 - Partage : trois nouvelles images au choix, on swipe de l’une à l’autre (ou on touche les points) puis « Partager cette image ». Affiche (fond encre, durée en très gros, les 7 jours de la semaine), Carnet (clair, titre surligné, 3 chiffres, zones travaillées), Orange (numéro de séance, durée géante). L’appli retient le dernier style choisi.
