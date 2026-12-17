@@ -128,3 +128,17 @@ test('minuteur : l\'explication des voix s\'ouvre avec le « ? »', async ({ pag
   await expect(page.locator('#voixNote')).toBeVisible();
   await expect(page.locator('#voixAide')).toHaveAttribute('aria-expanded', 'true');
 });
+
+test('le titre garde la même hauteur quel que soit le thème (les cartes ne bougent pas)', async ({ page }) => {
+  await page.goto('/');
+  await closeWelcome(page);
+  const hauteurs = await page.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('#themes button').forEach((_, i) => {
+      document.querySelectorAll('#themes button')[i].click();
+      out.push(document.getElementById('themes').getBoundingClientRect().top);
+    });
+    return out;
+  });
+  expect(new Set(hauteurs.map(h => Math.round(h))).size).toBe(1);
+});
