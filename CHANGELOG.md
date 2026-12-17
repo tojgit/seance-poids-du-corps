@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0
+
+- Deux nouvelles voix enregistrées dans l’appli : Léa et Pierre. Elles marchent sur tous les téléphones et tous les navigateurs, même hors connexion, et disent tout : noms des exercices, consignes de souffle, rappels, annonces. À choisir dans la liste des voix du minuteur, à tester avec « Tester la voix ».
+- La liste des voix range à part les « Voix du téléphone » ; l’aide « ? » explique d’où elles viennent.
+- Voix créées avec Piper à partir de modèles libres (SIWIS, CC BY 4.0 ; UPMC, CC BY-SA 4.0).
+
 ## 1.7.3
 
 - Compte : on voit tout de suite si on est connecté. Déconnecté : contour en pointillés et petite pastille grise. Connecté : contour orange et pastille verte.

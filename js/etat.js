@@ -105,14 +105,38 @@ function noteVoix(v){
   return n;
 }
 function voixFr(){try{return speechSynthesis.getVoices().filter(v=>noteVoix(v)>=0).sort((a,b)=>noteVoix(b)-noteVoix(a));}catch(e){return [];}}
+// Voix enregistrées (fichiers audio intégrés, marchent sur tous les téléphones et hors connexion).
+// Chaque phrase a son fichier sounds/voix/<voix>/<clé>.mp3, la clé étant calculée à partir du texte (cleVoix).
+// Pour ajouter une phrase : la prononcer avec say()/playVoice(), puis relancer scripts/voix (voir generer.py).
+const VOIX_PACKS={"@lea":{nom:"lea",lib:"Léa (voix enregistrée)"},"@pierre":{nom:"pierre",lib:"Pierre (voix enregistrée)"}};
+const PHRASES_FIXES=["C'est parti","Change de côté","Séance terminée, bravo","Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre."];
+function cleVoix(t){let h=5381;t=String(t).trim();for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36);}
+const packBuf={};const packCharge={};
+function phrasesConnues(){
+  const s=new Set(PHRASES_FIXES);
+  Object.keys(EX).forEach(k=>{s.add(spoken(k));if(EX[k].souffle)s.add(EX[k].souffle);});
+  if(typeof RAPPELS_SOUFFLE!=="undefined")RAPPELS_SOUFFLE.forEach(t=>s.add(t));
+  return [...s];
+}
+function chargerPack(id){
+  const P=VOIX_PACKS[id];if(!P||!actx||packCharge[id])return;packCharge[id]=true;packBuf[id]=packBuf[id]||{};
+  phrasesConnues().forEach(t=>{const k=cleVoix(t);
+    fetch(`sounds/voix/${P.nom}/${k}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(ab=>actx.decodeAudioData(ab,b=>{packBuf[id][k]=b},()=>{})).catch(()=>{});
+  });
+}
+function jouerPack(t){
+  const B=packBuf[VOIX_CHOIX],b=B&&B[cleVoix(t)];if(!b||!actx)return false;
+  try{const src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start();return true;}catch(e){logErr("app",e);return false;}
+}
 function pickVoice(){
-  try{const v=voixFr();frVoice=(VOIX_CHOIX&&v.find(x=>x.name===VOIX_CHOIX))||v[0]||null;remplirVoix();}catch(e){logErr("app",e)}
+  try{const v=voixFr();frVoice=(VOIX_CHOIX&&v.find(x=>x.name===VOIX_CHOIX))||v[0]||null;remplirVoix();if(VOIX_PACKS[VOIX_CHOIX])chargerPack(VOIX_CHOIX);}catch(e){logErr("app",e)}
 }
 function remplirVoix(){
   const sel=$("voixSel");if(!sel)return;
   const v=voixFr();
-  sel.innerHTML=`<option value="">Voix de l'appli (conseillée)</option>`+v.map(x=>`<option value="${x.name.replace(/"/g,"&quot;")}">${x.name.replace(/</g,"&lt;")}</option>`).join("");
-  sel.value=VOIX_CHOIX&&v.some(x=>x.name===VOIX_CHOIX)?VOIX_CHOIX:"";
+  sel.innerHTML=`<option value="">Voix de l'appli (conseillée)</option>`+Object.entries(VOIX_PACKS).map(([id,P])=>`<option value="${id}">${P.lib}</option>`).join("")
+    +(v.length?`<optgroup label="Voix du téléphone">`+v.map(x=>`<option value="${x.name.replace(/"/g,"&quot;")}">${x.name.replace(/</g,"&lt;")}</option>`).join("")+`</optgroup>`:"");
+  sel.value=VOIX_PACKS[VOIX_CHOIX]||(VOIX_CHOIX&&v.some(x=>x.name===VOIX_CHOIX))?VOIX_CHOIX:"";
 }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){logErr("app",e)}
 // Voix enregistrée (lue comme les bips, marche partout) + secours : synthèse vocale du navigateur
@@ -121,6 +145,7 @@ const vbuf={};let vLoaded=false;
 function ensureAudio(){
   if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){logErr("app",e)}}
   if(actx&&actx.state==="suspended")actx.resume().catch(()=>{});
+  if(actx&&VOIX_PACKS[VOIX_CHOIX])chargerPack(VOIX_CHOIX);
   if(actx&&!vLoaded){vLoaded=true;
     VOICE_KEYS.forEach(k=>{
       fetch("sounds/"+k+".mp3").then(r=>r.arrayBuffer()).then(ab=>actx.decodeAudioData(ab,b=>{vbuf[k]=b},()=>{})).catch(()=>{});
@@ -129,11 +154,14 @@ function ensureAudio(){
 }
 function playVoice(key,text){
   if(!$("optVoice").checked)return;
+  if(VOIX_PACKS[VOIX_CHOIX]&&jouerPack(text))return;
   if(!VOIX_CHOIX&&actx&&vbuf[key]){try{const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1;src.buffer=vbuf[key];src.connect(g).connect(actx.destination);src.start();return;}catch(e){logErr("app",e)}}
   say(text);
 }
 function say(t){
-  if(!$("optVoice").checked||!("speechSynthesis" in window))return;
+  if(!$("optVoice").checked)return;
+  if(VOIX_PACKS[VOIX_CHOIX]&&jouerPack(t))return;
+  if(!("speechSynthesis" in window))return;
   try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1;u.pitch=1;if(frVoice){u.voice=frVoice;u.lang=frVoice.lang;}speechSynthesis.speak(u);}catch(e){logErr("app",e)}
 }
 const spoken=k=>EX[k].name.replace(/\(.*?\)/g,"").replace(/\bKB\b/,"kettlebell").trim();
@@ -204,8 +232,18 @@ function go(i){if(finished)reset();idx=Math.max(0,Math.min(steps.length-1,i));le
 
 try{const o=JSON.parse(localStorage.getItem("pdc-opts")||"{}");["optSound","optVib","optVoice","optBreath"].forEach(id=>{if(typeof o[id]==="boolean")$(id).checked=o[id];});}catch(e){logErr("stockage",e)}
 ["optSound","optVib","optVoice","optBreath"].forEach(id=>$(id).onchange=()=>{try{const o={};["optSound","optVib","optVoice","optBreath"].forEach(i=>o[i]=$(i).checked);localStorage.setItem("pdc-opts",JSON.stringify(o));}catch(e){logErr("stockage",e)}});
-$("voixSel").onchange=()=>{VOIX_CHOIX=$("voixSel").value;try{localStorage.setItem("pdc-voix",VOIX_CHOIX)}catch(e){logErr("stockage",e)}pickVoice();};
-$("voixTest").onclick=()=>{ensureAudio();const was=$("optVoice").checked;$("optVoice").checked=true;try{speechSynthesis.cancel()}catch(e){}say("Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre.");$("optVoice").checked=was;};
+$("voixSel").onchange=()=>{VOIX_CHOIX=$("voixSel").value;try{localStorage.setItem("pdc-voix",VOIX_CHOIX)}catch(e){logErr("stockage",e)}ensureAudio();pickVoice();};
+const PHRASE_TEST="Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre.";
+$("voixTest").onclick=async()=>{
+  ensureAudio();const was=$("optVoice").checked;$("optVoice").checked=true;try{speechSynthesis.cancel()}catch(e){}
+  const P=VOIX_PACKS[VOIX_CHOIX];
+  // Voix enregistrée pas encore chargée : on charge la phrase de test tout de suite
+  if(P&&actx&&!(packBuf[VOIX_CHOIX]||{})[cleVoix(PHRASE_TEST)]){
+    try{const ab=await (await fetch(`sounds/voix/${P.nom}/${cleVoix(PHRASE_TEST)}.mp3`)).arrayBuffer();
+      const b=await new Promise((ok,ko)=>actx.decodeAudioData(ab,ok,ko));(packBuf[VOIX_CHOIX]=packBuf[VOIX_CHOIX]||{})[cleVoix(PHRASE_TEST)]=b;}catch(e){logErr("voix",e)}
+  }
+  say(PHRASE_TEST);$("optVoice").checked=was;
+};
 $("voixAide").onclick=()=>{const n=$("voixNote"),ouvert=n.classList.toggle("hidden");$("voixAide").setAttribute("aria-expanded",String(!ouvert));};
 remplirVoix();
 function openSheet(){$("sheet").classList.add("open");$("howCard").scrollTop=0;}
