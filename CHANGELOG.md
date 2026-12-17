@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- Nouveau logo en haut à gauche (anneau de progression et figurine).
+- Surprise : cinq touches rapides sur le logo font surgir le « coach caché ». Il enchaîne des jumping jacks, et chaque touche sur lui déclenche une pompe, comptée, avec une phrase d'encouragement.
+
 ## 1.5.3
 
 - Liens vers le Carnet du Tiroir des Habitudes : dans la page Compte, et un article sur la respiration depuis le détail d'une séance de Pilates.
