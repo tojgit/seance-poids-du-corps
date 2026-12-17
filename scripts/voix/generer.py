@@ -3,7 +3,9 @@
 Voix (modèles libres, https://huggingface.co/rhasspy/piper-voices) :
   lea    : fr_FR-siwis-medium (SIWIS, CC BY 4.0) ; mots anglais : en_US-kristin-medium (LibriVox, domaine public)
   pierre : fr_FR-upmc-medium, locuteur « pierre » (UPMC, CC BY-SA 4.0) ; mots anglais : en_US-joe-medium (CC0)
-Les mots anglais (liste ANGLAIS) sont dits par la voix anglaise du même genre, le reste par la voix française.
+Par défaut (choix de Thomas, 17/12) tout est dit par la voix française ; les mots anglais sont écrits
+« à la française » (PRONONCE) pour être bien compris. Option : MODE_ANGLAIS = True fait dire les mots
+anglais (liste ANGLAIS) par la voix anglaise du même genre (essai publié en 1.8.1, puis abandonné).
 
 Usage :
   pip install piper-tts
@@ -28,7 +30,26 @@ ANGLAIS = ["Jumping jacks", "Mountain climbers", "Russian twist", "Goblet squat"
            "Swing", "kettlebell", "Rowing", "Curl", "Teaser", "Dips"]
 TAUX = 24000
 
+# Interrupteur : False = tout en voix française ; True = mots anglais dits par une voix anglaise
+MODE_ANGLAIS = False
+
+# Mode français : orthographe « à la française » des mots anglais, comme on les dit en salle de sport
+PRONONCE = {
+    "Jumping jacks": "Djompingue djacks", "Mountain climbers": "Mountaine claïmeurs", "Russian twist": "Rocheune touiste",
+    "Goblet squat": "Goblète squatte", "Hip thrust": "Hipe treuste", "Hollow hold": "Hollo holde", "Dead bug": "Dède beug",
+    "Bird dog": "Beurde dogue", "Toe taps": "Tô tapse", "Criss-cross": "Crisse crosse", "Inchworm": "Inche oueurme",
+    "Thrusters": "Trusteurs", "Superman": "Supermane", "Burpees": "Beurpize", "Swing": "Souingue",
+    "kettlebell": "kettleubel", "Rowing": "Rôwingue", "Curl": "Keurle", "Teaser": "Tizeur", "Dips": "Dipse",
+}
+
+def prononcer(t):
+    for a, b in sorted(PRONONCE.items(), key=lambda x: -len(x[0])):
+        t = re.sub(r"\b" + re.escape(a) + r"\b", b, t)
+    return t
+
 def segments(t):
+    if not MODE_ANGLAIS:
+        return [(prononcer(t), "fr")]
     motif = re.compile(r"\b(" + "|".join(re.escape(m) for m in sorted(ANGLAIS, key=len, reverse=True)) + r")\b")
     out, i = [], 0
     for m in motif.finditer(t):

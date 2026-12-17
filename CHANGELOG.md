@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.2
+
+- Léa et Pierre disent de nouveau tout en français, noms d’exercices compris, avec une prononciation à la française plus claire (Swing, Hip thrust, Burpees…).
+- Les voix anglaises restent disponibles dans le code : `MODE_ANGLAIS = True` dans `scripts/voix/generer.py`, puis régénérer avec `--tout`.
+
 ## 1.8.1
 
 - Léa et Pierre : les mots anglais des exercices (Jumping jacks, Burpees, Mountain climbers, Swing, kettlebell, Hip thrust…) sont dits par une voix anglaise du même genre, avec le bon accent ; le reste du nom reste en français.
