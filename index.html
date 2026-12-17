@@ -28,12 +28,12 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .wrap{width:100%;max-width:520px;padding:16px 16px 40px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
 h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;letter-spacing:.5px;text-transform:uppercase;line-height:1;min-width:0;flex:1 1 auto;overflow:hidden}
-#hTitle,#hTitle small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hTitle{margin:0 0 14px;overflow:visible;overflow-wrap:anywhere}
 #hTitle{min-height:44px}
 .titre{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
-#logo{flex:none;width:34px;height:34px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}
+#logo{flex:none;width:36px;height:36px;padding:0;border:0;background:none;cursor:pointer;border-radius:9px;-webkit-tap-highlight-color:transparent}
 #logo svg{width:100%;height:100%;display:block}
-#logo .lgArc{stroke:var(--acc)}
+#logo .lgArc{stroke:#ef4f3b}
 #logo .lgRail{stroke:var(--line)}
 #logo .lgFig{stroke:var(--txt)}
 #logo circle.lgFig{fill:var(--txt);stroke:none}
@@ -301,11 +301,12 @@ html[data-saison] body{background-image:radial-gradient(120% 40% at 50% -6%,var(
 <body>
 <div class="wrap">
   <header>
-    <div class="titre"><button id="logo" aria-label="Logo Séances poids du corps"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="lgRail" cx="24" cy="24" r="20" fill="none" stroke-width="4"/><path class="lgArc" d="M24 4A20 20 0 1 1 4 24" fill="none" stroke-width="4" stroke-linecap="round"/><circle class="lgFig" cx="26" cy="13" r="3.6"/><path class="lgFig" d="M25 18L22 27L29 30L27 37M22 27L18 34M24 20L31 20" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1 id="hTitle">Poids du corps<small id="hSub">Choisis ta séance</small></h1></div>
+    <div class="titre"><button id="logo" aria-label="Logo Séances poids du corps"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="lgRail" cx="24" cy="24" r="20" fill="none" stroke-width="3.4"/><path class="lgArc" d="M24 4A20 20 0 1 1 4 24" fill="none" stroke-width="3.4" stroke-linecap="round"/><circle class="lgFig" cx="26" cy="13" r="3.6"/><path class="lgFig" d="M25 18L22 27L29 30L27 37M22 27L18 34M24 20L31 20" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
     <div style="display:flex;gap:8px;align-items:center;flex:none"><button id="accBtn" class="accbtn" title="Compte" aria-label="Compte"></button>
     <div class="tabs"><button id="tChoose" class="on">Choisir</button><button id="tTimer">Minuteur</button><button id="tPlan">Détail</button></div></div>
   </header>
+  <h1 id="hTitle">Poids du corps<small id="hSub">Choisis ta séance</small></h1>
 
   <section id="vChoose">
     <div class="card acc hidden" id="acc"></div>
