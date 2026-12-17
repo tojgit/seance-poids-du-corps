@@ -423,6 +423,27 @@ html[data-vue="timer"] #hTitle small{font-size:12px;margin-top:5px}
 .voixRow .aide[aria-expanded="true"]{background:var(--ink);color:var(--onink);border-color:var(--ink)}
 .voixNote{background:var(--card);border-radius:14px;padding:10px 12px;font-size:12px;margin-top:2px;animation:rise .3s var(--ease)}
 @media (prefers-reduced-motion:reduce){.thGo,.themes button{transition:none}}
+
+/* 1.7.1 : titre plus petit et de hauteur fixe (2 lignes réservées), plus de carré bleu au toucher */
+#hTitle{font-size:clamp(17px,5.6vw,24px);line-height:1.08;min-height:calc(2.16em + 53px)}
+@media (min-width:430px){#hTitle{font-size:24px}}
+#hTitle:before{font-size:17px;line-height:1.2;margin-bottom:6px}
+#hTitle small{font-size:13px;line-height:1.2;margin-top:8px}
+html[data-vue="timer"] #hTitle{font-size:18px;min-height:calc(2.16em + 37px)}
+html[data-vue="timer"] #hTitle:before{font-size:13px;margin-bottom:3px}
+html[data-vue="timer"] #hTitle small{font-size:12px;margin-top:5px}
+*{-webkit-tap-highlight-color:transparent}
+.sum b{white-space:nowrap}
+.themes button.ouvert{padding-right:calc(28% + 10px)}
+.themes button.ouvert .thGo{width:28%}
+.themes button.ouvert>b{font-size:13.5px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.themes button.ouvert>span{display:none}
+/* Hauteur fixe des cartes de thème : ouvrir ou changer de thème ne décale rien */
+.themes button{height:120px;min-height:0}
+@media (max-width:359px){.themes button{height:152px}}
+@media (max-width:399px){.themes button.ouvert>b{font-size:12px}}
+:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 </style>
 </head>
 <body>

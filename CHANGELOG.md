@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1
+
+- Le nom de la séance en haut est plus petit, et sa place est fixe (deux lignes réservées) : changer de thème ou de niveau ne fait plus bouger les cartes en dessous. Les cartes de thème ont aussi une hauteur fixe : ouvrir un thème (flèche) ne décale plus les autres.
+- Plus de carré bleu autour des boutons qu'on touche (le contour reste visible au clavier, en orange).
+
 ## 1.7.0
 
 - Choix du thème en deux touches : la première choisit le thème, la seconde ouvre la carte en deux avec une flèche animée et fait apparaître le matériel du moment, le niveau, le résumé et « Lancer la séance ».
