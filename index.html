@@ -550,7 +550,7 @@ html[data-ui="dark"] .stCases i.a,html[data-ui="dark"] .stLeg i.a{background:#5a
 .pGo{flex:1;border:0;border-radius:999px;background:var(--ink);color:var(--onink);font:700 15px Figtree,sans-serif;padding:14px;cursor:pointer}
 @media (min-width:700px){.pSlide{flex-basis:60%}}
 /* 1.11.1 : « Reprendre » en grand sous le titre */
-.reprendre{display:flex;align-items:center;gap:14px;width:100%;margin:-30px 0 24px;padding:14px 18px 14px 14px;border:0;border-radius:20px;background:var(--orange);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(239,79,59,.32);animation:rise .4s var(--ease)}
+.reprendre{display:flex;align-items:center;gap:14px;width:100%;margin:2px 0 24px;padding:14px 18px 14px 14px;border:0;border-radius:20px;background:var(--orange);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(239,79,59,.32);animation:rise .4s var(--ease)}
 .reprendre.hidden{display:none}
 .repIco{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(255,255,255,.2);position:relative}
 .repIco:after{content:"";position:absolute;left:17px;top:13px;border-style:solid;border-width:9px 0 9px 14px;border-color:transparent transparent transparent #fff}
@@ -574,6 +574,8 @@ html[data-ui="dark"] .stCases i.a,html[data-ui="dark"] .stLeg i.a{background:#5a
 .stopSheet button[data-s="garder"] small{color:inherit;opacity:.75}
 .stopSheet button[data-s="jeter"]{color:var(--orange)}
 .stopSheet button[data-s="continuer"]{text-align:center;border:0;background:var(--seg)}
+/* 1.12.1 : le titre ne réserve plus de place vide au-dessus de « Reprendre » */
+html.enCours #hTitle{min-height:0}
 </style>
 </head>
 <body>
@@ -727,21 +729,21 @@ html[data-ui="dark"] .stCases i.a,html[data-ui="dark"] .stLeg i.a{background:#5a
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.12.0"></script>
-<script src="js/exercices.js?v=1.12.0"></script>
-<script src="js/pilates.js?v=1.12.0"></script>
-<script src="js/themes.js?v=1.12.0"></script>
-<script src="js/animations.js?v=1.12.0"></script>
-<script src="js/etat.js?v=1.12.0"></script>
-<script src="js/choix.js?v=1.12.0"></script>
-<script src="js/app.js?v=1.12.0"></script>
-<script src="js/compte.js?v=1.12.0"></script>
-<script src="js/historique.js?v=1.12.0"></script>
-<script src="js/statistiques.js?v=1.12.0"></script>
-<script src="js/saison.js?v=1.12.0"></script>
-<script src="js/installation.js?v=1.12.0"></script>
-<script src="js/partage.js?v=1.12.0"></script>
-<script src="js/main.js?v=1.12.0"></script>
-<script src="js/surprise.js?v=1.12.0"></script>
+<script src="js/journal.js?v=1.12.1"></script>
+<script src="js/exercices.js?v=1.12.1"></script>
+<script src="js/pilates.js?v=1.12.1"></script>
+<script src="js/themes.js?v=1.12.1"></script>
+<script src="js/animations.js?v=1.12.1"></script>
+<script src="js/etat.js?v=1.12.1"></script>
+<script src="js/choix.js?v=1.12.1"></script>
+<script src="js/app.js?v=1.12.1"></script>
+<script src="js/compte.js?v=1.12.1"></script>
+<script src="js/historique.js?v=1.12.1"></script>
+<script src="js/statistiques.js?v=1.12.1"></script>
+<script src="js/saison.js?v=1.12.1"></script>
+<script src="js/installation.js?v=1.12.1"></script>
+<script src="js/partage.js?v=1.12.1"></script>
+<script src="js/main.js?v=1.12.1"></script>
+<script src="js/surprise.js?v=1.12.1"></script>
 </body>
 </html>

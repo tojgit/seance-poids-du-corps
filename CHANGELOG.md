@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.1
+
+- La séance en cours est gardée dans le téléphone : si la page se recharge (glisser vers le bas, fermeture de l’onglet…), l’appli rouvre le minuteur en pause à la même étape, pendant 12 h.
+- « Reprendre ta séance » ne chevauche plus la durée quand le nom de la séance tient sur deux lignes.
+
 ## 1.12.0
 
 - Minuteur : bouton « Arrêter la séance » sous les commandes. Au choix : terminer et enregistrer le temps déjà fait (le bilan s’ouvre, avec les exercices commencés), arrêter sans rien enregistrer (retour au choix de séance), ou continuer.

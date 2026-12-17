@@ -49,6 +49,7 @@ function selHeader(){
 }
 function render(){
   const s=steps[idx],e=EX[s.ex],L=LEVELS[level];
+  sauverEnCours();
   sideDone=false;clearTimeout(flashT);$("sub").classList.remove("flash");
   document.documentElement.style.setProperty("--acc",`var(${COLORS[s.type]})`);
   $("phase").textContent=s.label+(s.round?` · Tour ${s.round}/${L.rounds}`:"");
@@ -192,6 +193,28 @@ function sideCue(){
   clearTimeout(flashT);flashT=setTimeout(()=>{el.classList.remove("flash");el.textContent=prev;},3500);
 }
 function vib(p){if($("optVib").checked&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){logErr("app",e)}}}
+// Séance en cours gardée dans le téléphone : un rechargement de page ne la fait plus perdre (12 h maximum)
+const CLE_EN_COURS="pdc-en-cours";let dernierSave=0;
+function sauverEnCours(){
+  if(!lancee||finished){effacerEnCours();return;}
+  try{localStorage.setItem(CLE_EN_COURS,JSON.stringify({v:1,cur,theme:curTheme,level:curLevel,idx,left:Math.max(0,left),t:Date.now()}));dernierSave=Date.now();}catch(e){logErr("stockage",e)}
+}
+function effacerEnCours(){try{localStorage.removeItem(CLE_EN_COURS)}catch(e){}}
+function restaurerEnCours(){
+  try{
+    const d=JSON.parse(localStorage.getItem(CLE_EN_COURS)||"null");
+    if(!d||d.v!==1||Date.now()-d.t>12*3600e3||!THEMES[d.theme]||!LEVELS[d.level]||!d.cur||!Array.isArray(d.cur.circuit))return false;
+    const cles=["circuit","warm","cool"].flatMap(k=>Array.isArray(d.cur[k])?d.cur[k]:[]);
+    if(!cles.every(k=>EX[k]))return false;
+    const st=build(d.cur,d.level);if(!st.length)return false;
+    cur=d.cur;curTheme=d.theme;curLevel=d.level;steps=st;TOTAL=totalOf(steps);
+    idx=Math.min(steps.length-1,Math.max(0,d.idx|0));
+    left=+d.left>0?Math.min(steps[idx].dur,+d.left):steps[idx].dur;
+    lancee=true;return true;
+  }catch(e){logErr("stockage",e);return false;}
+}
+window.addEventListener("pagehide",()=>{if(lancee&&!finished)sauverEnCours();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&lancee&&!finished)sauverEnCours();});
 function loop(){
   const now=performance.now(),dt=(now-lastTick)/1000;lastTick=now;
   left-=dt;
@@ -204,6 +227,7 @@ function loop(){
       const t=steps[idx].type;beep(t==="work"||t==="flow"?1100:880,.35,.3);vib(t==="work"?[200,80,200]:300);render();}
     else{finish();return;}
   }
+  if(Date.now()-dernierSave>3000)sauverEnCours();
   tickUI();
 }
 function lockScreen(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>wake=l).catch(()=>{})}catch(e){logErr("app",e)}}
@@ -216,7 +240,7 @@ function start(){
   lockScreen();
 }
 function pause(){
-  running=false;clearInterval(timer);try{speechSynthesis.cancel()}catch(e){logErr("app",e)}
+  running=false;clearInterval(timer);if(lancee&&!finished)sauverEnCours();try{speechSynthesis.cancel()}catch(e){logErr("app",e)}
   $("icoPlay").classList.remove("hidden");$("icoPause").classList.add("hidden");
   try{wake&&wake.release();wake=null}catch(e){logErr("app",e)}
 }
@@ -225,7 +249,7 @@ function finish(){
   beep(990,.5,.3);vib([300,100,300,100,500]);setTimeout(()=>playVoice("_done","Séance terminée, bravo"),700);
   closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");
   pendingSess={theme:curTheme,level:curLevel,dur:TOTAL,ex:cur.circuit.map(k=>EX[k].name),keys:cur.circuit.slice()};
-  $("doneTitre").textContent="Séance terminée 💪";$("stopBtn").classList.add("hidden");
+  $("doneTitre").textContent="Séance terminée 💪";$("stopBtn").classList.add("hidden");effacerEnCours();
   bilanReset();
 }
 // Arrêt avant la fin : temps réellement fait et exercices du circuit déjà commencés
@@ -254,7 +278,7 @@ function arreterSeance(){
 function terminerTot(fait){
   const vus=new Set(steps.slice(0,idx+1).map(s=>s.ex).filter(k=>k&&cur.circuit.includes(k)));
   const keys=cur.circuit.filter(k=>vus.has(k));
-  pause();finished=true;closeSheet();
+  pause();finished=true;closeSheet();effacerEnCours();
   $("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");$("stopBtn").classList.add("hidden");
   $("doneTitre").textContent=`Séance arrêtée · ${Math.round(fait/60)} min`;
   pendingSess={theme:curTheme,level:curLevel,dur:Math.round(fait),ex:keys.map(k=>EX[k].name),keys};
