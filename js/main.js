@@ -1,5 +1,7 @@
 // Démarrage et service worker — découpé depuis index.html (ordre de chargement : voir index.html)
+const seanceReprise=restaurerEnCours();
 choose();header();plan();render();
+if(seanceReprise){show("timer");setTimeout(()=>showToast("Séance retrouvée, là où tu en étais"),300);}
 initAuth().catch(()=>{});
 if("serviceWorker" in navigator){window.addEventListener("load",async()=>{
   try{

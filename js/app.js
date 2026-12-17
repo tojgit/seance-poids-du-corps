@@ -32,7 +32,7 @@ function show(v){
 }
 function majReprendre(){
   const v=document.documentElement.dataset.vue,on=lancee&&!finished&&(v==="choose"||v==="plan");
-  $("tTimer").classList.toggle("hidden",!on);
+  $("tTimer").classList.toggle("hidden",!on);document.documentElement.classList.toggle("enCours",on);
   if(!on)return;
   const reste=Math.max(0,Math.round(((left||0)+steps.slice(idx+1).reduce((t,s)=>t+(s.dur||0),0))/60));
   $("repInfo").textContent=`Étape ${idx+1}/${steps.length} · ≈ ${reste} min restantes`;
