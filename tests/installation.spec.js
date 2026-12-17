@@ -1,6 +1,8 @@
 const { test, expect } = require('@playwright/test');
 
 test('invitation : Installer déclenche l’invite du navigateur', async ({ page }) => {
+  // La fenêtre de bienvenue (600 ms après le chargement) repousse l'invitation : on l'écarte pour éviter la course.
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
   await page.evaluate(() => {
     const e = new Event('beforeinstallprompt');
@@ -14,6 +16,8 @@ test('invitation : Installer déclenche l’invite du navigateur', async ({ page
 });
 
 test('invitation : Plus tard masque la proposition pendant 7 jours', async ({ page }) => {
+  // La fenêtre de bienvenue (600 ms après le chargement) repousse l'invitation : on l'écarte pour éviter la course.
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
   await page.evaluate(() => {
     const e = new Event('beforeinstallprompt');
