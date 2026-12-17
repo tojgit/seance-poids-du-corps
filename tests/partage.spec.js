@@ -93,3 +93,18 @@ test('à la fin de séance, le bouton Partager n\'apparaît qu\'après un enregi
   await page.evaluate(() => $('bilanSave').click());
   await expect(page.locator('#partageFin')).toBeVisible();
 });
+
+test('les images et le texte reprennent l\'historique de la période choisie', async ({ page }) => {
+  await ouvrir(page);
+  const res = await page.evaluate(async seance => {
+    const ancienne = { ...seance, id: 's0', date: '2025-05-01T10:00:00.000Z', dur: 3600 };
+    const tout = resumeSeance(seance, [ancienne, seance], 'tout');
+    const annee = resumeSeance(seance, [seance], 'annee');
+    for (const s of CARTE.styles) { await dessinerCarte(annee, s[0]); await dessinerCarte(tout, s[0]); }
+    return { tout: texteResume(tout), annee: texteResume(annee), hiTout: infosHisto(tout).titre, hiAn: infosHisto(annee).titre };
+  }, SEANCE);
+  expect(res.tout).toContain('2 séances depuis mai 2025, 1 h 31 au total');
+  expect(res.annee).toContain('En 2026 : 1 séance, 31 min au total');
+  expect(res.hiTout).toBe('MON HISTORIQUE');
+  expect(res.hiAn).toBe('MON ANNÉE 2026');
+});
