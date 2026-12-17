@@ -17,6 +17,8 @@ async function ouvrir(page) {
   await page.evaluate(seance => {
     localStorage.clear();
     localStorage.setItem('pdc-hist', JSON.stringify([seance]));
+    // La fenêtre de bienvenue (ouverte 600 ms après le chargement) masquerait le choix de l'image
+    localStorage.setItem('pdc-welcome-reporte', String(Date.now()));
   }, SEANCE);
   await page.reload();
   await page.waitForFunction(() => document.getElementById('welcome'));
@@ -55,12 +57,32 @@ test('depuis l\'historique, « Partager » télécharge la carte en repli', asyn
     (async () => {
       await page.evaluate(() => document.querySelector('[data-share="s1"]').click());
       await page.locator('.sheetBg.open [data-p="tout"]').click();
+      await expect(page.locator('.pSheet .pSlide img')).toHaveCount(3);
+      await page.locator('.pPoints button').nth(2).click();
+      await expect(page.locator('.pNom')).toContainText('Orange');
+      await page.locator('.pSheet [data-a="oui"]').click();
     })(),
   ]);
   expect(download.suggestedFilename()).toBe('seance-2026-12-01.png');
   const chemin = await download.path();
   const octets = fs.readFileSync(chemin);
   expect(octets.slice(1, 4).toString('ascii')).toBe('PNG');
+  // Le style choisi est retenu pour la prochaine fois
+  expect(await page.evaluate(() => localStorage.getItem('pdc-carte-style'))).toBe('orange');
+});
+
+test('les 3 styles d\'image se dessinent, sans données de santé', async ({ page }) => {
+  await ouvrir(page);
+  const res = await page.evaluate(async seance => {
+    const r = resumeSeance(seance);
+    const tailles = [];
+    for (const [s] of CARTE.styles) { const b = await dessinerCarte(r, s); tailles.push(b.size); }
+    return { tailles, styles: CARTE.styles.map(x => x[0]), numero: r.numero, serie: r.serie, top: r.zonesTop };
+  }, SEANCE);
+  expect(res.styles).toEqual(['affiche', 'carnet', 'orange']);
+  res.tailles.forEach(t => expect(t).toBeGreaterThan(10000));
+  expect(res.numero).toBe(1);
+  expect(res.serie).toBe(1);
 });
 
 test('à la fin de séance, le bouton Partager n\'apparaît qu\'après un enregistrement', async ({ page }) => {
