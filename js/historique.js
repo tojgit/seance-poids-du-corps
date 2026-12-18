@@ -4,13 +4,11 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random(
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function histAll(){try{return JSON.parse(localStorage.getItem("pdc-hist")||"[]")}catch(e){logErr("stockage",e);return []}}
 function histLocal(){return histAll().filter(e=>!e.deleted);}
-// Plafonds : environ 0,5 Ko par séance, donc 4000 séances ≈ 2 Mo dans le téléphone (plus de 25 ans à 3 séances par semaine)
-const HIST_MAX=4000,SYNCED_MAX=8000,SYNC_PAGE=1000;
 const stamp=e=>e.updated_at||e.date||"";
 // Identifiants de séances connus du serveur : une séance qui a disparu du serveur a été supprimée ailleurs
 function syncedIds(){try{return new Set(JSON.parse(localStorage.getItem("pdc-synced")||"[]"))}catch(e){logErr("stockage",e);return new Set()}}
-function markSynced(ids){try{const s=syncedIds();ids.forEach(i=>s.add(i));localStorage.setItem("pdc-synced",JSON.stringify([...s].slice(-SYNCED_MAX)))}catch(e){logErr("stockage",e)}}
-function saveHistLocal(a){try{localStorage.setItem("pdc-hist",JSON.stringify(a.slice(0,HIST_MAX)))}catch(e){logErr("stockage",e)}}
+function markSynced(ids){try{const s=syncedIds();ids.forEach(i=>s.add(i));localStorage.setItem("pdc-synced",JSON.stringify([...s].slice(-2000)))}catch(e){logErr("stockage",e)}}
+function saveHistLocal(a){try{localStorage.setItem("pdc-hist",JSON.stringify(a.slice(0,500)))}catch(e){logErr("stockage",e)}}
 async function cloudUpsertSession(e){
   if(!sbUser)return false;
   try{const c=await getSB();const {error}=await c.from("seances").upsert({id:e.id,user_id:sbUser.id,data:e},{onConflict:"id"});if(error)throw error;markSynced([e.id]);return true;}
@@ -21,15 +19,8 @@ async function syncHist(){
   if(!sbUser)return;
   try{
     const c=await getSB();
-    // Lecture par pages de 1000 (plafond d'une réponse Supabase) jusqu'à la dernière : tout l'historique est lu,
-    // sinon les séances anciennes, absentes de la réponse, seraient prises pour des suppressions faites ailleurs.
-    const data=[];
-    for(let from=0;;from+=SYNC_PAGE){
-      const {data:page,error}=await c.from("seances").select("id,data").eq("user_id",sbUser.id).order("created_at",{ascending:false}).order("id").range(from,from+SYNC_PAGE-1);
-      if(error)throw error;
-      data.push(...(page||[]));
-      if(!page||page.length<SYNC_PAGE)break;
-    }
+    const {data,error}=await c.from("seances").select("id,data").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(500);
+    if(error)throw error;
     const remote=new Map((data||[]).map(r=>[r.id,r.data]));
     const known=syncedIds();
     // Séance connue du serveur mais absente : supprimée par une autre version ou un autre appareil

@@ -1,9 +1,5 @@
 # Changelog
 
-## 1.14.1
-
-- Compte : la synchronisation lit tout l’historique, par pages de 1000 séances. Avant, elle ne lisait que les 500 dernières : au-delà, les plus anciennes auraient été effacées du téléphone. Le téléphone garde maintenant jusqu’à 4000 séances (environ 2 Mo).
-
 ## 1.14.0
 
 - Compte : le volet (connexion, Mon historique, Compte et confidentialité, Mes réglages) s’ouvre tout en haut, juste sous la barre, et fait descendre « Ta séance ». Il descend et remonte en glissant à chaque touche sur le rond du compte.
