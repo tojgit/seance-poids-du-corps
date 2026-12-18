@@ -8,12 +8,16 @@ function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
 function table(d, name){ d[name] = d[name] || []; return d[name]; }
 
 function builder(name){
-  let op = "select", filters = [], payload = null, single = false;
+  let op = "select", filters = [], payload = null, single = false, plage = null;
   const match = r => filters.every(([c, v]) => r[c] === v);
   function exec(){
     const d = load(); const rows = table(d, name);
     if (op === "select") {
       let out = rows.filter(match);
+      // Comme le vrai serveur : tri created_at décroissant puis id, et 1000 lignes au plus par requête
+      out.sort((x, y) => String(y.created_at || "").localeCompare(String(x.created_at || "")) || String(x.id).localeCompare(String(y.id)));
+      const [de, a] = plage || [0, out.length - 1];
+      out = out.slice(de, Math.min(a, de + 999) + 1);
       if (single) out = out[0] || null;
       save(d); return { data: out, error: null };
     }
@@ -37,7 +41,7 @@ function builder(name){
     upsert(rows){ op = "upsert"; payload = rows; return b; },
     delete(){ op = "delete"; return b; },
     eq(c, v){ filters.push([c, v]); return b; },
-    order(){ return b; }, limit(){ return b; },
+    order(){ return b; }, limit(n){ plage = [0, n - 1]; return b; }, range(de, a){ plage = [de, a]; return b; },
     maybeSingle(){ single = true; return b; },
     then(res, rej){ return Promise.resolve(exec()).then(res, rej); }
   };

@@ -7,8 +7,23 @@ function histLocal(){return histAll().filter(e=>!e.deleted);}
 const stamp=e=>e.updated_at||e.date||"";
 // Identifiants de séances connus du serveur : une séance qui a disparu du serveur a été supprimée ailleurs
 function syncedIds(){try{return new Set(JSON.parse(localStorage.getItem("pdc-synced")||"[]"))}catch(e){logErr("stockage",e);return new Set()}}
-function markSynced(ids){try{const s=syncedIds();ids.forEach(i=>s.add(i));localStorage.setItem("pdc-synced",JSON.stringify([...s].slice(-2000)))}catch(e){logErr("stockage",e)}}
-function saveHistLocal(a){try{localStorage.setItem("pdc-hist",JSON.stringify(a.slice(0,500)))}catch(e){logErr("stockage",e)}}
+function markSynced(ids){try{const s=syncedIds();ids.forEach(i=>s.add(i));localStorage.setItem("pdc-synced",JSON.stringify([...s].slice(-20000)))}catch(e){logErr("stockage",e)}}
+// Tout l'historique est gardé (plus de limite à 500 séances : une séance fait ~300 octets)
+function saveHistLocal(a){try{localStorage.setItem("pdc-hist",JSON.stringify(a))}catch(e){logErr("stockage",e)}}
+// Lit TOUTES les séances du compte, page par page : le serveur ne renvoie qu'un nombre limité de lignes
+// par requête (1000 par défaut). Une page en erreur fait échouer toute la lecture, pour ne jamais
+// prendre pour supprimée une séance simplement non lue.
+const PAGE_SEANCES=1000;
+async function lireSeancesCompte(c){
+  const tout=[];
+  for(let de=0;;de+=PAGE_SEANCES){
+    const {data,error}=await c.from("seances").select("id,data").eq("user_id",sbUser.id)
+      .order("created_at",{ascending:false}).order("id",{ascending:true}).range(de,de+PAGE_SEANCES-1);
+    if(error)throw error;
+    const page=data||[];tout.push(...page);
+    if(page.length<PAGE_SEANCES)return tout;
+  }
+}
 async function cloudUpsertSession(e){
   if(!sbUser)return false;
   try{const c=await getSB();const {error}=await c.from("seances").upsert({id:e.id,user_id:sbUser.id,data:e},{onConflict:"id"});if(error)throw error;markSynced([e.id]);return true;}
@@ -19,9 +34,8 @@ async function syncHist(){
   if(!sbUser)return;
   try{
     const c=await getSB();
-    const {data,error}=await c.from("seances").select("id,data").eq("user_id",sbUser.id).order("created_at",{ascending:false}).limit(500);
-    if(error)throw error;
-    const remote=new Map((data||[]).map(r=>[r.id,r.data]));
+    const data=await lireSeancesCompte(c);
+    const remote=new Map(data.map(r=>[r.id,r.data]));
     const known=syncedIds();
     // Séance connue du serveur mais absente : supprimée par une autre version ou un autre appareil
     const gone=new Set([...known].filter(id=>!remote.has(id)));
