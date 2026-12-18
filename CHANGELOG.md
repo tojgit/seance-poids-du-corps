@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.0
+
+- Compte : le volet (connexion, Mon historique, Compte et confidentialité, Mes réglages) s’ouvre tout en haut, juste sous la barre, et fait descendre « Ta séance ». Il descend et remonte en glissant à chaque touche sur le rond du compte.
+
 ## 1.13.1
 
 - Choix du thème : plus de pointillés le long de la séparation entre la moitié claire et la moitié orange de la carte (la coupure se fait seulement par la couleur).

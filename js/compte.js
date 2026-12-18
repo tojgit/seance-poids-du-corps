@@ -168,6 +168,18 @@ async function deleteAccount(){
   }catch(e){alert("Suppression impossible : "+(e.message||e));}
 }
 $("privBack").onclick=()=>show("choose");
+// Volet du compte (compte, Mon matériel, Exercices à exclure) : tout en haut, il descend et repousse « Ta séance »
+function voletCompte(ouvrir){
+  const v=$("volet"),els=[$("acc"),$("reglages")];clearTimeout(v._t);v.dataset.ouvert=ouvrir?"1":"";
+  if(ouvrir){
+    els.forEach(e=>e.classList.remove("hidden"));v.setAttribute("aria-hidden","false");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add("open")));
+    window.scrollTo({top:0,behavior:"smooth"});
+  }else{
+    v.classList.remove("open");v.setAttribute("aria-hidden","true");
+    v._t=setTimeout(()=>els.forEach(e=>e.classList.add("hidden")),460);
+  }
+}
 function bindAcc(){
   const btn=$("accBtn");
   if(btn){
@@ -176,9 +188,8 @@ function bindAcc(){
     btn.innerHTML=sbUser?(sbUser.email||"?")[0].toUpperCase():ACC_ICON;
     btn.onclick=()=>{
       // Le Compte regroupe aussi « Mon matériel » et « Exercices à exclure »
-      if($("vChoose").classList.contains("hidden")){show("choose");$("acc").classList.remove("hidden");}
-      else $("acc").classList.toggle("hidden");
-      $("reglages").classList.toggle("hidden",$("acc").classList.contains("hidden"));
+      if($("vChoose").classList.contains("hidden")){show("choose");voletCompte(true);}
+      else voletCompte($("volet").dataset.ouvert!=="1");
     };
   }
   const el=$("acc");if(!el)return;
