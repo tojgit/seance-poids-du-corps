@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0
+
+- Nouvelle adresse : l’appli passe sur seances.tiroirdeshabitudes.com, et les liens vers le Tiroir des Habitudes pointent sur tiroirdeshabitudes.com.
+- Page confidentialité : l’adresse Gmail personnelle est retirée.
+
 ## 1.14.1
 
 - Synchronisation : toutes les séances du compte sont lues, page par page. Avant, seules les 500 plus récentes l’étaient, et au-delà les plus anciennes pouvaient être prises pour supprimées.
