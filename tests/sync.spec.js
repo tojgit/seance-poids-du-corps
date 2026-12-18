@@ -120,3 +120,24 @@ test('des réglages envoyés par l\'ancienne version (sans horodatage) sont bien
   });
   await expect.poll(() => localGet(page, 'pdc-mat')).toBe(JSON.stringify({ Pompes: 1 }));
 });
+
+test('plus de 1000 séances sur le compte : aucune n\'est prise pour supprimée ni perdue', async ({ page }) => {
+  const N = 1250;
+  const rows = [], ids = [];
+  for (let i = 0; i < N; i++) {
+    const id = 'n' + String(i).padStart(5, '0');
+    const d = new Date(Date.UTC(2023, 0, 1) + i * 864e5).toISOString();
+    ids.push(id);
+    rows.push({ id, user_id: USER.id, created_at: d, data: { ...SEANCE, id, date: d, updated_at: d } });
+  }
+  // Toutes ces séances sont déjà connues comme synchronisées et présentes localement
+  const local = rows.map(r => r.data).reverse();
+  await seed(page, { db: { seances: rows }, local: { 'pdc-hist': local, 'pdc-synced': ids, 'pdc-owner': USER.id } });
+  await page.waitForTimeout(1500);
+  await expect.poll(async () => {
+    const h = JSON.parse((await localGet(page, 'pdc-hist')) || '[]');
+    return h.filter(e => !e.deleted).length;
+  }).toBe(N);
+  const db = await fakeDb(page);
+  expect(db.seances.filter(r => r.data.deleted)).toHaveLength(0);
+});
