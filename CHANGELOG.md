@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.1
+
+- Choix du thème : plus de pointillés le long de la séparation entre la moitié claire et la moitié orange de la carte (la coupure se fait seulement par la couleur).
+
 ## 1.13.0
 
 - Images de partage : un bandeau discret « Mon historique » (ou « Mon année 2026 » si on partage seulement l’année) avec le nombre de séances et le temps total, sous la séance qui reste au premier plan. Sur l’image Orange, le numéro devient « Séance n°35 de 2026 » quand on partage l’année.
