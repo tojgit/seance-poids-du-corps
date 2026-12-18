@@ -575,6 +575,15 @@ html[data-ui="dark"] .stCases i.a,html[data-ui="dark"] .stLeg i.a{background:#5a
 .stopSheet button[data-s="continuer"]{text-align:center;border:0;background:var(--seg)}
 /* 1.12.1 : le titre ne réserve plus de place vide au-dessus de « Reprendre » */
 html.enCours #hTitle{min-height:0}
+/* 1.14.0 — Compte : volet tout en haut qui descend et remonte */
+.volet{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.volet.open{grid-template-rows:1fr}
+.voletIn{min-height:0;overflow:hidden;opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .45s var(--ease)}
+.volet.open .voletIn{opacity:1;transform:none}
+.voletIn .acc{margin-top:4px}
+.voletIn .reglages{margin:0;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.wrap:has(#vChoose.hidden) #volet{display:none}
+@media (prefers-reduced-motion:reduce){.volet,.voletIn{transition:none}}
 </style>
 </head>
 <body>
@@ -585,10 +594,7 @@ html.enCours #hTitle{min-height:0}
     <div style="display:flex;gap:8px;align-items:center;flex:none"><button id="accBtn" class="accbtn" title="Compte" aria-label="Compte"></button>
     <div class="tabs"><button id="tChoose" class="on">Choisir</button><button id="tPlan">Détail</button></div></div>
   </header>
-  <h1 id="hTitle"><span class="titreMark">Poids du corps</span><small id="hSub">Choisis ta séance</small></h1>
-  <button id="tTimer" class="reprendre hidden" aria-label="Reprendre la séance en cours"><span class="repIco" aria-hidden="true"></span><span class="repTxt"><b>Reprendre ta séance</b><small id="repInfo"></small></span><span class="repFl" aria-hidden="true">→</span></button>
-
-  <section id="vChoose">
+  <div id="volet" class="volet" aria-hidden="true"><div class="voletIn">
     <div class="card acc hidden" id="acc"></div>
     <div class="reglages hidden" id="reglages">
     <p class="lbl regTitre">Mes réglages</p>
@@ -610,6 +616,11 @@ html.enCours #hTitle{min-height:0}
       </div>
     </details>
     </div>
+  </div></div>
+  <h1 id="hTitle"><span class="titreMark">Poids du corps</span><small id="hSub">Choisis ta séance</small></h1>
+  <button id="tTimer" class="reprendre hidden" aria-label="Reprendre la séance en cours"><span class="repIco" aria-hidden="true"></span><span class="repTxt"><b>Reprendre ta séance</b><small id="repInfo"></small></span><span class="repFl" aria-hidden="true">→</span></button>
+
+  <section id="vChoose">
     <div class="lbl">Thème</div>
     <div class="themes" id="themes"></div>
     <p class="astuce" id="astuce">Touche encore ton thème pour continuer</p>
@@ -728,21 +739,21 @@ html.enCours #hTitle{min-height:0}
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.13.1"></script>
-<script src="js/exercices.js?v=1.13.1"></script>
-<script src="js/pilates.js?v=1.13.1"></script>
-<script src="js/themes.js?v=1.13.1"></script>
-<script src="js/animations.js?v=1.13.1"></script>
-<script src="js/etat.js?v=1.13.1"></script>
-<script src="js/choix.js?v=1.13.1"></script>
-<script src="js/app.js?v=1.13.1"></script>
-<script src="js/compte.js?v=1.13.1"></script>
-<script src="js/historique.js?v=1.13.1"></script>
-<script src="js/statistiques.js?v=1.13.1"></script>
-<script src="js/saison.js?v=1.13.1"></script>
-<script src="js/installation.js?v=1.13.1"></script>
-<script src="js/partage.js?v=1.13.1"></script>
-<script src="js/main.js?v=1.13.1"></script>
-<script src="js/surprise.js?v=1.13.1"></script>
+<script src="js/journal.js?v=1.14.0"></script>
+<script src="js/exercices.js?v=1.14.0"></script>
+<script src="js/pilates.js?v=1.14.0"></script>
+<script src="js/themes.js?v=1.14.0"></script>
+<script src="js/animations.js?v=1.14.0"></script>
+<script src="js/etat.js?v=1.14.0"></script>
+<script src="js/choix.js?v=1.14.0"></script>
+<script src="js/app.js?v=1.14.0"></script>
+<script src="js/compte.js?v=1.14.0"></script>
+<script src="js/historique.js?v=1.14.0"></script>
+<script src="js/statistiques.js?v=1.14.0"></script>
+<script src="js/saison.js?v=1.14.0"></script>
+<script src="js/installation.js?v=1.14.0"></script>
+<script src="js/partage.js?v=1.14.0"></script>
+<script src="js/main.js?v=1.14.0"></script>
+<script src="js/surprise.js?v=1.14.0"></script>
 </body>
 </html>

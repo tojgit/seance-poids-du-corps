@@ -114,6 +114,10 @@ test('« Mon matériel » et « Exercices à exclure » sont rangés dans le Com
   await expect(page.locator('#reglages')).toBeVisible();
   await expect(page.locator('#reglages')).toContainText('Mon matériel');
   await expect(page.locator('#reglages')).toContainText('Exercices à exclure');
+  // 1.14.0 : le volet du compte s'ouvre tout en haut, au-dessus de « Ta séance »
+  await expect(page.locator('#volet.open')).toHaveCount(1);
+  const yAcc = (await page.locator('#acc').boundingBox()).y, yTitre = (await page.locator('#hTitle').boundingBox()).y;
+  expect(yAcc).toBeLessThan(yTitre);
   await page.evaluate(() => document.getElementById('accBtn').click());
   await expect(page.locator('#reglages')).toBeHidden();
 });
