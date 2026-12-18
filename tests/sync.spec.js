@@ -120,3 +120,21 @@ test('des réglages envoyés par l\'ancienne version (sans horodatage) sont bien
   });
   await expect.poll(() => localGet(page, 'pdc-mat')).toBe(JSON.stringify({ Pompes: 1 }));
 });
+
+test('1.14.1 : au-delà de 1000 séances, la synchro lit tout et n’efface rien', async ({ page }) => {
+  const N = 1200;
+  const old = Array.from({ length: N }, (_, i) => {
+    const d = new Date(Date.UTC(2020, 0, 1) + i * 864e5).toISOString();
+    return { ...SEANCE, id: 's' + i, date: d, updated_at: d };
+  });
+  const nouvelle = { ...SEANCE, id: 'nouvelle', date: '2026-12-15T10:00:00.000Z', updated_at: '2026-12-15T10:00:00.000Z' };
+  await seed(page, {
+    db: { seances: [...old, nouvelle].map(s => ({ id: s.id, user_id: USER.id, data: s })) },
+    local: { 'pdc-hist': [...old].reverse(), 'pdc-synced': old.map(s => s.id), 'pdc-owner': USER.id },
+  });
+  // La séance ajoutée sur un autre appareil arrive : la synchro est passée
+  await expect.poll(async () => (await localGet(page, 'pdc-hist')).includes('"nouvelle"'), { timeout: 15000 }).toBe(true);
+  const hist = JSON.parse(await localGet(page, 'pdc-hist'));
+  expect(hist.length).toBe(N + 1);
+  expect(hist.filter(e => e.deleted).length).toBe(0);
+});

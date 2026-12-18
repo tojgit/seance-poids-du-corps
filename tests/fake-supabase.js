@@ -8,12 +8,13 @@ function save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
 function table(d, name){ d[name] = d[name] || []; return d[name]; }
 
 function builder(name){
-  let op = "select", filters = [], payload = null, single = false;
+  let op = "select", filters = [], payload = null, single = false, rng = null;
   const match = r => filters.every(([c, v]) => r[c] === v);
   function exec(){
     const d = load(); const rows = table(d, name);
     if (op === "select") {
       let out = rows.filter(match);
+      if (rng) out = out.slice(rng[0], rng[1] + 1);
       if (single) out = out[0] || null;
       save(d); return { data: out, error: null };
     }
@@ -38,6 +39,7 @@ function builder(name){
     delete(){ op = "delete"; return b; },
     eq(c, v){ filters.push([c, v]); return b; },
     order(){ return b; }, limit(){ return b; },
+    range(a, z){ rng = [a, z]; return b; },
     maybeSingle(){ single = true; return b; },
     then(res, rej){ return Promise.resolve(exec()).then(res, rej); }
   };
