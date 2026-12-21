@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.1
+
+- Quand la voix annonce un exercice qui se fait d'un côté puis de l'autre, elle ajoute « Avec changement de côté » juste après son nom, avant qu'il démarre.
+
 ## 1.16.0
 
 - Changement de côté : cinq exercices tenus d'un côté puis de l'autre l'annoncent désormais aussi (étirements mollets, triceps, biceps, dorsaux, jambe latérale).

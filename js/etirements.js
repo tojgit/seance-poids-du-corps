@@ -66,7 +66,7 @@ function etirLancer(prog){
   finished=false;idx=0;left=steps[0].dur;lastWhole=null;
   $("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");$("stopBtn").classList.add("hidden");
   etirEntete();render();window.scrollTo(0,0);
-  ensureAudio();setTimeout(()=>playVoice("_etir","On passe aux étirements"),150);start();
+  ensureAudio();setTimeout(()=>playVoice("_etir","On passe aux étirements"),150);setTimeout(()=>annonceExercice(steps[0]),2100);start();
 }
 function etirEntete(){
   $("hTitle").firstChild.textContent="Étirements en plus";

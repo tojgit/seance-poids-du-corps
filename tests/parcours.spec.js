@@ -382,3 +382,17 @@ test('1.16.0 : étirements en plus en fin de séance, sans refaire ceux de la s�
   expect(etat.n).toBeGreaterThan(10);
   expect(etat.dur).toBeGreaterThan(etat.total);
 });
+
+test('1.16.1 : un exercice à deux côtés est annoncé « avec changement de côté » avant de démarrer', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+  await page.goto('/');
+  await page.click('#tPlan');
+  await page.locator('#vPlan .row').nth(6).click();
+  const dits = await page.evaluate(async () => {
+    pause(); const dits = []; playVoice = (k, t) => dits.push(t);
+    steps = [{ type: 'rest', dur: 20, ex: 'bulgare', label: 'Récup' }, { type: 'work', dur: 40, ex: 'bulgare', label: 'Effort' }, { type: 'rest', dur: 20, ex: 'squat', label: 'Récup' }, { type: 'work', dur: 40, ex: 'squat', label: 'Effort' }];
+    TOTAL = totalOf(steps); idx = 0; announceNext(); idx = 2; announceNext();
+    await new Promise(r => setTimeout(r, 2600)); return dits;
+  });
+  expect(dits).toEqual(['Fentes bulgares', 'Squats', 'Avec changement de côté']);
+});
