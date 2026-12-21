@@ -362,6 +362,41 @@ header{margin-bottom:22px}
 .sub.flash{font:800 18px var(--fd);letter-spacing:.06em}
 #ring.pauseCote{animation:clignote .5s ease-in-out infinite alternate}
 @keyframes clignote{to{opacity:.3}}
+/* 1.16.0 : étirements en plus */
+.done .etirBtn{display:flex;align-items:center;gap:14px;width:100%;margin:20px 0 6px;padding:16px;border-radius:16px;border:1.5px solid var(--stretch);background:color-mix(in srgb,var(--stretch) 10%,var(--card));color:var(--txt);text-align:left;font:inherit;cursor:pointer;box-shadow:var(--ombre);transition:transform .3s var(--ease)}
+.done .etirBtn.hidden{display:none}
+.done .etirBtn:active{transform:scale(.98)}
+.etirIco{flex:0 0 52px;height:52px;border-radius:14px;background:var(--stretch);display:grid;place-items:center}
+.done .etirBtn b{display:block;font:900 17px/1.1 var(--fd);text-transform:uppercase;margin:0}
+.etirTxt small{display:block;font-size:13px;color:var(--mut);margin-top:3px}
+.etirFl{margin-left:auto;font:800 24px var(--fd);color:var(--stretch)}
+.etirSheet h3{font:900 26px/1.05 var(--fd);text-transform:uppercase;margin:4px 0 2px}
+.etirSheet .lbl{display:block;margin:20px 0 8px}
+.etirSheet>.lbl:first-child{margin-top:0}
+.etirSheet .note{font-size:13px;color:var(--mut);margin:0}
+.etirSheet .themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.etirSheet .themes button{min-height:0;height:76px;padding:12px 14px;position:relative}
+.etirSheet .themes button:not(.on){background:var(--tint)}
+.etirSheet .themes button:before{background:var(--stretch)}
+.etirSheet .themes button b{margin-top:10px}
+.etirSheet .themes button i{font:700 10px var(--fd);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--stretch);margin-top:3px}
+.etirSheet .themes button.on::after{content:"✓";position:absolute;top:9px;right:11px;width:22px;height:22px;border-radius:50%;background:var(--stretch);color:#fff;font:800 12px/22px var(--fd);text-align:center}
+.etirNb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.etirNb button{border:1px solid var(--line);background:transparent;border-radius:14px;padding:10px 6px;color:var(--txt);font:inherit;text-align:center;cursor:pointer}
+.etirNb b{display:block;font:900 30px/1 var(--fd)}
+.etirNb span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+.etirNb em{display:block;font:700 10px var(--fd);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+.etirNb button.on{border-color:var(--stretch);background:var(--stretch);color:#fff}
+.etirNb button.on span,.etirNb button.on em{color:rgba(255,255,255,.85)}
+.etirProg{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.etirProg li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.etirProg li::before{content:"";position:static;display:block;width:8px;height:8px;border-radius:50%;background:var(--stretch);flex:0 0 8px}
+.etirProg li.vide{color:var(--mut)}
+.etirProg small{margin-left:auto;color:var(--mut);white-space:nowrap}
+.etirSheet .etirInfo{margin-top:8px}
+.etirGo{display:block;width:100%;margin-top:16px;padding:16px;border:0;border-radius:999px;background:var(--ink);color:var(--onink);font:900 17px var(--fd);text-transform:uppercase;cursor:pointer;min-height:52px}
+.etirGo:disabled{opacity:.35}
+.etirNon{display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font:600 14px Figtree,sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
 .controls{gap:16px;align-items:center}
 .controls button{width:54px;height:54px;border:1.5px solid var(--txt);color:var(--txt)}
 .controls button.main{background:var(--ink);color:var(--onink);border:0;min-width:116px;height:60px;box-shadow:0 14px 28px -16px rgba(0,0,0,.6)}
@@ -683,6 +718,7 @@ html.enCours #hTitle{min-height:0}
       <button class="closeBig" id="sheetClose2">Revenir au minuteur</button>
     </div></div>
     <div class="done hidden" id="doneBox"><b id="doneTitre">Séance terminée 💪</b><span style="color:var(--mut)">Bois un verre d'eau. Choisis une autre séance quand tu veux.</span>
+      <button class="etirBtn hidden" id="etirBtn"><i class="etirIco" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="9" r="3.6" fill="#fff" stroke="none"/><path d="M18 14 Q21 20 20 26 L14 36 M20 26 L26 36 M18 15 Q24 4 31 9 M19 17 L12 22"/></svg></i><span class="etirTxt"><b id="etirBtnTitre">Encore un peu d'étirements ?</b><small>Choisis la zone et le nombre, 1 à 3 min</small></span><span class="etirFl" aria-hidden="true">›</span></button>
       <div class="bilan" id="bilan">
         <label>Effort ressenti <b id="vEff">3</b>/5<input type="range" min="1" max="5" value="3" id="gEff"></label>
         <label>Énergie <b id="vEne">3</b>/5<input type="range" min="1" max="5" value="3" id="gEne"></label>
@@ -749,6 +785,7 @@ html.enCours #hTitle{min-height:0}
 <script src="js/etat.js?v=1.16.0"></script>
 <script src="js/choix.js?v=1.16.0"></script>
 <script src="js/app.js?v=1.16.0"></script>
+<script src="js/etirements.js?v=1.16.0"></script>
 <script src="js/compte.js?v=1.16.0"></script>
 <script src="js/historique.js?v=1.16.0"></script>
 <script src="js/statistiques.js?v=1.16.0"></script>

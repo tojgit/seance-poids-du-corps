@@ -18,7 +18,7 @@ function plan(src=cur){
   h+=blk("3 · Retour au calme",Math.round(src.cool.reduce((a,k)=>a+(EX[k].cd||30),0)/60)+" min",src.cool.map(k=>row(k,(EX[k].cd||30)+" s","--stretch",fi(k,"stretch"))).join(""));
   h+=`<p class="note">${src!==cur?"Séance sélectionnée, pas encore lancée. Touche un exercice pour la démarrer.":"Touche un exercice pour y aller directement dans le minuteur."}</p>`;
   $("vPlan").innerHTML=h;
-  $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{if(src!==cur)launch();go(+r.dataset.i);show("timer")});
+  $("vPlan").querySelectorAll(".row").forEach(r=>r.onclick=()=>{etirQuitter();if(src!==cur)launch();go(+r.dataset.i);show("timer")});
 }
 function show(v){
   document.documentElement.dataset.vue=v;

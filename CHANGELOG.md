@@ -5,6 +5,8 @@
 - Changement de côté : cinq exercices tenus d'un côté puis de l'autre l'annoncent désormais aussi (étirements mollets, triceps, biceps, dorsaux, jambe latérale).
 - À chaque changement de côté, le chrono s'arrête 3 secondes (« Change de côté · 3, 2, 1 », cercle qui clignote) pour laisser le temps de se replacer, puis repart avec un bip.
 - Passage aux étirements annoncé à voix haute et à l'écran (« On passe aux étirements »), et la transition s'appelle « Place aux étirements ».
+- Fin de séance : bouton « Encore un peu d'étirements ? ». On choisit une ou plusieurs zones (celles travaillées sont signalées) et 2, 4 ou 6 étirements ; ceux déjà faits pendant la séance ne reviennent pas. Le minuteur les enchaîne puis revient au bilan, et le temps en plus compte dans la séance.
+- Voix Léa et Pierre : les noms anglais des exercices (Jumping jacks, Squats, Burpees, Rowing, Thrusters, kettlebell…) sont prononcés à partir de leur phonétique anglaise, avec les sons du français, au lieu d'une orthographe « à la française » mal lue.
 
 ## 1.15.0
 

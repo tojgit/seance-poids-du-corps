@@ -30,6 +30,8 @@ function loadOf(k){
   return e.eq==="band"?"élastique "+v:v+" kg";
 }
 const tagOf=k=>EX[k].eq?`<span class="tag">${EQSHORT[EX[k].eq]}${loadOf(k)?" · "+loadOf(k):""}</span>`:"";
+// Étirements en plus en cours (voir etirements.js), sinon null
+let bonus=null;
 let idx=0,left=steps[0].dur,running=false,timer=null,lastTick=0,actx=null,wake=null,finished=false,lastWhole=null,lancee=false;
 
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
@@ -42,6 +44,7 @@ function nextLabel(i){
 }
 let curTheme=theme,curLevel=level;
 function header(){
+  if(bonus){etirEntete();return;}
   $("hTitle").firstChild.textContent=THEMES[curTheme].name+" · "+LEVELS[curLevel].name;
   $("hSub").textContent="≈ "+Math.round(TOTAL/60)+" min";
 }
@@ -113,7 +116,7 @@ function voixFr(){try{return speechSynthesis.getVoices().filter(v=>noteVoix(v)>=
 // Chaque phrase a son fichier sounds/voix/<voix>/<clé>.mp3, la clé étant calculée à partir du texte (cleVoix).
 // Pour ajouter une phrase : la prononcer avec say()/playVoice(), puis relancer scripts/voix (voir generer.py).
 const VOIX_PACKS={"@lea":{nom:"lea",lib:"Léa (voix enregistrée)"},"@pierre":{nom:"pierre",lib:"Pierre (voix enregistrée)"}};
-const PHRASES_FIXES=["C'est parti","Change de côté","On passe aux étirements","Séance terminée, bravo","Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre."];
+const PHRASES_FIXES=["C'est parti","Change de côté","On passe aux étirements","Étirements terminés, bravo","Séance terminée, bravo","Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre."];
 function cleVoix(t){let h=5381;t=String(t).trim();for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36);}
 const packBuf={};const packCharge={};
 function phrasesConnues(){
@@ -144,7 +147,7 @@ function remplirVoix(){
 }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){logErr("app",e)}
 // Voix enregistrée (lue comme les bips, marche partout) + secours : synthèse vocale du navigateur
-const VOICE_KEYS=["talons", "jacks", "bras", "hanches", "squatLent", "squat", "pompes", "fentes", "pont", "mountain", "crunch", "planche", "dips", "superman", "taps", "pike", "chaise", "fentesLat", "mollets", "planteLat", "releves", "velo", "burpees", "squatSaute", "skaters", "pompesDiamant", "swing", "gobletSquat", "rowingKb", "pressKb", "sdtKb", "russianTwist", "floorPress", "rowingHaltere", "curl", "elevLat", "fentesHalteres", "thruster", "tirageElastique", "pullApart", "curlElastique", "marcheLat", "tractions", "genouxSuspendu", "corde", "stepUp", "bulgare", "squatSumo", "fentesArriere", "fentesSautees", "pontUneJambe", "upDown", "inchworm", "deadBug", "hollow", "stFessier", "stEpaule", "chatVache", "birdDog", "chienTeteBas", "fenteBasse", "pigeon", "torsion", "papillon", "cobra", "aiguille", "squatProfond", "inclinaisonLat", "respiration", "stQuad", "stIschio", "stPec", "stDos", "_go", "_side", "_etir", "_done"];
+const VOICE_KEYS=["talons", "jacks", "bras", "hanches", "squatLent", "squat", "pompes", "fentes", "pont", "mountain", "crunch", "planche", "dips", "superman", "taps", "pike", "chaise", "fentesLat", "mollets", "planteLat", "releves", "velo", "burpees", "squatSaute", "skaters", "pompesDiamant", "swing", "gobletSquat", "rowingKb", "pressKb", "sdtKb", "russianTwist", "floorPress", "rowingHaltere", "curl", "elevLat", "fentesHalteres", "thruster", "tirageElastique", "pullApart", "curlElastique", "marcheLat", "tractions", "genouxSuspendu", "corde", "stepUp", "bulgare", "squatSumo", "fentesArriere", "fentesSautees", "pontUneJambe", "upDown", "inchworm", "deadBug", "hollow", "stFessier", "stEpaule", "chatVache", "birdDog", "chienTeteBas", "fenteBasse", "pigeon", "torsion", "papillon", "cobra", "aiguille", "squatProfond", "inclinaisonLat", "respiration", "stQuad", "stIschio", "stPec", "stDos", "_go", "_side", "_etir", "_etirFin", "_done"];
 const vbuf={};let vLoaded=false;
 function ensureAudio(){
   if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){logErr("app",e)}}
@@ -213,7 +216,7 @@ function vib(p){if($("optVib").checked&&navigator.vibrate){try{navigator.vibrate
 // Séance en cours gardée dans le téléphone : un rechargement de page ne la fait plus perdre (12 h maximum)
 const CLE_EN_COURS="pdc-en-cours";let dernierSave=0;
 function sauverEnCours(){
-  if(!lancee||finished){effacerEnCours();return;}
+  if(!lancee||finished||bonus){effacerEnCours();return;}
   try{localStorage.setItem(CLE_EN_COURS,JSON.stringify({v:1,cur,theme:curTheme,level:curLevel,idx,left:Math.max(0,left),t:Date.now()}));dernierSave=Date.now();}catch(e){logErr("stockage",e)}
 }
 function effacerEnCours(){try{localStorage.removeItem(CLE_EN_COURS)}catch(e){}}
@@ -268,11 +271,13 @@ function pause(){
   try{wake&&wake.release();wake=null}catch(e){logErr("app",e)}
 }
 function finish(){
+  if(bonus){etirFin();return;}
   pause();finished=true;left=0;tickUI();$("bar").style.width="100%";
   beep(990,.5,.3);vib([300,100,300,100,500]);setTimeout(()=>playVoice("_done","Séance terminée, bravo"),700);
   closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");
   pendingSess={theme:curTheme,level:curLevel,dur:TOTAL,ex:cur.circuit.map(k=>EX[k].name),keys:cur.circuit.slice()};
   $("doneTitre").textContent="Séance terminée 💪";$("stopBtn").classList.add("hidden");effacerEnCours();
+  $("etirBtn").classList.remove("hidden");
   bilanReset();
 }
 // Arrêt avant la fin : temps réellement fait et exercices du circuit déjà commencés
@@ -303,7 +308,7 @@ function terminerTot(fait){
   const keys=cur.circuit.filter(k=>vus.has(k));
   pause();finished=true;closeSheet();effacerEnCours();
   $("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");$("stopBtn").classList.add("hidden");
-  $("doneTitre").textContent=`Séance arrêtée · ${Math.round(fait/60)} min`;
+  $("doneTitre").textContent=`Séance arrêtée · ${Math.round(fait/60)} min`;$("etirBtn").classList.add("hidden");
   pendingSess={theme:curTheme,level:curLevel,dur:Math.round(fait),ex:keys.map(k=>EX[k].name),keys};
   bilanReset();
 }

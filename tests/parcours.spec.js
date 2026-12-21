@@ -350,3 +350,35 @@ test('1.16.0 : changement de côté annoncé avec 3 s de temps mort, et annonce 
   expect(r.etir.phase).toContain('Place aux étirements');
   expect(r.dits).toEqual(expect.arrayContaining(['Change de côté', 'On passe aux étirements']));
 });
+
+test('1.16.0 : étirements en plus en fin de séance, sans refaire ceux de la séance', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+  await page.goto('/');
+  await page.click('#tPlan');
+  await page.locator('#vPlan .row').nth(6).click();
+  await page.evaluate(() => { pause(); idx = steps.length - 1; left = 0.1; finish(); });
+  await expect(page.locator('#etirBtn')).toBeVisible();
+  await page.click('#etirBtn');
+  const sheet = page.locator('.sheetBg.open .etirSheet');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-z="*"]').click();
+  await sheet.locator('[data-n="6"]').click();
+  const r = await page.evaluate(() => ({ prog: etirProgramme(), cool: cur.cool.slice() }));
+  expect(r.prog.length).toBe(6);
+  expect(r.prog.filter(k => r.cool.includes(k))).toEqual([]);
+  await sheet.locator('.etirGo').click();
+  await expect(page.locator('#phase')).toContainText('Étirements en plus');
+  await expect(page.locator('#doneBox')).toBeHidden();
+  const premier = await page.evaluate(() => steps.map(s => s.ex));
+  // Fin des étirements : retour à l'écran de fin, bilan gardé, et un 2e tour ne reprend rien de déjà fait
+  await page.evaluate(() => { pause(); go(steps.length - 1); sideDone = true; left = 0.05; start(); });
+  await expect(page.locator('#doneTitre')).toContainText('Étirements terminés');
+  await expect(page.locator('#bilan')).toBeVisible();
+  const deux = await page.evaluate(() => { etirTout = true; etirNb = 6; return etirProgramme(); });
+  expect(deux.filter(k => premier.includes(k) || r.cool.includes(k))).toEqual([]);
+  // Le minuteur d'origine est rétabli, et l'enregistrement compte le temps en plus
+  const etat = await page.evaluate(() => ({ bonus, n: steps.length, dur: pendingSess.dur, total: TOTAL }));
+  expect(etat.bonus).toBeNull();
+  expect(etat.n).toBeGreaterThan(10);
+  expect(etat.dur).toBeGreaterThan(etat.total);
+});

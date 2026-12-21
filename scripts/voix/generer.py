@@ -42,12 +42,49 @@ PRONONCE = {
     "kettlebell": "kettleubel", "Rowing": "Rôwingue", "Curl": "Keurle", "Teaser": "Tizeur", "Dips": "Dipse",
 }
 
+# 21/12 : prononciation par PHONÈMES (alphabet phonétique), plus fiable que l'orthographe à la française :
+# le lecteur français (espeak) lisait mal les respellings (« Djompingue » → « jon-pin-gue », « Squats » → « squa »,
+# « Souingue » → « souin-gue »). On part de la prononciation anglaise (IPA, dictionnaires Cambridge/Merriam-Webster)
+# et on la rend avec les sons du français, sans h ni th que les voix françaises ne savent pas dire :
+# ʌ → œ, ɪ → i, ɜː/ɚ → œʁ, æ → a, aɪ → aj, aʊ → aw, oʊ → o, ŋ gardé (« parking »), θ → t.
+# ˈ marque la syllabe accentuée en anglais. Un mot anglais d'un nouvel exercice = une ligne ici.
+# Variantes départagées le 21/12 avec une reconnaissance vocale anglaise (Whisper) : « skwat » compris « squat »
+# (« skwɔt » donnait « Scott »), « djompingue » mieux que « djeumpingue ».
+PHONEMES = {
+    "Jumping jacks": "dʒˈɔmpiŋ dʒˈaks", "Mountain climbers": "mˈawntɛn klˈajmœʁs",
+    "Crunchs": "kʁˈœnʃ", "Crunch": "kʁˈœnʃ", "Dips": "dˈips", "Superman": "sˈupœʁman",
+    "Burpees": "bˈœʁpis", "Squats": "skwˈat", "Squat": "skwˈat", "Swing": "swˈiŋ",
+    "kettlebell": "kˈɛtœlbɛl", "Goblet": "ɡˈɔblɛt", "Rowing": "ʁˈɔwiŋ", "Russian twist": "ʁˈœʃœn twˈist",
+    "Curl": "kˈœʁl", "Thrusters": "tʁˈœstœʁs", "Inchworm": "ˈintʃwœʁm", "Dead bug": "dˈɛd bˈœɡ",
+    "Hollow hold": "ˈɔlo ˈold", "Bird dog": "bˈœʁd dˈɔɡ", "Hip thrust": "ˈip tʁˈœst", "Toe taps": "tˈow tˈaps",
+    "Criss-cross": "kʁˈis kʁˈɔs", "Teaser": "tˈizœʁ",
+}
+MODE_PHONEMES = True
+
+def ids_texte(voix, t):
+    """Phonèmes de toute la phrase : mots anglais pris dans PHONEMES, le reste lu par la voix française."""
+    motif = re.compile(r"\b(" + "|".join(re.escape(m) for m in sorted(PHONEMES, key=len, reverse=True)) + r")\b", re.I)
+    cles = {m.lower(): v for m, v in PHONEMES.items()}
+    ph, i = [], 0
+    def fr(x):
+        for phrase in voix.phonemize(x) if x.strip(" -") else []:
+            if ph: ph.append(" ")
+            ph.extend(phrase)
+    for m in motif.finditer(t):
+        fr(t[i:m.start()])
+        if ph: ph.append(" ")
+        ph.extend(cles[m.group(0).lower()]); i = m.end()
+    fr(t[i:])
+    return voix.phonemes_to_ids(ph)
+
 def prononcer(t):
     for a, b in sorted(PRONONCE.items(), key=lambda x: -len(x[0])):
         t = re.sub(r"\b" + re.escape(a) + r"\b", b, t)
     return t
 
 def segments(t):
+    if MODE_PHONEMES and not MODE_ANGLAIS:
+        return [(t, "ph")]
     if not MODE_ANGLAIS:
         return [(prononcer(t), "fr")]
     motif = re.compile(r"\b(" + "|".join(re.escape(m) for m in sorted(ANGLAIS, key=len, reverse=True)) + r")\b")
@@ -58,10 +95,13 @@ def segments(t):
     if t[i:].strip(): out.append((t[i:].strip(), "fr"))
     return out
 
-def rendre(voix, locuteur, texte):
+def rendre(voix, locuteur, texte, phonemes=False):
     ids = []
-    for ph in voix.phonemize(texte):
-        ids += voix.phonemes_to_ids(ph)
+    if phonemes:
+        ids = ids_texte(voix, texte)
+    else:
+        for ph in voix.phonemize(texte):
+            ids += voix.phonemes_to_ids(ph)
     a = voix.phoneme_ids_to_audio(ids, SynthesisConfig(speaker_id=locuteur, length_scale=0.95))
     sr = voix.config.sample_rate
     n = int(len(a) * TAUX / sr)
@@ -83,7 +123,7 @@ def main():
                 continue
             morceaux = []
             for t, langue in segments(p["texte"]):
-                morceaux += [rendre(ven, len_, t) if langue == "en" else rendre(vfr, lfr, t), np.zeros(int(TAUX * 0.05))]
+                morceaux += [rendre(ven, len_, t) if langue == "en" else rendre(vfr, lfr, t, phonemes=langue == "ph"), np.zeros(int(TAUX * 0.05))]
             a = (np.concatenate(morceaux) * 0.9 * 32767).astype(np.int16)
             with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
                 with wave.open(tmp.name, "wb") as w:
