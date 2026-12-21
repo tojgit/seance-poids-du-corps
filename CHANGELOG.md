@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.0
+
+- Fin de séance en néon : l'anneau s'allume, quatre ondes de lumière (rouge, jaune, bleu, vert) s'en échappent, « Séance terminée » s'allume comme une enseigne puis la lueur s'estompe doucement. Les chiffres défilent depuis 0 et chaque carte s'allume dans sa couleur.
+- Son de fin « Synthé néon » : une nappe de synthé avec une basse ronde, qui s'ouvre avec l'anneau et s'éteint avec la lueur. Coupé quand les bips sont désactivés. Rien ne bouge si le téléphone demande de réduire les animations.
+
 ## 1.17.0
 
 - Fin de séance : un écran à part entière remplace le minuteur et le dernier exercice. Un anneau se trace, avec « Séance terminée », le thème, puis les minutes, exercices et étirements faits ; le bouton d'étirements en plus et le bilan suivent.
