@@ -140,7 +140,7 @@ function build(d,lv){
   if(d.flow){
     const F={hold:(d.holds&&d.holds[lv])||FLOW[lv].hold};
     c.forEach(k=>{st.push({type:"rest",dur:10,ex:k,label:"Mise en place"});st.push({type:"flow",dur:F.hold,ex:k,label:"Position"});});
-    st.push({type:"rest",dur:10,ex:d.cool[0],label:"Mise en place"});
+    st.push({type:"rest",dur:10,ex:d.cool[0],label:"Place aux étirements"});
     d.cool.forEach(k=>st.push({type:"stretch",dur:EX[k].cd||30,ex:k,label:"Retour au calme"}));
     return st;
   }
@@ -152,9 +152,13 @@ function build(d,lv){
     });
     if(r<L.rounds) st.push({type:"rest",dur:L.rr,ex:c[0],label:"Pause entre tours",round:r});
   }
-  st.push({type:"rest",dur:20,ex:d.cool[0],label:"Transition"});
+  st.push({type:"rest",dur:20,ex:d.cool[0],label:"Place aux étirements"});
   d.cool.forEach(k=>st.push({type:"stretch",dur:EX[k].cd||30,ex:k,label:"Retour au calme"}));
   return st;
 }
-const totalOf=st=>st.reduce((a,s)=>a+s.dur,0);
+// Changement de côté : 3 s de temps mort à mi-parcours pour se replacer (le chrono de l'exercice s'arrête)
+const PAUSE_COTE=3;
+const aCotes=s=>!!(s&&EX[s.ex]&&EX[s.ex].sides&&s.type!=="rest"&&s.type!=="prep");
+const durTotale=s=>s.dur+(aCotes(s)?PAUSE_COTE:0);
+const totalOf=st=>st.reduce((a,s)=>a+durTotale(s),0);
 
