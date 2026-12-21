@@ -3,6 +3,7 @@
 ## 1.20.1
 
 - Rappels : si le navigateur n'a pas de service de notification (Edge sur Android), les rappels se coupent et l'appli explique d'utiliser Chrome, au lieu d'un message d'erreur de connexion.
+- Notification : petite icône de la barre d'état au logo de l'appli (anneau et point, en blanc).
 
 ## 1.20.0
 
