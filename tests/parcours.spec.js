@@ -427,3 +427,13 @@ test('1.17.0 : écran de fin à part entière et curseurs du bilan', async ({ pa
   await page.click('#tChoose');
   await expect(page.locator('#hTitle')).toBeVisible();
 });
+
+test('1.18.0 : fête néon de fin de séance', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { $("doneTitre").textContent = "Séance terminée"; $("finChiffres").innerHTML = "<div><b data-n=\"12\">12</b><span>minutes</span></div>"; finFete(); });
+  await expect(page.locator('#doneBox')).toHaveClass(/finJoue/);
+  await expect(page.locator('#doneTitre .m')).toHaveCount(2);
+  await expect(page.locator('#doneTitre')).toHaveText('Séance terminée');
+  await expect(page.locator('#doneBox .finNeon circle')).toHaveCount(4);
+  await expect(page.locator('#finChiffres b')).toHaveText('12', { timeout: 5000 });
+});

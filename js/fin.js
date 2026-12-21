@@ -44,14 +44,48 @@ function finRemplir(){
   const nbEt=(cur&&cur.cool?cur.cool.length:0)+etirFaits.size;
   const pl=(n,m)=>n+" "+(n>1?m+"s":m);
   $("finChiffres").innerHTML=[[Math.max(1,Math.round(dur/60)),"minute"],[nbEx,"exercice"],[nbEt,"étirement"]]
-    .map(([n,m])=>`<div><b>${n}</b><span>${pl(n,m).replace(/^\d+ /,"")}</span></div>`).join("");
+    .map(([n,m])=>`<div><b data-n="${n}">${n}</b><span>${pl(n,m).replace(/^\d+ /,"")}</span></div>`).join("");
   const a=document.querySelector(".finAnneau");a.classList.remove("trace");void a.offsetWidth;a.classList.add("trace");
+  finFete();
+}
+// 1.18.0 : fête néon de fin. Le titre s'allume mot par mot, les chiffres défilent depuis 0,
+// et une nappe de synthé avec une basse ronde s'ouvre quand l'anneau s'allume puis s'éteint avec la lueur.
+const finCalme=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function finFete(){
+  const t=$("doneTitre"),box=$("doneBox");
+  t.innerHTML=t.textContent.trim().split(/\s+/).map(m=>`<span class="m">${m.replace(/</g,"&lt;")}</span>`).join(" ");
+  box.classList.remove("finJoue");void box.offsetWidth;box.classList.add("finJoue");
+  if(finCalme())return;
+  const jeton=finFete.jeton=(finFete.jeton||0)+1;
+  document.querySelectorAll("#finChiffres b").forEach((b,k)=>{const n=+(b.dataset.n||b.textContent);b.textContent="0";
+    const t0=performance.now()+1850+k*150;const f=t=>{if(finFete.jeton!==jeton)return;const x=Math.min(1,Math.max(0,(t-t0)/800));b.textContent=Math.round(n*(1-Math.pow(1-x,3)));if(x<1)requestAnimationFrame(f);};requestAnimationFrame(f);});
+  finSynthe();
+}
+function finSynthe(){
+  if(!$("optSound").checked||!actx)return;
+  try{
+    const t=actx.currentTime+1.15,out=actx.createGain();out.gain.value=1.3;out.connect(actx.destination);
+    [174.61,261.63,329.63,392,440].forEach(fr=>{[["sawtooth",-6,.02],["sawtooth",6,.02],["triangle",0,.035]].forEach(([ty,dt,v])=>{
+      const o=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();
+      o.type=ty;o.frequency.value=fr;o.detune.value=dt;f.type="lowpass";f.Q.value=1.2;
+      f.frequency.setValueAtTime(260,t);f.frequency.exponentialRampToValueAtTime(1700,t+.9);f.frequency.exponentialRampToValueAtTime(420,t+3.6);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+3.8);
+      o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+3.9);});});
+    [[87.31,"sine",.17],[87.31,"triangle",.05],[174.61,"sine",.045],[43.65,"sine",.1]].forEach(([fr,ty,v])=>{
+      const o=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();
+      o.type=ty;o.frequency.setValueAtTime(fr*.94,t);o.frequency.exponentialRampToValueAtTime(fr,t+.25);f.type="lowpass";f.frequency.value=320;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.12);g.gain.setTargetAtTime(v*.6,t+.4,.5);g.gain.exponentialRampToValueAtTime(.0001,t+3.8);
+      o.connect(f).connect(g).connect(out);o.start(t);o.stop(t+3.9);});
+  }catch(e){logErr("app",e)}
 }
 // Quand l'écran de fin s'affiche, il prend toute la place : plus de minuteur ni de dernier exercice
+let finVisible=false;
 new MutationObserver(()=>{
   const on=!$("doneBox").classList.contains("hidden");
   document.documentElement.classList.toggle("finSeance",on);
-  if(on){setTimeout(finRemplir,0);window.scrollTo(0,0);}
+  // seulement quand l'écran apparaît (la fête change aussi les classes de #doneBox)
+  if(on&&!finVisible){setTimeout(finRemplir,0);window.scrollTo(0,0);}
+  finVisible=on;
 }).observe($("doneBox"),{attributes:true,attributeFilter:["class"]});
 $("bilanSave").addEventListener("click",()=>{
   $("finOkTitre").textContent="Séance enregistrée";
