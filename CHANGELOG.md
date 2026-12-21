@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.0
+
+- Changement de côté : cinq exercices tenus d'un côté puis de l'autre l'annoncent désormais aussi (étirements mollets, triceps, biceps, dorsaux, jambe latérale).
+- À chaque changement de côté, le chrono s'arrête 3 secondes (« Change de côté · 3, 2, 1 », cercle qui clignote) pour laisser le temps de se replacer, puis repart avec un bip.
+- Passage aux étirements annoncé à voix haute et à l'écran (« On passe aux étirements »), et la transition s'appelle « Place aux étirements ».
+
 ## 1.15.0
 
 - Nouvelle adresse : l’appli passe sur seances.tiroirdeshabitudes.com, et les liens vers le Tiroir des Habitudes pointent sur tiroirdeshabitudes.com.

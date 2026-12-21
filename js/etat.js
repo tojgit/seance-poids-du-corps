@@ -33,7 +33,9 @@ const tagOf=k=>EX[k].eq?`<span class="tag">${EQSHORT[EX[k].eq]}${loadOf(k)?" · 
 let idx=0,left=steps[0].dur,running=false,timer=null,lastTick=0,actx=null,wake=null,finished=false,lastWhole=null,lancee=false;
 
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const elapsedBefore=i=>{let a=0;for(let j=0;j<i;j++)a+=steps[j].dur;return a};
+const elapsedBefore=i=>{let a=0;for(let j=0;j<i;j++)a+=durTotale(steps[j]);return a};
+// Temps mort du changement de côté déjà écoulé dans l'étape en cours
+const pauseFaite=()=>sideDone&&aCotes(steps[idx])?PAUSE_COTE-Math.max(0,pauseCote):0;
 function nextLabel(i){
   for(let j=i+1;j<steps.length;j++){const s=steps[j];if(s.type!=="rest")return EX[s.ex].name+" · "+s.dur+" s";}
   return "Fin de séance";
@@ -50,7 +52,8 @@ function selHeader(){
 function render(){
   const s=steps[idx],e=EX[s.ex],L=LEVELS[level];
   sauverEnCours();
-  sideDone=false;clearTimeout(flashT);$("sub").classList.remove("flash");
+  // Étape reprise après la moitié (séance retrouvée) : le côté a déjà été changé
+  sideDone=aCotes(s)&&left<s.dur/2-.5;pauseCote=0;clearTimeout(flashT);$("sub").classList.remove("flash");$("ring").classList.remove("pauseCote");
   document.documentElement.style.setProperty("--acc",`var(${COLORS[s.type]})`);
   $("phase").textContent=s.label+(s.round?` · Tour ${s.round}/${L.rounds}`:"");
   const isRest=s.type==="rest"||s.type==="prep";
@@ -80,7 +83,7 @@ function tickUI(){
   $("sec").textContent=left>=60?fmt(left):Math.ceil(left);
   $("secLbl").textContent=left>=60?"min":"secondes";
   $("ring").style.strokeDashoffset=C*(1-left/s.dur);
-  const done=elapsedBefore(idx)+(s.dur-left);
+  const done=elapsedBefore(idx)+(s.dur-left)+pauseFaite();
   $("bar").style.width=(done/TOTAL*100)+"%";
   $("totalLeft").textContent="Reste "+fmt(TOTAL-done);
 }
@@ -90,7 +93,7 @@ function beep(f=880,d=.12,v=.25){
   g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
   o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){logErr("app",e)}
 }
-let sideDone=false,flashT=null,frVoice=null;
+let sideDone=false,flashT=null,frVoice=null,pauseCote=0,sousTitreAvant="";
 // Choix de la voix de synthèse : on prend la plus naturelle disponible sur l'appareil
 // (voix « naturelles », « neuronales », « en ligne », « améliorées », ou voix Google), sauf si l'utilisateur en a choisi une.
 // « pdc-voix » vide = voix enregistrée de l'appli pour les noms d'exercices, et meilleure voix de l'appareil pour le reste.
@@ -110,7 +113,7 @@ function voixFr(){try{return speechSynthesis.getVoices().filter(v=>noteVoix(v)>=
 // Chaque phrase a son fichier sounds/voix/<voix>/<clé>.mp3, la clé étant calculée à partir du texte (cleVoix).
 // Pour ajouter une phrase : la prononcer avec say()/playVoice(), puis relancer scripts/voix (voir generer.py).
 const VOIX_PACKS={"@lea":{nom:"lea",lib:"Léa (voix enregistrée)"},"@pierre":{nom:"pierre",lib:"Pierre (voix enregistrée)"}};
-const PHRASES_FIXES=["C'est parti","Change de côté","Séance terminée, bravo","Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre."];
+const PHRASES_FIXES=["C'est parti","Change de côté","On passe aux étirements","Séance terminée, bravo","Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre."];
 function cleVoix(t){let h=5381;t=String(t).trim();for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36);}
 const packBuf={};const packCharge={};
 function phrasesConnues(){
@@ -141,7 +144,7 @@ function remplirVoix(){
 }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){logErr("app",e)}
 // Voix enregistrée (lue comme les bips, marche partout) + secours : synthèse vocale du navigateur
-const VOICE_KEYS=["talons", "jacks", "bras", "hanches", "squatLent", "squat", "pompes", "fentes", "pont", "mountain", "crunch", "planche", "dips", "superman", "taps", "pike", "chaise", "fentesLat", "mollets", "planteLat", "releves", "velo", "burpees", "squatSaute", "skaters", "pompesDiamant", "swing", "gobletSquat", "rowingKb", "pressKb", "sdtKb", "russianTwist", "floorPress", "rowingHaltere", "curl", "elevLat", "fentesHalteres", "thruster", "tirageElastique", "pullApart", "curlElastique", "marcheLat", "tractions", "genouxSuspendu", "corde", "stepUp", "bulgare", "squatSumo", "fentesArriere", "fentesSautees", "pontUneJambe", "upDown", "inchworm", "deadBug", "hollow", "stFessier", "stEpaule", "chatVache", "birdDog", "chienTeteBas", "fenteBasse", "pigeon", "torsion", "papillon", "cobra", "aiguille", "squatProfond", "inclinaisonLat", "respiration", "stQuad", "stIschio", "stPec", "stDos", "_go", "_side", "_done"];
+const VOICE_KEYS=["talons", "jacks", "bras", "hanches", "squatLent", "squat", "pompes", "fentes", "pont", "mountain", "crunch", "planche", "dips", "superman", "taps", "pike", "chaise", "fentesLat", "mollets", "planteLat", "releves", "velo", "burpees", "squatSaute", "skaters", "pompesDiamant", "swing", "gobletSquat", "rowingKb", "pressKb", "sdtKb", "russianTwist", "floorPress", "rowingHaltere", "curl", "elevLat", "fentesHalteres", "thruster", "tirageElastique", "pullApart", "curlElastique", "marcheLat", "tractions", "genouxSuspendu", "corde", "stepUp", "bulgare", "squatSumo", "fentesArriere", "fentesSautees", "pontUneJambe", "upDown", "inchworm", "deadBug", "hollow", "stFessier", "stEpaule", "chatVache", "birdDog", "chienTeteBas", "fenteBasse", "pigeon", "torsion", "papillon", "cobra", "aiguille", "squatProfond", "inclinaisonLat", "respiration", "stQuad", "stIschio", "stPec", "stDos", "_go", "_side", "_etir", "_done"];
 const vbuf={};let vLoaded=false;
 function ensureAudio(){
   if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){logErr("app",e)}}
@@ -188,9 +191,23 @@ function rappelSouffle(w){
 }
 function sideCue(){
   beep(523,.16,.3);setTimeout(()=>beep(784,.16,.3),190);setTimeout(()=>beep(523,.16,.3),380);
-  vib([120,80,120,80,120]);setTimeout(()=>playVoice("_side","Change de côté"),600);
-  const el=$("sub"),prev=el.textContent;el.textContent="↔ Change de côté !";el.classList.add("flash");
-  clearTimeout(flashT);flashT=setTimeout(()=>{el.classList.remove("flash");el.textContent=prev;},3500);
+  vib([120,80,120,80,120]);setTimeout(()=>playVoice("_side","Change de côté"),300);
+  // Temps mort de 3 s : le chrono de l'exercice attend que l'on ait changé de côté
+  pauseCote=PAUSE_COTE;
+  const el=$("sub");sousTitreAvant=el.textContent;el.textContent="↔ Change de côté · "+PAUSE_COTE;el.classList.add("flash");
+  $("ring").classList.add("pauseCote");clearTimeout(flashT);
+}
+function finPauseCote(){
+  pauseCote=0;beep(1100,.25,.3);vib(200);
+  const el=$("sub");el.classList.remove("flash");el.textContent=sousTitreAvant;$("ring").classList.remove("pauseCote");
+}
+// Annonce du passage aux étirements (au début de la transition qui mène au premier étirement)
+function annonceEtirements(){
+  const s=steps[idx],n=steps[idx+1];
+  if(!n||n.type!=="stretch"||s.type==="stretch")return;
+  setTimeout(()=>playVoice("_etir","On passe aux étirements"),450);
+  const el=$("sub"),prev=el.textContent;el.textContent="On passe aux étirements";el.classList.add("flash");
+  clearTimeout(flashT);flashT=setTimeout(()=>{el.classList.remove("flash");el.textContent=prev;},4000);
 }
 function vib(p){if($("optVib").checked&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){logErr("app",e)}}}
 // Séance en cours gardée dans le téléphone : un rechargement de page ne la fait plus perdre (12 h maximum)
@@ -217,14 +234,20 @@ window.addEventListener("pagehide",()=>{if(lancee&&!finished)sauverEnCours();});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&lancee&&!finished)sauverEnCours();});
 function loop(){
   const now=performance.now(),dt=(now-lastTick)/1000;lastTick=now;
+  if(pauseCote>0){
+    pauseCote-=dt;
+    if(pauseCote<=0)finPauseCote();else $("sub").textContent="↔ Change de côté · "+Math.ceil(pauseCote);
+    if(Date.now()-dernierSave>3000)sauverEnCours();
+    tickUI();return;
+  }
   left-=dt;
   const w=Math.ceil(left);
   if(w!==lastWhole){lastWhole=w;if(w<=3&&w>=1)beep(660,.1);if(w===6&&steps[idx].dur>8)announceNext();rappelSouffle(w);}
   const cs=steps[idx];
-  if(!sideDone&&EX[cs.ex].sides&&cs.type!=="rest"&&cs.type!=="prep"&&left<=cs.dur/2){sideDone=true;sideCue();}
+  if(!sideDone&&aCotes(cs)&&left<=cs.dur/2){sideDone=true;left=cs.dur/2;sideCue();tickUI();return;}
   if(left<=0){
     if(idx<steps.length-1){idx++;left=steps[idx].dur;lastWhole=null;dernierRappel=0;
-      const t=steps[idx].type;beep(t==="work"||t==="flow"?1100:880,.35,.3);vib(t==="work"?[200,80,200]:300);render();}
+      const t=steps[idx].type;beep(t==="work"||t==="flow"?1100:880,.35,.3);vib(t==="work"?[200,80,200]:300);render();annonceEtirements();}
     else{finish();return;}
   }
   if(Date.now()-dernierSave>3000)sauverEnCours();
@@ -253,7 +276,7 @@ function finish(){
   bilanReset();
 }
 // Arrêt avant la fin : temps réellement fait et exercices du circuit déjà commencés
-function tempsFait(){return steps.slice(0,idx).reduce((t,s)=>t+(s.dur||0),0)+Math.max(0,(steps[idx].dur||0)-(left||0));}
+function tempsFait(){return elapsedBefore(idx)+Math.max(0,(steps[idx].dur||0)-(left||0))+pauseFaite();}
 function arreterSeance(){
   const avant=running;pause();
   const fait=tempsFait(),min=Math.round(fait/60);
@@ -286,7 +309,7 @@ function terminerTot(fait){
 }
 $("stopBtn").onclick=arreterSeance;
 function reset(){finished=false;idx=0;left=steps[0].dur;lastWhole=null;$("nextCard").classList.remove("hidden");$("doneBox").classList.add("hidden");$("stopBtn").classList.remove("hidden");render();}
-function go(i){if(finished)reset();idx=Math.max(0,Math.min(steps.length-1,i));left=steps[idx].dur;lastWhole=null;render();}
+function go(i){if(finished)reset();const avant=idx;idx=Math.max(0,Math.min(steps.length-1,i));left=steps[idx].dur;lastWhole=null;render();if(running&&idx>avant)annonceEtirements();}
 
 try{const o=JSON.parse(localStorage.getItem("pdc-opts")||"{}");["optSound","optVib","optVoice","optBreath"].forEach(id=>{if(typeof o[id]==="boolean")$(id).checked=o[id];});}catch(e){logErr("stockage",e)}
 ["optSound","optVib","optVoice","optBreath"].forEach(id=>$(id).onchange=()=>{try{const o={};["optSound","optVib","optVoice","optBreath"].forEach(i=>o[i]=$(i).checked);localStorage.setItem("pdc-opts",JSON.stringify(o));}catch(e){logErr("stockage",e)}});

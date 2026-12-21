@@ -312,3 +312,41 @@ test('1.12.1 : la séance en cours survit à un rechargement de page', async ({ 
   await expect(page.locator('#vChoose')).toBeVisible();
   await expect(page.locator('#tTimer')).toBeHidden();
 });
+
+test('1.16.0 : changement de côté annoncé avec 3 s de temps mort, et annonce des étirements', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+  await page.goto('/');
+  await page.click('#tPlan');
+  await page.locator('#vPlan .row').nth(6).click();
+  await expect(page.locator('#vTimer')).toBeVisible();
+  // Tous les étirements tenus d'un côté puis de l'autre sont marqués « 2 côtés »
+  const sansCotes = await page.evaluate(() => ['stMollets', 'stTriceps', 'stBiceps', 'stDorsaux', 'jambeLat', 'stQuad', 'stFessier', 'stEpaule'].filter(k => !EX[k].sides));
+  expect(sansCotes).toEqual([]);
+  // Étape « Gainage latéral » de 40 s, juste avant la moitié
+  const r = await page.evaluate(async () => {
+    pause();
+    steps = [{ type: 'work', dur: 40, ex: 'planteLat', label: 'Effort' }, { type: 'rest', dur: 20, ex: 'stQuad', label: 'Place aux étirements' }, { type: 'stretch', dur: 30, ex: 'stQuad', label: 'Retour au calme' }];
+    TOTAL = totalOf(steps); idx = 0; left = 20.3; render();
+    const dits = []; const vrai = playVoice; playVoice = (k, t) => { dits.push(t); };
+    start();
+    await new Promise(r => setTimeout(r, 1200));
+    const pendant = { left, txt: document.getElementById('sub').textContent, pauseCote };
+    await new Promise(r => setTimeout(r, 2600));
+    const apres = { left, pauseCote, txt: document.getElementById('sub').textContent };
+    // Passage aux étirements
+    left = 0.2; await new Promise(r => setTimeout(r, 1200));
+    const etir = { idx, txt: document.getElementById('sub').textContent, phase: document.getElementById('phase').textContent };
+    pause(); playVoice = vrai;
+    return { pendant, apres, etir, dits, total: TOTAL };
+  });
+  expect(r.total).toBe(96); // 40 + 20 + 30 + 2 × 3 s de temps mort
+  expect(r.pendant.txt).toContain('Change de côté');
+  expect(r.pendant.left).toBe(20);
+  expect(r.pendant.pauseCote).toBeGreaterThan(0);
+  expect(r.apres.pauseCote).toBe(0);
+  expect(r.apres.left).toBeLessThan(20);
+  expect(r.etir.idx).toBe(1);
+  expect(r.etir.txt).toBe('On passe aux étirements');
+  expect(r.etir.phase).toContain('Place aux étirements');
+  expect(r.dits).toEqual(expect.arrayContaining(['Change de côté', 'On passe aux étirements']));
+});
