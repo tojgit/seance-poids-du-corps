@@ -80,7 +80,7 @@ function etirFin(){
   if(pendingSess)pendingSess.dur+=Math.round(fait);
   etirQuitter();
   closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");$("stopBtn").classList.add("hidden");
-  $("doneTitre").textContent="Étirements terminés 🧘";$("etirBtnTitre").textContent="Encore d'autres étirements ?";
+  $("doneTitre").textContent="Étirements terminés";$("etirBtnTitre").textContent="Encore d'autres étirements ?";
   window.scrollTo(0,0);
 }
 function etirQuitter(){

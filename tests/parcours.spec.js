@@ -396,3 +396,34 @@ test('1.16.1 : un exercice à deux côtés est annoncé « avec changement de c�
   });
   expect(dits).toEqual(['Fentes bulgares', 'Squats', 'Avec changement de côté']);
 });
+
+test('1.17.0 : écran de fin à part entière et curseurs du bilan', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+  await page.goto('/');
+  await page.click('#tPlan');
+  await page.locator('#vPlan .row').nth(6).click();
+  await page.evaluate(() => { pause(); playVoice = () => {}; go(steps.length - 1); finish(); });
+  await expect(page.locator('#doneBox')).toBeVisible();
+  // Le minuteur, l'exercice et le titre de séance disparaissent
+  await expect(page.locator('#sec')).toBeHidden();
+  await expect(page.locator('#name')).toBeHidden();
+  await expect(page.locator('#hTitle')).toBeHidden();
+  await expect(page.locator('#finChiffres div')).toHaveCount(3);
+  // Glisser l'effort vers la droite : le mot suit, la valeur est enregistrée
+  const box = await page.locator('#p-gEff').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator('#m-gEff')).toHaveText('Très dur');
+  await page.locator('#p-gGene').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#m-gGene')).toHaveText('Légère');
+  await page.click('#bilanSave');
+  await expect(page.locator('#finOkTitre')).toHaveText('Séance enregistrée');
+  const h = await page.evaluate(() => JSON.parse(localStorage.getItem('pdc-hist'))[0]);
+  expect([h.effort, h.energie, h.gene]).toEqual([5, 3, 2]);
+  // Une autre vue garde son titre
+  await page.click('#tChoose');
+  await expect(page.locator('#hTitle')).toBeVisible();
+});

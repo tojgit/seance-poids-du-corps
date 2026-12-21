@@ -52,13 +52,9 @@ async function syncHist(){
   }catch(err){logErr("séances",err);}
 }
 function bilanReset(){
-  $("gEff").value=3;$("gEne").value=3;$("gGene").value=1;$("gNote").value="";
-  $("vEff").textContent=3;$("vEne").textContent=3;$("vGene").textContent=1;
+  $("gNote").value="";curseursReset();
   $("bilan").classList.remove("hidden");$("bilanOk").classList.add("hidden");
 }
-$("gEff").oninput=()=>$("vEff").textContent=$("gEff").value;
-$("gEne").oninput=()=>$("vEne").textContent=$("gEne").value;
-$("gGene").oninput=()=>$("vGene").textContent=$("gGene").value;
 let derniereSeance=null;
 $("partageFin").onclick=()=>{if(derniereSeance)partagerSeance(derniereSeance);};
 $("bilanSave").onclick=()=>{
