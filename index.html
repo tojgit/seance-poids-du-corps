@@ -397,6 +397,62 @@ header{margin-bottom:22px}
 .etirGo{display:block;width:100%;margin-top:16px;padding:16px;border:0;border-radius:999px;background:var(--ink);color:var(--onink);font:900 17px var(--fd);text-transform:uppercase;cursor:pointer;min-height:52px}
 .etirGo:disabled{opacity:.35}
 .etirNon{display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font:600 14px Figtree,sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
+/* 1.17.0 : écran de fin à part entière */
+html.finSeance[data-vue=timer] #hTitle,html.finSeance #vTimer>:not(#doneBox){display:none!important}
+html.finSeance #doneBox{animation:finMonte .6s var(--ease) both}
+@keyframes finMonte{from{opacity:0;transform:translateY(18px)}}
+.done.finEcran,#doneBox{text-align:left;padding:4px 0 30px}
+.finTete{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.finAnneau{flex:0 0 84px;height:84px;position:relative}
+.finAnneau svg{width:100%;height:100%;transform:rotate(-90deg)}
+.finAnneau circle{fill:none;stroke-width:9;stroke-linecap:round}
+.finAnneau .f{stroke:var(--line)}.finAnneau .a{stroke:var(--orange);stroke-dasharray:252;stroke-dashoffset:0}
+.finAnneau.trace .a{animation:finTrace 1.1s .25s var(--ease) both}
+@keyframes finTrace{from{stroke-dashoffset:252}}
+.done .finAnneau b{position:absolute;inset:0;display:grid;place-items:center;font:900 26px var(--fd);margin:0}
+.done>.finTete b#doneTitre,#doneTitre{display:block;font:900 34px/1 var(--fd);font-stretch:108%;text-transform:uppercase;margin:0}
+.finTheme{display:inline-block;background:var(--mark);color:var(--onmark);font:900 13px var(--fd);text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-top:6px}
+.finChiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.finChiffres div{background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--ombre)}
+.done .finChiffres b{display:block;font:900 26px/1 var(--fd);margin:0}
+.finChiffres span{font-size:12.5px;color:var(--mut)}
+.finEau{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);margin:4px 2px 16px}
+.finEau svg{flex:0 0 18px}
+#doneBox .etirBtn{margin:0 0 22px;padding:14px}
+.finCarte{background:var(--card);border-radius:22px;padding:18px 16px 16px;box-shadow:var(--ombre);max-width:none;margin:0}
+.finCarte h2{font:900 22px/1.1 var(--fd);text-transform:uppercase;margin:4px 0 14px}
+.done .finCarte .lbl{display:block}
+.cur{padding:12px 0 14px;border-top:1px solid var(--line)}
+.cur:first-child{border-top:0;padding-top:4px}
+.curH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.curH span{font-weight:600;font-size:15px}
+.done .curVal{display:inline-block;font:900 17px var(--fd);text-transform:uppercase;color:var(--c);margin:0}
+.curVal.anim{animation:curPop .28s var(--ease)}
+@keyframes curPop{from{transform:translateY(6px);opacity:.2}}
+.piste{position:relative;height:40px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;outline:none;-webkit-tap-highlight-color:transparent}
+.piste:focus-visible .pPouce{box-shadow:0 0 0 1px var(--c),0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent)}
+.piste i{position:absolute;display:block}
+.pFond{left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:999px;background:var(--tint)}
+.pPlein{left:0;top:50%;height:4px;margin-top:-2px;border-radius:999px;background:var(--c);transition:width .35s var(--ease)}
+.pPts{position:absolute;inset:0 9px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.pPts i{position:static;width:3px;height:3px;border-radius:50%;background:var(--mut);opacity:.5;transition:opacity .2s}
+.pPts i.on{opacity:0}
+.pPouce{top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--c);border:3px solid var(--card);box-shadow:0 0 0 1px var(--c),0 3px 10px -3px rgba(0,0,0,.35);transition:left .35s var(--ease),transform .2s var(--ease)}
+.piste.glisse .pPlein,.piste.glisse .pPouce{transition:transform .2s var(--ease)}
+.piste.glisse .pPouce{transform:scale(1.3)}
+.curEch{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-top:2px}
+#doneBox textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--txt);border-radius:14px;padding:12px 14px;font:16px Figtree,sans-serif;resize:none;margin-top:6px}
+#doneBox textarea:focus{outline:none;border-color:var(--txt)}
+.finGo{display:block;width:100%;margin-top:14px;padding:16px;border:0;border-radius:999px;background:var(--ink);color:var(--onink);font:900 16px var(--fd);text-transform:uppercase;min-height:54px;cursor:pointer;transition:transform .3s var(--ease)}
+.finGo:active{transform:scale(.98)}
+.finPasse{display:block;margin:8px auto 0;background:none;border:0;color:var(--mut);font:600 14px Figtree,sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
+.finOk{text-align:center;animation:finMonte .5s var(--ease) both}
+.finOk.hidden{display:none}
+.finCoche{width:58px;height:58px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 10px}
+.finOk h2{margin:0 0 4px}
+.finOk p{color:var(--mut);font-size:14px}
+.finPills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.done .finPills .reroll{margin:0}
 .controls{gap:16px;align-items:center}
 .controls button{width:54px;height:54px;border:1.5px solid var(--txt);color:var(--txt)}
 .controls button.main{background:var(--ink);color:var(--onink);border:0;min-width:116px;height:60px;box-shadow:0 14px 28px -16px rgba(0,0,0,.6)}
@@ -717,17 +773,23 @@ html.enCours #hTitle{min-height:0}
       <a class="demo" id="demo" target="_blank" rel="noopener">Voir une démo vidéo</a>
       <button class="closeBig" id="sheetClose2">Revenir au minuteur</button>
     </div></div>
-    <div class="done hidden" id="doneBox"><b id="doneTitre">Séance terminée 💪</b><span style="color:var(--mut)">Bois un verre d'eau. Choisis une autre séance quand tu veux.</span>
+    <div class="done hidden" id="doneBox">
+      <div class="finTete"><div class="finAnneau" aria-hidden="true"><svg viewBox="0 0 96 96"><circle class="f" cx="48" cy="48" r="40"/><circle class="a" cx="48" cy="48" r="40"/></svg><b>✓</b></div>
+        <div><b id="doneTitre">Séance terminée</b><span class="finTheme" id="finTheme"></span></div></div>
+      <div class="finChiffres" id="finChiffres"></div>
+      <p class="finEau"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg>Bois un verre d'eau, tu l'as bien mérité.</p>
       <button class="etirBtn hidden" id="etirBtn"><i class="etirIco" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="9" r="3.6" fill="#fff" stroke="none"/><path d="M18 14 Q21 20 20 26 L14 36 M20 26 L26 36 M18 15 Q24 4 31 9 M19 17 L12 22"/></svg></i><span class="etirTxt"><b id="etirBtnTitre">Encore un peu d'étirements ?</b><small>Choisis la zone et le nombre, 1 à 3 min</small></span><span class="etirFl" aria-hidden="true">›</span></button>
-      <div class="bilan" id="bilan">
-        <label>Effort ressenti <b id="vEff">3</b>/5<input type="range" min="1" max="5" value="3" id="gEff"></label>
-        <label>Énergie <b id="vEne">3</b>/5<input type="range" min="1" max="5" value="3" id="gEne"></label>
-        <label>Gêne ou douleur <b id="vGene">1</b>/5<input type="range" min="1" max="5" value="1" id="gGene"></label>
+      <div class="bilan finCarte" id="bilan">
+        <span class="lbl">Ton bilan</span><h2>Comment ça s'est passé&nbsp;?</h2>
+        <div id="curseurs"></div>
+        <input type="hidden" id="gEff" value="3"><input type="hidden" id="gEne" value="3"><input type="hidden" id="gGene" value="1">
         <textarea id="gNote" rows="2" placeholder="Une remarque (facultatif)"></textarea>
-        <button class="reroll" id="bilanSave">Enregistrer ma séance</button>
-        <button class="reroll" id="bilanSkip">Passer</button>
+        <button class="finGo" id="bilanSave">Enregistrer ma séance</button>
+        <button class="finPasse" id="bilanSkip">Passer</button>
       </div>
-      <div id="bilanOk" class="hidden"><p style="color:var(--ok);margin:8px 0"><b>✓ Séance enregistrée</b></p><button class="reroll" id="partageFin">Partager ma séance</button> <button class="reroll" id="bilanHist">Voir mon historique</button></div>
+      <div id="bilanOk" class="finCarte finOk hidden"><i class="finCoche" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
+        <h2 id="finOkTitre">Séance enregistrée</h2><p id="finResume"></p>
+        <div class="finPills"><button class="reroll" id="partageFin">Partager ma séance</button><button class="reroll" id="bilanHist">Voir mon historique</button></div></div>
     </div>
   </section>
 
@@ -777,22 +839,23 @@ html.enCours #hTitle{min-height:0}
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.16.1"></script>
-<script src="js/exercices.js?v=1.16.1"></script>
-<script src="js/pilates.js?v=1.16.1"></script>
-<script src="js/themes.js?v=1.16.1"></script>
-<script src="js/animations.js?v=1.16.1"></script>
-<script src="js/etat.js?v=1.16.1"></script>
-<script src="js/choix.js?v=1.16.1"></script>
-<script src="js/app.js?v=1.16.1"></script>
-<script src="js/etirements.js?v=1.16.1"></script>
-<script src="js/compte.js?v=1.16.1"></script>
-<script src="js/historique.js?v=1.16.1"></script>
-<script src="js/statistiques.js?v=1.16.1"></script>
-<script src="js/saison.js?v=1.16.1"></script>
-<script src="js/installation.js?v=1.16.1"></script>
-<script src="js/partage.js?v=1.16.1"></script>
-<script src="js/main.js?v=1.16.1"></script>
-<script src="js/surprise.js?v=1.16.1"></script>
+<script src="js/journal.js?v=1.17.0"></script>
+<script src="js/exercices.js?v=1.17.0"></script>
+<script src="js/pilates.js?v=1.17.0"></script>
+<script src="js/themes.js?v=1.17.0"></script>
+<script src="js/animations.js?v=1.17.0"></script>
+<script src="js/etat.js?v=1.17.0"></script>
+<script src="js/choix.js?v=1.17.0"></script>
+<script src="js/app.js?v=1.17.0"></script>
+<script src="js/etirements.js?v=1.17.0"></script>
+<script src="js/fin.js?v=1.17.0"></script>
+<script src="js/compte.js?v=1.17.0"></script>
+<script src="js/historique.js?v=1.17.0"></script>
+<script src="js/statistiques.js?v=1.17.0"></script>
+<script src="js/saison.js?v=1.17.0"></script>
+<script src="js/installation.js?v=1.17.0"></script>
+<script src="js/partage.js?v=1.17.0"></script>
+<script src="js/main.js?v=1.17.0"></script>
+<script src="js/surprise.js?v=1.17.0"></script>
 </body>
 </html>

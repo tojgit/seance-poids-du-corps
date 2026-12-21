@@ -285,7 +285,7 @@ function finish(){
   beep(990,.5,.3);vib([300,100,300,100,500]);setTimeout(()=>playVoice("_done","Séance terminée, bravo"),700);
   closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");
   pendingSess={theme:curTheme,level:curLevel,dur:TOTAL,ex:cur.circuit.map(k=>EX[k].name),keys:cur.circuit.slice()};
-  $("doneTitre").textContent="Séance terminée 💪";$("stopBtn").classList.add("hidden");effacerEnCours();
+  $("doneTitre").textContent="Séance terminée";$("stopBtn").classList.add("hidden");effacerEnCours();
   $("etirBtn").classList.remove("hidden");
   bilanReset();
 }
@@ -317,7 +317,7 @@ function terminerTot(fait){
   const keys=cur.circuit.filter(k=>vus.has(k));
   pause();finished=true;closeSheet();effacerEnCours();
   $("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");$("stopBtn").classList.add("hidden");
-  $("doneTitre").textContent=`Séance arrêtée · ${Math.round(fait/60)} min`;$("etirBtn").classList.add("hidden");
+  $("doneTitre").textContent="Séance arrêtée";$("etirBtn").classList.add("hidden");
   pendingSess={theme:curTheme,level:curLevel,dur:Math.round(fait),ex:keys.map(k=>EX[k].name),keys};
   bilanReset();
 }
