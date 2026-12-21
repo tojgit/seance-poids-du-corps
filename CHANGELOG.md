@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.1
+
+- Rappels : si le navigateur n'a pas de service de notification (Edge sur Android), les rappels se coupent et l'appli explique d'utiliser Chrome, au lieu d'un message d'erreur de connexion.
+
 ## 1.20.0
 
 - Rappels de séance : dans le Compte, « Mes rappels » permet de choisir les jours (avec les raccourcis 3 fois par semaine, en semaine, tous les jours) et l'heure. Une notification arrive à l'heure choisie, même appli fermée, sauf si la séance du jour est déjà faite. Un bouton envoie un rappel d'essai.
