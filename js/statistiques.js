@@ -158,6 +158,8 @@ function openStats(){
   $("vStats").classList.remove("hidden");renderStats();window.scrollTo(0,0);
 }
 $("statsBtn").onclick=openStats;
+$("histStats").onclick=openStats;
+$("bilanStats").onclick=openStats;
 $("statsBack").onclick=()=>{$("vStats").classList.add("hidden");openHist();};
 
 function renderHist(){

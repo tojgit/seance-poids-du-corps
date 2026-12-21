@@ -437,3 +437,25 @@ test('1.18.0 : fête néon de fin de séance', async ({ page }) => {
   await expect(page.locator('#doneBox .finNeon circle')).toHaveCount(4);
   await expect(page.locator('#finChiffres b')).toHaveText('12', { timeout: 5000 });
 });
+
+test('1.19.0 : bouton « Mes stats » visible et image de partage à enregistrer', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+  await page.goto('/');
+  await page.evaluate(seance => localStorage.setItem('pdc-hist', JSON.stringify([seance])), SEANCE);
+  await page.reload();
+  await page.evaluate(() => openHist());
+  await expect(page.locator('#statsBtn')).toHaveText('Mes stats');
+  await page.click('#statsBtn');
+  await expect(page.locator('#vStats')).toBeVisible();
+  await page.click('#statsBack');
+  await page.click('#histStats');
+  await expect(page.locator('#vStats')).toBeVisible();
+  // Partage : « Enregistrer l'image » télécharge la carte au lieu d'ouvrir le partage
+  await page.evaluate(() => openHist());
+  await page.locator('[data-share]').first().click();
+  await page.click('.sheet [data-p="tout"]');
+  const dl = page.waitForEvent('download');
+  await page.click('.pSave');
+  const d = await dl;
+  expect(d.suggestedFilename()).toMatch(/^seance-.*\.png$/);
+});

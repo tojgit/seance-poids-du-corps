@@ -713,6 +713,14 @@ html.enCours #hTitle{min-height:0}
 .voletIn .reglages{margin:0;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:22px}
 .wrap:has(#vChoose.hidden) #volet{display:none}
 @media (prefers-reduced-motion:reduce){.volet,.voletIn{transition:none}}
+/* 1.19.0 : statistiques plus visibles (bouton avec texte) et image de partage à enregistrer */
+#statsBtn.statsBtn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px 8px 11px;min-height:40px;border-radius:999px;border:0;background:var(--ink);color:var(--onink);font:900 13px var(--fd);text-transform:uppercase;letter-spacing:.3px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--ease)}
+#statsBtn.statsBtn:active{transform:scale(.96)}
+#statsBtn.statsBtn svg{stroke:var(--orange)}
+#histStats{cursor:pointer;position:relative;padding-right:34px}
+#histStats::after{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-50%);font:900 22px var(--fd);color:var(--mut)}
+.pSave{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;padding:12px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--txt);font:700 15px Figtree,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pSave:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -825,7 +833,7 @@ html.enCours #hTitle{min-height:0}
       </div>
       <div id="bilanOk" class="finCarte finOk hidden"><i class="finCoche" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
         <h2 id="finOkTitre">Séance enregistrée</h2><p id="finResume"></p>
-        <div class="finPills"><button class="reroll" id="partageFin">Partager ma séance</button><button class="reroll" id="bilanHist">Voir mon historique</button></div></div>
+        <div class="finPills"><button class="reroll" id="partageFin">Partager ma séance</button><button class="reroll" id="bilanHist">Voir mon historique</button><button class="reroll" id="bilanStats">Voir mes stats</button></div></div>
     </div>
   </section>
 
@@ -850,7 +858,7 @@ html.enCours #hTitle{min-height:0}
     <button class="reroll" id="histBack">← Retour</button>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <div class="lbl" style="margin:0">Mon historique</div>
-      <button id="statsBtn" class="accbtn" title="Statistiques" aria-label="Statistiques"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></button>
+      <button id="statsBtn" class="statsBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Mes stats</span></button>
     </div>
     <div class="card" id="histStats"></div>
     <div id="histList"></div>
@@ -875,23 +883,23 @@ html.enCours #hTitle{min-height:0}
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.18.0"></script>
-<script src="js/exercices.js?v=1.18.0"></script>
-<script src="js/pilates.js?v=1.18.0"></script>
-<script src="js/themes.js?v=1.18.0"></script>
-<script src="js/animations.js?v=1.18.0"></script>
-<script src="js/etat.js?v=1.18.0"></script>
-<script src="js/choix.js?v=1.18.0"></script>
-<script src="js/app.js?v=1.18.0"></script>
-<script src="js/etirements.js?v=1.18.0"></script>
-<script src="js/fin.js?v=1.18.0"></script>
-<script src="js/compte.js?v=1.18.0"></script>
-<script src="js/historique.js?v=1.18.0"></script>
-<script src="js/statistiques.js?v=1.18.0"></script>
-<script src="js/saison.js?v=1.18.0"></script>
-<script src="js/installation.js?v=1.18.0"></script>
-<script src="js/partage.js?v=1.18.0"></script>
-<script src="js/main.js?v=1.18.0"></script>
-<script src="js/surprise.js?v=1.18.0"></script>
+<script src="js/journal.js?v=1.19.0"></script>
+<script src="js/exercices.js?v=1.19.0"></script>
+<script src="js/pilates.js?v=1.19.0"></script>
+<script src="js/themes.js?v=1.19.0"></script>
+<script src="js/animations.js?v=1.19.0"></script>
+<script src="js/etat.js?v=1.19.0"></script>
+<script src="js/choix.js?v=1.19.0"></script>
+<script src="js/app.js?v=1.19.0"></script>
+<script src="js/etirements.js?v=1.19.0"></script>
+<script src="js/fin.js?v=1.19.0"></script>
+<script src="js/compte.js?v=1.19.0"></script>
+<script src="js/historique.js?v=1.19.0"></script>
+<script src="js/statistiques.js?v=1.19.0"></script>
+<script src="js/saison.js?v=1.19.0"></script>
+<script src="js/installation.js?v=1.19.0"></script>
+<script src="js/partage.js?v=1.19.0"></script>
+<script src="js/main.js?v=1.19.0"></script>
+<script src="js/surprise.js?v=1.19.0"></script>
 </body>
 </html>

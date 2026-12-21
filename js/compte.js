@@ -114,11 +114,13 @@ function accBlock(){
   if(authBusy)return `<p class="note"><b>Vérification de ta connexion…</b></p>`;
   if(sbUser)return `<p class="note" style="color:var(--ok)"><b>✓ Tu es connecté</b> en tant que ${esc(sbUser.email)}.</p>
     <button class="reroll" id="accHist">Mon historique</button>
+    <button class="reroll" id="accStats">Mes stats</button>
     <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
   return `<p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et ton historique sur tous tes appareils.</p>
     <input id="accMail" type="email" placeholder="ton@email.fr" autocomplete="email">
     <button class="reroll" id="accGo">Recevoir un lien de connexion</button>
     <button class="reroll" id="accHist">Mon historique</button>
+    <button class="reroll" id="accStats">Mes stats</button>
     <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
 }
 const ACC_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
@@ -205,5 +207,6 @@ function bindAcc(){
     }catch(e){el.querySelector(".note").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
   };
   const hb=$("accHist");if(hb)hb.onclick=openHist;
+  const st=$("accStats");if(st)st.onclick=()=>{voletCompte(false);openStats();};
   const pv=$("accPriv");if(pv)pv.onclick=openPriv;
 }
