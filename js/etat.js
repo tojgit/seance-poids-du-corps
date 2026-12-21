@@ -116,7 +116,7 @@ function voixFr(){try{return speechSynthesis.getVoices().filter(v=>noteVoix(v)>=
 // Chaque phrase a son fichier sounds/voix/<voix>/<clé>.mp3, la clé étant calculée à partir du texte (cleVoix).
 // Pour ajouter une phrase : la prononcer avec say()/playVoice(), puis relancer scripts/voix (voir generer.py).
 const VOIX_PACKS={"@lea":{nom:"lea",lib:"Léa (voix enregistrée)"},"@pierre":{nom:"pierre",lib:"Pierre (voix enregistrée)"}};
-const PHRASES_FIXES=["C'est parti","Change de côté","On passe aux étirements","Étirements terminés, bravo","Séance terminée, bravo","Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre."];
+const PHRASES_FIXES=["C'est parti","Change de côté","Avec changement de côté","On passe aux étirements","Étirements terminés, bravo","Séance terminée, bravo","Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre."];
 function cleVoix(t){let h=5381;t=String(t).trim();for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36);}
 const packBuf={};const packCharge={};
 function phrasesConnues(){
@@ -147,7 +147,7 @@ function remplirVoix(){
 }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){logErr("app",e)}
 // Voix enregistrée (lue comme les bips, marche partout) + secours : synthèse vocale du navigateur
-const VOICE_KEYS=["talons", "jacks", "bras", "hanches", "squatLent", "squat", "pompes", "fentes", "pont", "mountain", "crunch", "planche", "dips", "superman", "taps", "pike", "chaise", "fentesLat", "mollets", "planteLat", "releves", "velo", "burpees", "squatSaute", "skaters", "pompesDiamant", "swing", "gobletSquat", "rowingKb", "pressKb", "sdtKb", "russianTwist", "floorPress", "rowingHaltere", "curl", "elevLat", "fentesHalteres", "thruster", "tirageElastique", "pullApart", "curlElastique", "marcheLat", "tractions", "genouxSuspendu", "corde", "stepUp", "bulgare", "squatSumo", "fentesArriere", "fentesSautees", "pontUneJambe", "upDown", "inchworm", "deadBug", "hollow", "stFessier", "stEpaule", "chatVache", "birdDog", "chienTeteBas", "fenteBasse", "pigeon", "torsion", "papillon", "cobra", "aiguille", "squatProfond", "inclinaisonLat", "respiration", "stQuad", "stIschio", "stPec", "stDos", "_go", "_side", "_etir", "_etirFin", "_done"];
+const VOICE_KEYS=["talons", "jacks", "bras", "hanches", "squatLent", "squat", "pompes", "fentes", "pont", "mountain", "crunch", "planche", "dips", "superman", "taps", "pike", "chaise", "fentesLat", "mollets", "planteLat", "releves", "velo", "burpees", "squatSaute", "skaters", "pompesDiamant", "swing", "gobletSquat", "rowingKb", "pressKb", "sdtKb", "russianTwist", "floorPress", "rowingHaltere", "curl", "elevLat", "fentesHalteres", "thruster", "tirageElastique", "pullApart", "curlElastique", "marcheLat", "tractions", "genouxSuspendu", "corde", "stepUp", "bulgare", "squatSumo", "fentesArriere", "fentesSautees", "pontUneJambe", "upDown", "inchworm", "deadBug", "hollow", "stFessier", "stEpaule", "chatVache", "birdDog", "chienTeteBas", "fenteBasse", "pigeon", "torsion", "papillon", "cobra", "aiguille", "squatProfond", "inclinaisonLat", "respiration", "stQuad", "stIschio", "stPec", "stDos", "_go", "_side", "_etir", "_etirFin", "_avecCote", "_done"];
 const vbuf={};let vLoaded=false;
 function ensureAudio(){
   if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){logErr("app",e)}}
@@ -174,7 +174,16 @@ function say(t){
 const spoken=k=>EX[k].name.replace(/\(.*?\)/g,"").replace(/\bKB\b/,"kettlebell").trim();
 function announceNext(){
   const n=steps[idx+1];
-  if(n&&n.type!=="rest")playVoice(n.ex,spoken(n.ex));
+  if(n&&n.type!=="rest")annonceExercice(n);
+}
+// Nom de l'exercice, puis « Avec changement de côté » s'il se fait d'un côté puis de l'autre
+function dureeVoix(key,text){
+  const B=VOIX_PACKS[VOIX_CHOIX]&&packBuf[VOIX_CHOIX],b=B?B[cleVoix(text)]:(!VOIX_CHOIX&&vbuf[key]);
+  return b&&b.duration?b.duration:1.6;
+}
+function annonceExercice(s){
+  const t=spoken(s.ex);playVoice(s.ex,t);
+  if(aCotes(s))setTimeout(()=>playVoice("_avecCote","Avec changement de côté"),Math.round(dureeVoix(s.ex,t)*1000)+250);
 }
 // Pilates : rappels du souffle pendant les positions
 const souffleActif=()=>!!(THEMES[curTheme]&&THEMES[curTheme].souffle)&&!!$("optBreath")&&$("optBreath").checked;
