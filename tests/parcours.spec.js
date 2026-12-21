@@ -459,3 +459,24 @@ test('1.19.0 : bouton « Mes stats » visible et image de partage à enregistrer
   const d = await dl;
   expect(d.suggestedFilename()).toMatch(/^seance-.*\.png$/);
 });
+
+test('1.20.0 : réglage « Mes rappels » (jours, heure, interrupteur)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+  await page.goto('/');
+  await page.evaluate(() => { voletCompte(true); $("rapCarte").open = true; });
+  await expect(page.locator('#rapResume')).toHaveText('Désactivés');
+  await expect(page.locator('#rapJours button')).toHaveCount(7);
+  await expect(page.locator('#rapH')).toHaveText('18:30');
+  // Sans notifications possibles (pas de service worker en test), l'interrupteur explique pourquoi et reste coupé
+  await page.click('#rapInter');
+  await expect(page.locator('#rapEtat')).not.toBeEmpty();
+  await expect(page.locator('#rapInter')).toHaveAttribute('aria-checked', 'false');
+  // Les réglages se gardent sur le téléphone
+  await page.evaluate(() => { RAP.actif = true; rapMaj(); });
+  await page.click('#rapRacc [data-r="1,2,3,4,5"]');
+  await page.click('#rapPlus');
+  await expect(page.locator('#rapResume')).toHaveText('En semaine à 18:45');
+  const r = await page.evaluate(() => JSON.parse(localStorage.getItem('pdc-rappels')));
+  expect(r.jours.sort()).toEqual([1, 2, 3, 4, 5]);
+  expect(r.min).toBe(18 * 60 + 45);
+});

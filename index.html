@@ -721,6 +721,29 @@ html.enCours #hTitle{min-height:0}
 #histStats::after{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-50%);font:900 22px var(--fd);color:var(--mut)}
 .pSave{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;padding:12px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--txt);font:700 15px Figtree,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pSave:active{transform:scale(.98)}
+/* 1.20.0 : rappels de séance (notifications) */
+.rapLigne{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 12px}
+.rapLigne span{font-weight:600}
+.rapInter{position:relative;width:52px;height:30px;flex:none;border-radius:999px;border:0;background:var(--line);cursor:pointer;transition:background .25s;-webkit-tap-highlight-color:transparent}
+.rapInter::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .3s var(--ease)}
+.rapInter[aria-checked=true]{background:var(--orange)}
+.rapInter[aria-checked=true]::after{transform:translateX(22px)}
+.rapReglage{transition:opacity .3s}
+.rapReglage.off{opacity:.35;pointer-events:none}
+.rapSous{font:800 11px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:8px 0 10px}
+.rapJours{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.rapJours button{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--txt);font:900 15px var(--fd);cursor:pointer;padding:0;transition:background .2s,color .2s,border-color .2s,transform .2s var(--ease);-webkit-tap-highlight-color:transparent}
+.rapJours button[aria-pressed=true]{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+.rapJours button:active{transform:scale(.92)}
+.rapRacc{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.rapRacc button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font:600 13px Figtree,sans-serif;color:var(--mut);min-height:34px;cursor:pointer}
+.rapHeure{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--seg);border-radius:18px;padding:8px}
+.rapHeure button{width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--txt);font:700 22px Figtree,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rapHeure output{font:900 40px/1 var(--fd);font-stretch:110%;font-variant-numeric:tabular-nums}
+.rapNote{font-size:12.5px;color:var(--mut);text-align:center;margin:8px 0 0}
+.rapNote:empty{display:none}
+.rapTest{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:13px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--txt);font:700 15px Figtree,sans-serif;cursor:pointer}
+.rapTest:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -741,6 +764,21 @@ html.enCours #hTitle{min-height:0}
       <label>Kettlebells <em>kg, séparés par des virgules</em><input data-mat="kb" inputmode="decimal" placeholder="8, 12, 16"></label>
       <label>Haltères <em>kg, séparés par des virgules</em><input data-mat="db" inputmode="decimal" placeholder="5, 8, 12"></label>
       <label>Élastiques <em>du plus léger au plus fort</em><input data-mat="band" placeholder="léger, moyen, fort"></label>
+      </div>
+    </details>
+    <details class="regCarte rapC" id="rapCarte"><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span class="regTxt"><b>Mes rappels</b><small id="rapResume"></small></span><span class="regChev" aria-hidden="true"></span></summary>
+      <div class="regCorps">
+      <div class="rapLigne"><span id="rapLib">Me rappeler mes séances</span><button class="rapInter" id="rapInter" role="switch" aria-checked="false" aria-labelledby="rapLib"></button></div>
+      <div class="rapReglage" id="rapReglage">
+        <p class="rapSous">Quels jours ?</p>
+        <div class="rapJours" id="rapJours"></div>
+        <div class="rapRacc" id="rapRacc"><button data-r="1,3,5">3 fois par semaine</button><button data-r="1,2,3,4,5">En semaine</button><button data-r="0,1,2,3,4,5,6">Tous les jours</button></div>
+        <p class="rapSous">À quelle heure ?</p>
+        <div class="rapHeure"><button id="rapMoins" aria-label="15 minutes plus tôt">−</button><output id="rapH"></output><button id="rapPlus" aria-label="15 minutes plus tard">+</button></div>
+        <p class="rapNote">Rien ne t'est envoyé si tu as déjà fait ta séance ce jour-là.</p>
+        <button class="rapTest" id="rapTest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Recevoir un rappel d'essai</button>
+        <p class="rapNote" id="rapEtat"></p>
+      </div>
       </div>
     </details>
     <details class="regCarte exclC"><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg></span><span class="regTxt"><b>Exercices à exclure</b><small id="exclResume"></small></span><span class="regChev" aria-hidden="true"></span><span id="exclCount" hidden></span></summary>
@@ -883,23 +921,24 @@ html.enCours #hTitle{min-height:0}
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.19.0"></script>
-<script src="js/exercices.js?v=1.19.0"></script>
-<script src="js/pilates.js?v=1.19.0"></script>
-<script src="js/themes.js?v=1.19.0"></script>
-<script src="js/animations.js?v=1.19.0"></script>
-<script src="js/etat.js?v=1.19.0"></script>
-<script src="js/choix.js?v=1.19.0"></script>
-<script src="js/app.js?v=1.19.0"></script>
-<script src="js/etirements.js?v=1.19.0"></script>
-<script src="js/fin.js?v=1.19.0"></script>
-<script src="js/compte.js?v=1.19.0"></script>
-<script src="js/historique.js?v=1.19.0"></script>
-<script src="js/statistiques.js?v=1.19.0"></script>
-<script src="js/saison.js?v=1.19.0"></script>
-<script src="js/installation.js?v=1.19.0"></script>
-<script src="js/partage.js?v=1.19.0"></script>
-<script src="js/main.js?v=1.19.0"></script>
-<script src="js/surprise.js?v=1.19.0"></script>
+<script src="js/journal.js?v=1.20.0"></script>
+<script src="js/exercices.js?v=1.20.0"></script>
+<script src="js/pilates.js?v=1.20.0"></script>
+<script src="js/themes.js?v=1.20.0"></script>
+<script src="js/animations.js?v=1.20.0"></script>
+<script src="js/etat.js?v=1.20.0"></script>
+<script src="js/choix.js?v=1.20.0"></script>
+<script src="js/app.js?v=1.20.0"></script>
+<script src="js/etirements.js?v=1.20.0"></script>
+<script src="js/fin.js?v=1.20.0"></script>
+<script src="js/compte.js?v=1.20.0"></script>
+<script src="js/historique.js?v=1.20.0"></script>
+<script src="js/statistiques.js?v=1.20.0"></script>
+<script src="js/saison.js?v=1.20.0"></script>
+<script src="js/installation.js?v=1.20.0"></script>
+<script src="js/partage.js?v=1.20.0"></script>
+<script src="js/rappels.js?v=1.20.0"></script>
+<script src="js/main.js?v=1.20.0"></script>
+<script src="js/surprise.js?v=1.20.0"></script>
 </body>
 </html>
