@@ -479,4 +479,8 @@ test('1.20.0 : réglage « Mes rappels » (jours, heure, interrupteur)', async (
   const r = await page.evaluate(() => JSON.parse(localStorage.getItem('pdc-rappels')));
   expect(r.jours.sort()).toEqual([1, 2, 3, 4, 5]);
   expect(r.min).toBe(18 * 60 + 45);
+  // 1.20.1 : navigateur sans service de notification → rappels coupés et explication
+  await page.evaluate(() => rapEchec(Object.assign(new Error('Registration failed - push service error'), { name: 'AbortError' }), 'x'));
+  await expect(page.locator('#rapInter')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('#rapEtat')).toContainText('Chrome');
 });

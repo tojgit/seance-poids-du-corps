@@ -42,7 +42,16 @@ async function rapEnvoyer(){
     if(!RAP.actif){await rapAppel({action:"supprimer",endpoint:sub.endpoint});$("rapEtat").textContent="";return;}
     await rapAppel({action:"enregistrer",sub:sub.toJSON(),jours:RAP.jours,minute:RAP.min,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris"});
     $("rapEtat").textContent="";
-  }catch(e){logErr("rappels",e);$("rapEtat").textContent="Les rappels n'ont pas pu être enregistrés. Vérifie ta connexion.";}
+  }catch(e){logErr("rappels",e);rapEchec(e,"Les rappels n'ont pas pu être enregistrés. Vérifie ta connexion.");}
+}
+// Le navigateur n'a pas de service de notification (Edge sur Android, par exemple) : on coupe et on l'explique
+const rapSansService=e=>e&&(e.name==="AbortError"||/push service/i.test(e.message||""));
+function rapEchec(e,msg){
+  if(!rapSansService(e)){$("rapEtat").textContent=msg;return;}
+  RAP.actif=false;try{localStorage.setItem("pdc-rappels",JSON.stringify(RAP));}catch(err){}rapMaj();
+  $("rapEtat").textContent=/EdgA\//.test(navigator.userAgent)
+    ?"Edge sur Android ne sait pas recevoir les notifications des sites. Ouvre l'appli dans Chrome (ou installe-la depuis Chrome) pour activer les rappels."
+    :"Ce navigateur ne sait pas recevoir les notifications. Ouvre l'appli dans Chrome pour activer les rappels.";
 }
 async function rapActiver(){
   if(!rapPossible()){$("rapEtat").textContent=rapIOS()?"Sur iPhone, installe d'abord l'appli sur l'écran d'accueil pour recevoir des rappels.":"Ce navigateur ne permet pas les notifications.";return false;}
@@ -67,11 +76,12 @@ $("rapTest").onclick=async()=>{
   b.disabled=true;$("rapEtat").textContent="Envoi du rappel d'essai…";
   try{
     if(!RAP.actif){RAP.actif=true;try{localStorage.setItem("pdc-rappels",JSON.stringify(RAP));}catch(e){}rapMaj();}
-    clearTimeout(rapT);await rapEnvoyer();
+    clearTimeout(rapT);
     const sub=await rapAbonnement(true);
+    await rapAppel({action:"enregistrer",sub:sub.toJSON(),jours:RAP.jours,minute:RAP.min,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris"});
     const r=await rapAppel({action:"essai",endpoint:sub.endpoint});
     $("rapEtat").textContent=r.ok?"Rappel d'essai envoyé : il arrive dans quelques secondes.":"Le rappel d'essai n'est pas parti. Réessaie dans un instant.";
-  }catch(e){logErr("rappels",e);$("rapEtat").textContent="Le rappel d'essai n'est pas parti. Vérifie ta connexion.";}
+  }catch(e){logErr("rappels",e);rapEchec(e,"Le rappel d'essai n'est pas parti. Vérifie ta connexion.");}
   b.disabled=false;
 };
 // Séance faite aujourd'hui : pas de rappel ce jour-là
