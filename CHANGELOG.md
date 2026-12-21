@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.0
+
+- Statistiques plus faciles à trouver : un bouton « Mes stats » avec son texte remplace l'icône seule de l'historique, le résumé de l'historique s'ouvre sur les stats, et « Mes stats » est aussi proposé dans le Compte et sur l'écran de fin.
+- Partage de la séance : nouveau bouton « Enregistrer l'image » pour garder la carte dans le téléphone sans passer par le partage.
+
 ## 1.18.0
 
 - Fin de séance en néon : l'anneau s'allume, quatre ondes de lumière (rouge, jaune, bleu, vert) s'en échappent, « Séance terminée » s'allume comme une enseigne puis la lueur s'estompe doucement. Les chiffres défilent depuis 0 et chaque carte s'allume dans sa couleur.

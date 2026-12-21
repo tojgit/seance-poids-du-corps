@@ -222,9 +222,15 @@ async function dessinerCarte(r,style){
   return new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error("carte non générée")),"image/png"));
 }
 
+function telechargerImage(blob,nom){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=nom;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
 // Choix de l'image : les 3 styles côte à côte, on swipe (ou on touche les points), puis « Partager cette image ».
 // Renvoie l'index choisi, ou null (annulé). Le dernier style choisi est proposé en premier la fois suivante.
 function choisirImage(urls){
+  choisirImage.enregistrer=false;
   return new Promise(ok=>{
     let dep=0;try{dep=Math.max(0,CARTE.styles.findIndex(x=>x[0]===localStorage.getItem("pdc-carte-style")));}catch(e){}
     const fond=document.createElement("div");fond.className="sheetBg";
@@ -233,6 +239,7 @@ function choisirImage(urls){
       <div class="pCar" tabindex="0">${urls.map((u,i)=>`<div class="pSlide"><img src="${u}" alt="Image ${CARTE.styles[i][1]}"></div>`).join("")}</div>
       <div class="pPoints">${CARTE.styles.map((s,i)=>`<button data-i="${i}" aria-label="${s[1]}"></button>`).join("")}</div>
       <p class="pNom"></p>
+      <button class="pSave" data-a="save"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Enregistrer l'image</button>
       <div class="pAct"><button class="reroll" data-a="non">Annuler</button><button class="pGo" data-a="oui">Partager cette image</button></div></div>`;
     const car=fond.querySelector(".pCar"),pts=[...fond.querySelectorAll(".pPoints button")],nom=fond.querySelector(".pNom");
     let idx=dep,cible=null,minuteur=0;
@@ -245,7 +252,7 @@ function choisirImage(urls){
     const fin=v=>{fond.classList.remove("open");setTimeout(()=>fond.remove(),250);
       if(v!==null){try{localStorage.setItem("pdc-carte-style",CARTE.styles[v][0])}catch(e){}}ok(v);};
     fond.onclick=ev=>{if(ev.target===fond)return fin(null);const p=ev.target.closest("[data-i]");if(p)return aller(+p.dataset.i,true);
-      const a=ev.target.closest("[data-a]");if(a)fin(a.dataset.a==="oui"?idx:null);
+      const a=ev.target.closest("[data-a]");if(a){if(a.dataset.a==="save"){choisirImage.enregistrer=true;return fin(idx);}fin(a.dataset.a==="oui"?idx:null);}
       const sl=ev.target.closest(".pSlide");if(sl){const i=[...car.children].indexOf(sl);if(i!==idx)aller(i,true);}};
     document.body.appendChild(fond);
     requestAnimationFrame(()=>{fond.classList.add("open");aller(dep,false);});
@@ -295,6 +302,8 @@ async function partagerSeance(e){
   setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),10000);
   if(i===null)return;
   const blob=blobs[i];
+  // 1.19.0 : « Enregistrer l'image » télécharge la carte dans le téléphone (galerie / Téléchargements)
+  if(choisirImage.enregistrer){telechargerImage(blob,nom);showToast("Image enregistrée");return;}
   const file=new File([blob],nom,{type:"image/png"});
   const data={title:CARTE.titre,text:texteResume(r),files:[file]};
   if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -303,9 +312,7 @@ async function partagerSeance(e){
     return;
   }
   // Repli : téléchargement de l'image, texte copié si possible
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;a.download=nom;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  telechargerImage(blob,nom);
   try{await navigator.clipboard.writeText(data.text);showToast("Image téléchargée, texte copié");}
   catch(err){showToast("Image téléchargée");}
 }
