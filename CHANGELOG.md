@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.0
+
+- Rappels de séance : dans le Compte, « Mes rappels » permet de choisir les jours (avec les raccourcis 3 fois par semaine, en semaine, tous les jours) et l'heure. Une notification arrive à l'heure choisie, même appli fermée, sauf si la séance du jour est déjà faite. Un bouton envoie un rappel d'essai.
+- Côté serveur : table Supabase « rappels » (accessible seulement par les fonctions), fonctions « rappels » et « envoi-rappels », tâche planifiée toutes les 15 minutes.
+
 ## 1.19.0
 
 - Statistiques plus faciles à trouver : un bouton « Mes stats » avec son texte remplace l'icône seule de l'historique, le résumé de l'historique s'ouvre sur les stats, et « Mes stats » est aussi proposé dans le Compte et sur l'écran de fin.

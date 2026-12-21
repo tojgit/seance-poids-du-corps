@@ -84,7 +84,7 @@ new MutationObserver(()=>{
   const on=!$("doneBox").classList.contains("hidden");
   document.documentElement.classList.toggle("finSeance",on);
   // seulement quand l'écran apparaît (la fête change aussi les classes de #doneBox)
-  if(on&&!finVisible){setTimeout(finRemplir,0);window.scrollTo(0,0);}
+  if(on&&!finVisible){setTimeout(finRemplir,0);window.scrollTo(0,0);if(typeof rapSeanceFaite==="function")rapSeanceFaite();}
   finVisible=on;
 }).observe($("doneBox"),{attributes:true,attributeFilter:["class"]});
 $("bilanSave").addEventListener("click",()=>{

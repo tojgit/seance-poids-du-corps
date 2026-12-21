@@ -1,6 +1,6 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE="seances-1.19.0-98cf39b2c5";
-const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/etirements.js","js/exercices.js","js/fin.js","js/historique.js","js/installation.js","js/journal.js","js/main.js","js/partage.js","js/pilates.js","js/saison.js","js/statistiques.js","js/surprise.js","js/themes.js"];
+const CACHE="seances-1.20.0-ef3999e5e1";
+const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/etirements.js","js/exercices.js","js/fin.js","js/historique.js","js/installation.js","js/journal.js","js/main.js","js/partage.js","js/pilates.js","js/rappels.js","js/saison.js","js/statistiques.js","js/surprise.js","js/themes.js"];
 
 // Installation : on prépare le cache, sans prendre le contrôle tout de suite.
 // La nouvelle version attend que la page demande l'activation (bannière « Mettre à jour »).
@@ -25,4 +25,18 @@ self.addEventListener("fetch",e=>{
   }
   // Sons, icônes, manifest : cache d'abord (ils changent rarement)
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{const copy=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});return resp;})));
+});
+
+// 1.20.0 : rappels de séance envoyés par Supabase (fonction envoi-rappels)
+self.addEventListener("push",e=>{
+  let d={};try{d=e.data?e.data.json():{};}catch(err){d={corps:e.data&&e.data.text()};}
+  e.waitUntil(self.registration.showNotification(d.titre||"Séances poids du corps",{
+    body:d.corps||"C'est l'heure de ta séance.",icon:"icon-192.png",badge:"icon-192.png",tag:"rappel-seance",renotify:true,data:{url:"./"}}));
+});
+self.addEventListener("notificationclick",e=>{
+  e.notification.close();
+  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(ws=>{
+    const w=ws.find(x=>x.url.startsWith(self.registration.scope));
+    return w?w.focus():clients.openWindow(e.notification.data&&e.notification.data.url||"./");
+  }));
 });
