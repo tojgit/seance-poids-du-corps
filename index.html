@@ -429,7 +429,8 @@ html.finSeance #doneBox{animation:finMonte .6s var(--ease) both}
 .done .curVal{display:inline-block;font:900 17px var(--fd);text-transform:uppercase;color:var(--c);margin:0}
 .curVal.anim{animation:curPop .28s var(--ease)}
 @keyframes curPop{from{transform:translateY(6px);opacity:.2}}
-.piste{position:relative;height:40px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.piste{position:relative;height:40px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;outline:none;-webkit-tap-highlight-color:transparent}
+.piste:focus-visible .pPouce{box-shadow:0 0 0 1px var(--c),0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent)}
 .piste i{position:absolute;display:block}
 .pFond{left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:999px;background:var(--tint)}
 .pPlein{left:0;top:50%;height:4px;margin-top:-2px;border-radius:999px;background:var(--c);transition:width .35s var(--ease)}

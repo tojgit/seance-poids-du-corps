@@ -4,6 +4,7 @@
 
 - Fin de séance : un écran à part entière remplace le minuteur et le dernier exercice. Un anneau se trace, avec « Séance terminée », le thème, puis les minutes, exercices et étirements faits ; le bouton d'étirements en plus et le bilan suivent.
 - Bilan : curseurs fins et fluides (effort en rouge, énergie en vert, gêne en bleu). Le rond suit le doigt, un mot remplace le chiffre (« Moyen », « En forme », « Aucune ») et change à chaque cran, avec une petite vibration, puis le rond se cale en douceur.
+- Un simple appui sur un curseur n'affiche plus de cadre de sélection bleu.
 - « Passer » le bilan l'indique clairement : la séance n'est pas ajoutée à l'historique.
 
 ## 1.16.1
