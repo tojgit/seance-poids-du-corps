@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.2
+
+- Référencement : titre et description de l'appli pour les résultats de recherche Google.
+
 ## 1.20.1
 
 - Rappels : si le navigateur n'a pas de service de notification (Edge sur Android), les rappels se coupent et l'appli explique d'utiliser Chrome, au lieu d'un message d'erreur de connexion.
