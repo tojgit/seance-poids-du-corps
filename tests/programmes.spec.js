@@ -67,6 +67,42 @@ test('accueil : programme et séance libre ne sont jamais affichés ensemble', a
   await expect(page.locator('#tTimer')).toBeVisible();
 });
 
+test.describe('au doigt', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 740 } });
+  test('accueil : on change d\'onglet en glissant, sans lancer ce qui est sous le doigt', async ({ page }) => {
+    await ouvrir(page, { id: 'pilates', fait: jours(3), adj: 0, finis: [] });
+    const cdp = await page.context().newCDPSession(page);
+    const glisser = async (x1, y1, x2, y2) => {
+      const t = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
+      await t('touchStart', [x1, y1]);
+      for (let i = 1; i <= 8; i++) await t('touchMove', [x1 + (x2 - x1) * i / 8, y1 + (y2 - y1) * i / 8]);
+      await t('touchEnd');
+      await expect(page.locator('html')).not.toHaveClass(/modeGlisse/);
+    };
+    const onglet = m => expect(page.locator(`#modeBar [data-m="${m}"]`)).toHaveAttribute('aria-pressed', 'true');
+    await onglet('prog');
+    // Départ au bord de l'écran : laissé au navigateur
+    await glisser(386, 500, 90, 500);
+    await onglet('prog');
+    // Départ sur le bouton « Faire l'étape » : la séance ne démarre pas
+    const b = await page.locator('.pCarte .go').boundingBox(), y = b.y + b.height / 2;
+    await glisser(320, y, 90, y + 10);
+    await onglet('libre');
+    await expect(page.locator('#themes')).toBeVisible();
+    await expect(page.locator('#vTimer')).toBeHidden();
+    const theme = await page.evaluate(() => window.eval('theme'));
+    // Pas d'onglet de ce côté, ou défilement vertical : rien ne change
+    await glisser(320, 400, 90, 400);
+    await glisser(200, 500, 260, 300);
+    await onglet('libre');
+    await glisser(90, 400, 320, 400);
+    await onglet('prog');
+    await expect(page.locator('.pCarte')).toBeVisible();
+    expect(await page.evaluate(() => window.eval('theme'))).toBe(theme);
+    expect(await page.evaluate(() => [scrollX, getComputedStyle(document.getElementById('progAccueil')).translate])).toEqual([0, 'none']);
+  });
+});
+
 test('bilan : une séance très dure allège l\'étape suivante, et elle seule', async ({ page }) => {
   await ouvrir(page, { id: 'haut', fait: jours(6), adj: 0, finis: [] });
   await page.evaluate(() => { progLancerEtape(); finish(); progRessenti(5, 1); });

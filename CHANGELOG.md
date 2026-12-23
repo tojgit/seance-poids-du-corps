@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.26.0
+
+- Accueil : on passe de « Programme » à « Séance libre » en glissant le doigt vers la gauche, et on revient en glissant vers la droite. La page suit le doigt. Toucher les onglets marche toujours.
+
 ## 1.25.0
 
 - Accueil : deux onglets bien séparés, « Programme » (étape par étape) et « Séance libre » (je choisis mon thème). Un seul des deux est affiché à la fois. Sans programme en cours, les six programmes sont directement dans l'onglet ; avec un programme en cours, l'appli s'ouvre dessus, avec un bouton qui dit quelle étape on lance.

@@ -208,7 +208,56 @@ function progAccueil(){
     :`<p class="lbl">Choisis ton programme</p>${progCartes()}`;
   progAnimer();
 }
-$("modeBar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){progMode=b.dataset.m;progAccueil();}});
+// Passage d'un onglet à l'autre, au toucher ou en glissant : la page sort d'un côté, l'autre entre du côté opposé
+const modeVues=()=>["progAccueil","hTitle","vChoose"].map($);
+const modePlace=x=>modeVues().forEach(v=>v.style.translate=x?x+"px":"");
+const modeCalme=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function modeAnimer(de,a,ms){return modeCalme()?Promise.resolve():Promise.all(modeVues().map(v=>v.animate({translate:[de+"px",a+"px"],opacity:[1-Math.min(1,Math.abs(de)/innerWidth),1-Math.min(1,Math.abs(a)/innerWidth)]},{duration:ms,easing:"cubic-bezier(.2,.7,.3,1)"}).finished.catch(()=>{})));}
+let modeBouge=false;
+async function modeAller(m,x=0){
+  if(modeBouge||m===progModeLu())return;
+  const sens=m==="libre"?-1:1,l=innerWidth;modeBouge=true;
+  document.documentElement.classList.add("modeGlisse");
+  if(x)await modeAnimer(x,sens*l,130);
+  progMode=m;modePlace(0);progAccueil();
+  if(x)window.scrollTo(0,0);
+  await modeAnimer(-sens*l*(x?1:.35),0,260);
+  document.documentElement.classList.remove("modeGlisse");modeBouge=false;
+}
+$("modeBar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)modeAller(b.dataset.m);});
+(()=>{
+  let g=null;
+  // Les bords restent au geste « retour » d'Android ; le volet du compte et les fenêtres ne glissent pas
+  document.addEventListener("touchstart",e=>{
+    const t=e.touches[0];g=null;
+    if(e.touches.length>1||modeBouge||$("modeBar").classList.contains("hidden")||t.clientX<24||t.clientX>innerWidth-24||e.target.closest("header,#volet,input,select,.sheetBg,.tPop,[role=dialog]"))return;
+    g={x:t.clientX,y:t.clientY,t:e.timeStamp,d:0,pris:false};
+  },{passive:true});
+  document.addEventListener("touchmove",e=>{
+    if(!g)return;
+    if(e.touches.length>1){lacher();return;}
+    const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(!g.pris){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+      if(Math.abs(dx)<Math.abs(dy)*1.3||!e.cancelable){g=null;return;}
+      g.pris=true;document.documentElement.classList.add("modeGlisse");
+    }
+    e.preventDefault();
+    // Vers un côté sans onglet, la page résiste
+    g.d=(progModeLu()==="prog"?dx<0:dx>0)?dx:dx*.18;g.brut=dx;modePlace(g.d);
+  },{passive:false});
+  function lacher(){
+    const d=g?g.d:0,pris=g&&g.pris;g=null;if(!pris)return;
+    modePlace(0);modeAnimer(d,0,220).then(()=>{if(!modeBouge&&!(g&&g.pris))document.documentElement.classList.remove("modeGlisse");});
+  }
+  document.addEventListener("touchend",e=>{
+    if(!g||!g.pris){g=null;return;}
+    const bon=progModeLu()==="prog"?g.brut<0:g.brut>0,v=Math.abs(g.brut)/Math.max(1,e.timeStamp-g.t);
+    if(bon&&(Math.abs(g.brut)>innerWidth*.28||(Math.abs(g.brut)>36&&v>.45))){const d=g.d;g=null;modeAller(progModeLu()==="prog"?"libre":"prog",d);}
+    else lacher();
+  });
+  document.addEventListener("touchcancel",lacher);
+})();
 
 // ---------- Choix et fiche ----------
 let progVue="liste",progVu=null,progOuv=-1;
