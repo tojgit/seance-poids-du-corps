@@ -589,6 +589,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 #logo{cursor:pointer}
 /* 1.9.1 : réglages du Compte en cartes lisibles */
 .regTitre{margin:6px 0 10px}
+.regCarte+.regTitre{margin-top:24px}
 .regCarte{background:var(--card);border-radius:20px;margin:0 0 10px;box-shadow:var(--ombre,none);overflow:hidden}
 .regCarte summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer}
 .regCarte summary::-webkit-details-marker{display:none}
@@ -760,15 +761,7 @@ html.enCours #hTitle{min-height:0}
   <div id="volet" class="volet" aria-hidden="true"><div class="voletIn">
     <div class="card acc hidden" id="acc"></div>
     <div class="reglages hidden" id="reglages">
-    <p class="lbl regTitre">Mes réglages</p>
-    <details class="regCarte mat"><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 10.2V7.6a3.4 3.4 0 0 1 6.8 0v2.6"/><circle cx="12" cy="14.6" r="5.6"/></svg></span><span class="regTxt"><b>Mon matériel</b><small id="matResume"></small></span><span class="regChev" aria-hidden="true"></span></summary>
-      <div class="regCorps">
-      <p class="note">Les poids que tu possèdes, une seule fois : l'appli propose ensuite une charge adaptée au niveau du jour. Laisse vide si tu n'en as pas.</p>
-      <label>Kettlebells <em>kg, séparés par des virgules</em><input data-mat="kb" inputmode="decimal" placeholder="8, 12, 16"></label>
-      <label>Haltères <em>kg, séparés par des virgules</em><input data-mat="db" inputmode="decimal" placeholder="5, 8, 12"></label>
-      <label>Élastiques <em>du plus léger au plus fort</em><input data-mat="band" placeholder="léger, moyen, fort"></label>
-      </div>
-    </details>
+    <p class="lbl regTitre">Mon planning</p>
     <details class="regCarte rapC" id="rapCarte"><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span class="regTxt"><b>Mes rappels</b><small id="rapResume"></small></span><span class="regChev" aria-hidden="true"></span></summary>
       <div class="regCorps">
       <div class="rapLigne"><span id="rapLib">Me rappeler mes séances</span><button class="rapInter" id="rapInter" role="switch" aria-checked="false" aria-labelledby="rapLib"></button></div>
@@ -782,6 +775,15 @@ html.enCours #hTitle{min-height:0}
         <button class="rapTest" id="rapTest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>Recevoir un rappel d'essai</button>
         <p class="rapNote" id="rapEtat"></p>
       </div>
+      </div>
+    </details>
+    <p class="lbl regTitre">Mes réglages</p>
+    <details class="regCarte mat"><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 10.2V7.6a3.4 3.4 0 0 1 6.8 0v2.6"/><circle cx="12" cy="14.6" r="5.6"/></svg></span><span class="regTxt"><b>Mon matériel</b><small id="matResume"></small></span><span class="regChev" aria-hidden="true"></span></summary>
+      <div class="regCorps">
+      <p class="note">Les poids que tu possèdes, une seule fois : l'appli propose ensuite une charge adaptée au niveau du jour. Laisse vide si tu n'en as pas.</p>
+      <label>Kettlebells <em>kg, séparés par des virgules</em><input data-mat="kb" inputmode="decimal" placeholder="8, 12, 16"></label>
+      <label>Haltères <em>kg, séparés par des virgules</em><input data-mat="db" inputmode="decimal" placeholder="5, 8, 12"></label>
+      <label>Élastiques <em>du plus léger au plus fort</em><input data-mat="band" placeholder="léger, moyen, fort"></label>
       </div>
     </details>
     <details class="regCarte exclC"><summary><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg></span><span class="regTxt"><b>Exercices à exclure</b><small id="exclResume"></small></span><span class="regChev" aria-hidden="true"></span><span id="exclCount" hidden></span></summary>
@@ -924,24 +926,24 @@ html.enCours #hTitle{min-height:0}
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.20.3"></script>
-<script src="js/exercices.js?v=1.20.3"></script>
-<script src="js/pilates.js?v=1.20.3"></script>
-<script src="js/themes.js?v=1.20.3"></script>
-<script src="js/animations.js?v=1.20.3"></script>
-<script src="js/etat.js?v=1.20.3"></script>
-<script src="js/choix.js?v=1.20.3"></script>
-<script src="js/app.js?v=1.20.3"></script>
-<script src="js/etirements.js?v=1.20.3"></script>
-<script src="js/fin.js?v=1.20.3"></script>
-<script src="js/compte.js?v=1.20.3"></script>
-<script src="js/historique.js?v=1.20.3"></script>
-<script src="js/statistiques.js?v=1.20.3"></script>
-<script src="js/saison.js?v=1.20.3"></script>
-<script src="js/installation.js?v=1.20.3"></script>
-<script src="js/partage.js?v=1.20.3"></script>
-<script src="js/rappels.js?v=1.20.3"></script>
-<script src="js/main.js?v=1.20.3"></script>
-<script src="js/surprise.js?v=1.20.3"></script>
+<script src="js/journal.js?v=1.20.4"></script>
+<script src="js/exercices.js?v=1.20.4"></script>
+<script src="js/pilates.js?v=1.20.4"></script>
+<script src="js/themes.js?v=1.20.4"></script>
+<script src="js/animations.js?v=1.20.4"></script>
+<script src="js/etat.js?v=1.20.4"></script>
+<script src="js/choix.js?v=1.20.4"></script>
+<script src="js/app.js?v=1.20.4"></script>
+<script src="js/etirements.js?v=1.20.4"></script>
+<script src="js/fin.js?v=1.20.4"></script>
+<script src="js/compte.js?v=1.20.4"></script>
+<script src="js/historique.js?v=1.20.4"></script>
+<script src="js/statistiques.js?v=1.20.4"></script>
+<script src="js/saison.js?v=1.20.4"></script>
+<script src="js/installation.js?v=1.20.4"></script>
+<script src="js/partage.js?v=1.20.4"></script>
+<script src="js/rappels.js?v=1.20.4"></script>
+<script src="js/main.js?v=1.20.4"></script>
+<script src="js/surprise.js?v=1.20.4"></script>
 </body>
 </html>

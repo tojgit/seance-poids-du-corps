@@ -464,6 +464,9 @@ test('1.20.0 : réglage « Mes rappels » (jours, heure, interrupteur)', async (
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
   await page.evaluate(() => { voletCompte(true); $("rapCarte").open = true; });
+  // 1.20.4 : les rappels ont leur rubrique, à part du matériel et des exercices exclus
+  expect(await page.locator('#reglages > .regTitre, #reglages > .regCarte summary b').allTextContents())
+    .toEqual(['Mon planning', 'Mes rappels', 'Mes réglages', 'Mon matériel', 'Exercices à exclure']);
   await expect(page.locator('#rapResume')).toHaveText('Désactivés');
   await expect(page.locator('#rapJours button')).toHaveCount(7);
   await expect(page.locator('#rapH')).toHaveText('18:30');

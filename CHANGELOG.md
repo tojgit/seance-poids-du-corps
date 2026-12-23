@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.4
+
+- Compte : « Mes rappels » a sa propre rubrique, « Mon planning », juste sous le compte. « Mes réglages » ne contient plus que Mon matériel et Exercices à exclure, l'un sous l'autre.
+
 ## 1.20.3
 
 - Rappels : le logo de l'appli est maintenant transmis avec la notification, au lieu d'être téléchargé au moment de l'afficher. Appli fermée, ce téléchargement pouvait échouer et Android affichait un rond gris avec un « S ».
