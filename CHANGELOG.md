@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.0
+
+- Liste des programmes : une affiche en couleur par programme, avec sa figurine en grand et une marche par séance, plus haute quand la séance dure plus longtemps. Les marches se remplissent au fil des séances faites.
+
 ## 1.26.0
 
 - Accueil : on passe de « Programme » à « Séance libre » en glissant le doigt vers la gauche, et on revient en glissant vers la droite. La page suit le doigt. Toucher les onglets marche toujours.

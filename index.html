@@ -784,10 +784,22 @@ html[data-vue="prog"] #hTitle{display:none}
 .pTitre{font:900 30px/1.15 var(--fd);font-stretch:108%;text-transform:uppercase;margin:14px 0 8px}
 .pTitre span{background:var(--mark);color:var(--onmark);padding:1px 8px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pSous{color:var(--mut);margin:0 0 20px}
-#vProg button.pProg,#progAccueil button.pProg{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:center;width:100%;background:var(--card);border-radius:22px;padding:16px 10px 16px 18px;box-shadow:var(--ombre);margin-bottom:12px;transition:transform .25s var(--ease)}
-.pProg b{display:block;font:900 20px/1.1 var(--fd);text-transform:uppercase}
-.pProg small{display:block;font:500 14.5px/1.4 Figtree,sans-serif;color:var(--mut);margin-top:5px}
-.pProg em{display:block;font:700 14.5px Figtree,sans-serif;margin-top:9px}.pProg em.ok{color:var(--ok);margin-top:3px}
+/* 1.27.0 : une affiche par programme */
+#vProg button.pProg,#progAccueil button.pProg{--pf:#121212;--pt:#fff;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:10px;width:100%;overflow:hidden;background:var(--pf);color:var(--pt);border-radius:26px;padding:18px 16px 15px 18px;margin-bottom:12px;transition:transform .25s var(--ease)}
+#vProg button.pc-reprise,#progAccueil button.pc-reprise{--pf:#ffd84d;--pt:#121212}
+#vProg button.pc-ventre,#progAccueil button.pc-ventre{--pf:#ef4f3b;--pt:#fff}
+#vProg button.pc-haut,#progAccueil button.pc-haut{--pf:#23406b;--pt:#fff}
+#vProg button.pc-bas,#progAccueil button.pc-bas{--pf:#1f6b57;--pt:#fff}
+#vProg button.pc-cardio,#progAccueil button.pc-cardio{--pf:#7b2d4e;--pt:#fff}
+#vProg button.pc-pilates,#progAccueil button.pc-pilates{--pf:#bfe0e6;--pt:#121212}
+.pTxt{display:contents}.pProg b{grid-column:1/-1}
+.pProg b{display:block;font:900 clamp(20px,6.4vw,27px)/1 var(--fd);font-stretch:108%;text-transform:uppercase}
+.pProg small{display:block;font:500 14.5px/1.35 Figtree,sans-serif;margin-top:8px;opacity:.88}
+.pProg .pFig{width:98px;height:98px;align-self:end;justify-self:end}.pTitre+.pProg{margin-top:18px}
+.pMarches{grid-column:1/-1;display:flex;align-items:flex-end;gap:4px;height:32px;margin-top:8px}
+.pMarches i{flex:1;border-radius:5px;background:currentColor;opacity:.24}.pMarches i.f{opacity:1}
+.pMeta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:11px}
+.pMeta em{font:700 14.5px Figtree,sans-serif}
 .pHero{width:min(56%,210px);margin:4px auto 16px}
 .pNow{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:16px;box-shadow:var(--ombre);margin-bottom:10px}
 .pNow h3{font:900 19px/1.15 var(--fd);text-transform:uppercase;margin:0 0 6px}
@@ -1052,26 +1064,26 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.26.0"></script>
-<script src="js/exercices.js?v=1.26.0"></script>
-<script src="js/pilates.js?v=1.26.0"></script>
-<script src="js/themes.js?v=1.26.0"></script>
-<script src="js/animations.js?v=1.26.0"></script>
-<script src="js/etat.js?v=1.26.0"></script>
-<script src="js/choix.js?v=1.26.0"></script>
-<script src="js/app.js?v=1.26.0"></script>
-<script src="js/etirements.js?v=1.26.0"></script>
-<script src="js/fin.js?v=1.26.0"></script>
-<script src="js/compte.js?v=1.26.0"></script>
-<script src="js/historique.js?v=1.26.0"></script>
-<script src="js/statistiques.js?v=1.26.0"></script>
-<script src="js/saison.js?v=1.26.0"></script>
-<script src="js/installation.js?v=1.26.0"></script>
-<script src="js/partage.js?v=1.26.0"></script>
-<script src="js/rappels.js?v=1.26.0"></script>
-<script src="js/programmes.js?v=1.26.0"></script>
-<script src="js/trophees.js?v=1.26.0"></script>
-<script src="js/main.js?v=1.26.0"></script>
-<script src="js/surprise.js?v=1.26.0"></script>
+<script src="js/journal.js?v=1.27.0"></script>
+<script src="js/exercices.js?v=1.27.0"></script>
+<script src="js/pilates.js?v=1.27.0"></script>
+<script src="js/themes.js?v=1.27.0"></script>
+<script src="js/animations.js?v=1.27.0"></script>
+<script src="js/etat.js?v=1.27.0"></script>
+<script src="js/choix.js?v=1.27.0"></script>
+<script src="js/app.js?v=1.27.0"></script>
+<script src="js/etirements.js?v=1.27.0"></script>
+<script src="js/fin.js?v=1.27.0"></script>
+<script src="js/compte.js?v=1.27.0"></script>
+<script src="js/historique.js?v=1.27.0"></script>
+<script src="js/statistiques.js?v=1.27.0"></script>
+<script src="js/saison.js?v=1.27.0"></script>
+<script src="js/installation.js?v=1.27.0"></script>
+<script src="js/partage.js?v=1.27.0"></script>
+<script src="js/rappels.js?v=1.27.0"></script>
+<script src="js/programmes.js?v=1.27.0"></script>
+<script src="js/trophees.js?v=1.27.0"></script>
+<script src="js/main.js?v=1.27.0"></script>
+<script src="js/surprise.js?v=1.27.0"></script>
 </body>
 </html>

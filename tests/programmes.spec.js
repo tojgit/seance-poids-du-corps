@@ -52,12 +52,14 @@ test('accueil : programme et séance libre ne sont jamais affichés ensemble', a
   await page.locator('#tPlan').click();
   await expect(page.locator('.pEt')).toHaveCount(16);
   await page.locator('#tChoose').click();
-  const haut = (await page.locator('#modeBar').boundingBox()).y;
+  // offsetTop : la place dans la page, sans l'animation d'arrivée
+  const place = () => page.locator('#modeBar').evaluate(e => e.offsetTop);
+  const haut = await place();
   await page.locator('#modeBar [data-m="libre"]').click();
   await expect(page.locator('#themes')).toBeVisible();
   await expect(page.locator('#hTitle')).toBeVisible();
   await expect(page.locator('.pCarte')).toBeHidden();
-  expect((await page.locator('#modeBar').boundingBox()).y).toBe(haut);
+  expect(await place()).toBe(haut);
   await page.locator('#tPlan').click();
   await expect(page.locator('#vPlan')).toBeVisible();
   // Séance libre en cours : les onglets laissent la place à « Reprendre »
@@ -150,6 +152,10 @@ test('dernière étape : programme terminé, puis marqué dans la liste', async 
   await expect(page.getByRole('button', { name: 'Lancer le programme' })).toBeVisible();
   await page.locator('#vProg [data-p="liste"]').click();
   await expect(page.locator('#progAccueil [data-id="cardio"]')).toContainText('Terminé le');
+  // Une marche par séance, toutes pleines pour un programme fini, vides pour les autres
+  await expect(page.locator('[data-id="cardio"] .pMarches i.f')).toHaveCount(12);
+  await expect(page.locator('[data-id="haut"] .pMarches i')).toHaveCount(18);
+  await expect(page.locator('[data-id="haut"] .pMarches i.f')).toHaveCount(0);
 });
 
 test('une étape en cours est reprise après une actualisation', async ({ page }) => {

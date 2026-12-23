@@ -272,10 +272,14 @@ function openProg(vue,id){
 function progRendre(garde){$("vProg").innerHTML=progVue==="trophees"?tropheesPage():progVue==="fiche"&&progDe(progVu)?progFiche(progDe(progVu)):progListe();progAnimer();if(!garde)window.scrollTo(0,0);}
 const progJour=d=>new Date(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 const progListe=()=>`<button class="reroll" data-p="accueil">← Retour</button><h2 class="pTitre">Choisis ton programme</h2>${progCartes()}`;
+// Une affiche par programme : sa couleur (.pc-<id> dans index.html), sa figurine, et une marche par séance,
+// plus haute quand la séance dure plus longtemps. Les marches déjà faites sont pleines.
 function progCartes(){
   return PROGRAMMES.map(p=>{
-      const [a,b]=progBornes(p),n=progEtapes(p).length,f=PROG.finis.find(x=>x.id===p.id);
-      return `<button class="pProg" data-id="${p.id}"><span><b>${p.nom}</b><small>${p.desc}</small><em>${p.id===PROG.id?`En cours, ${PROG.fait.length} sur ${n}`:`${n} séances de ${a} à ${b}&nbsp;min`}</em>${f&&p.id!==PROG.id?`<em class="ok">✓ Terminé le ${new Date(f.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</em>`:""}</span>${progFig(p.f)}</button>`;
+      const [a,b]=progBornes(p),L=progPlan(p),n=L.length,f=PROG.finis.find(x=>x.id===p.id),act=p.id===PROG.id,fait=act?PROG.fait.length:f?n:0;
+      return `<button class="pProg pc-${p.id}" data-id="${p.id}"><span class="pTxt"><b>${p.nom}</b><small>${p.desc}</small></span>${progFig(p.f)}`
+        +`<span class="pMarches" aria-hidden="true">${L.map((s,i)=>`<i${i<fait?' class="f"':""} style="height:${Math.round(35+65*(b>a?(s.min-a)/(b-a):1))}%"></i>`).join("")}</span>`
+        +`<span class="pMeta"><em>${act?`En cours, ${fait} sur ${n}`:`${n} séances`}</em><em>${a} à ${b}&nbsp;min</em>${f&&!act?`<em class="ok">✓ Terminé le ${new Date(f.date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</em>`:""}</span></button>`;
     }).join("");
 }
 // Repères du programme : de la variante de la première semaine à celle de la dernière
