@@ -52,12 +52,14 @@ test('accueil : programme et séance libre ne sont jamais affichés ensemble', a
   await page.locator('#tPlan').click();
   await expect(page.locator('.pEt')).toHaveCount(16);
   await page.locator('#tChoose').click();
-  const haut = (await page.locator('#modeBar').boundingBox()).y;
+  // offsetTop : la place dans la page, sans l'animation d'arrivée
+  const place = () => page.locator('#modeBar').evaluate(e => e.offsetTop);
+  const haut = await place();
   await page.locator('#modeBar [data-m="libre"]').click();
   await expect(page.locator('#themes')).toBeVisible();
   await expect(page.locator('#hTitle')).toBeVisible();
   await expect(page.locator('.pCarte')).toBeHidden();
-  expect((await page.locator('#modeBar').boundingBox()).y).toBe(haut);
+  expect(await place()).toBe(haut);
   await page.locator('#tPlan').click();
   await expect(page.locator('#vPlan')).toBeVisible();
   // Séance libre en cours : les onglets laissent la place à « Reprendre »
@@ -84,12 +86,12 @@ test.describe('au doigt', () => {
     // Départ au bord de l'écran : laissé au navigateur
     await glisser(386, 500, 90, 500);
     await onglet('prog');
-    // Départ sur le bouton « Faire l'étape » : la séance ne démarre pas
-    const b = await page.locator('.pCarte .go').boundingBox(), y = b.y + b.height / 2;
+    // Départ sur la carte du programme : sa fiche ne s'ouvre pas
+    const b = await page.locator('.pVoir').boundingBox(), y = b.y + b.height / 2;
     await glisser(320, y, 90, y + 10);
     await onglet('libre');
     await expect(page.locator('#themes')).toBeVisible();
-    await expect(page.locator('#vTimer')).toBeHidden();
+    await expect(page.locator('#vProg')).toBeHidden();
     const theme = await page.evaluate(() => window.eval('theme'));
     // Pas d'onglet de ce côté, ou défilement vertical : rien ne change
     await glisser(320, 400, 90, 400);
@@ -100,6 +102,34 @@ test.describe('au doigt', () => {
     await expect(page.locator('.pCarte')).toBeVisible();
     expect(await page.evaluate(() => window.eval('theme'))).toBe(theme);
     expect(await page.evaluate(() => [scrollX, getComputedStyle(document.getElementById('progAccueil')).translate])).toEqual([0, 'none']);
+  });
+  test('bouton à glisser : un toucher ne lance rien, glisser jusqu\'au bout lance l\'étape', async ({ page }) => {
+    await ouvrir(page, { id: 'pilates', fait: jours(3), adj: 0, finis: [] });
+    const cdp = await page.context().newCDPSession(page), go = page.locator('.pCarte .glis');
+    await page.waitForTimeout(700);
+    const b = await go.boundingBox(), y = b.y + b.height / 2, x0 = b.x + 30;
+    const glisser = async x => {
+      const t = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p, y }] : [] });
+      await t('touchStart', x0);
+      for (let i = 1; i <= 8; i++) await t('touchMove', x0 + (x - x0) * i / 8);
+      await t('touchEnd');
+    };
+    await go.tap();
+    await expect(go).toHaveClass(/montre/);
+    // Trop court : la pastille revient, et l'onglet ne change pas
+    await glisser(x0 + 90);
+    await expect.poll(() => go.evaluate(e => e.style.getPropertyValue('--g'))).toBe('0px');
+    await page.waitForTimeout(300);
+    await expect(page.locator('#vTimer')).toBeHidden();
+    await expect(page.locator('#modeBar [data-m="prog"]')).toHaveAttribute('aria-pressed', 'true');
+    await glisser(b.x + b.width - 12);
+    await expect(page.locator('#vTimer')).toBeVisible();
+    await expect(page.locator('#hSub')).toContainText('Étape 4 sur 16');
+  });
+  test('bouton à glisser : le clavier le déclenche', async ({ page }) => {
+    await ouvrir(page, { id: 'pilates', fait: jours(3), adj: 0, finis: [] });
+    await page.locator('.pCarte .glis').press('Enter');
+    await expect(page.locator('#vTimer')).toBeVisible();
   });
 });
 
@@ -150,6 +180,10 @@ test('dernière étape : programme terminé, puis marqué dans la liste', async 
   await expect(page.getByRole('button', { name: 'Lancer le programme' })).toBeVisible();
   await page.locator('#vProg [data-p="liste"]').click();
   await expect(page.locator('#progAccueil [data-id="cardio"]')).toContainText('Terminé le');
+  // Une marche par séance, toutes pleines pour un programme fini, vides pour les autres
+  await expect(page.locator('[data-id="cardio"] .pMarches i.f')).toHaveCount(12);
+  await expect(page.locator('[data-id="haut"] .pMarches i')).toHaveCount(18);
+  await expect(page.locator('[data-id="haut"] .pMarches i.f')).toHaveCount(0);
 });
 
 test('une étape en cours est reprise après une actualisation', async ({ page }) => {
@@ -227,4 +261,47 @@ test('la fiche montre les repères et les exercices de chaque étape', async ({ 
   await expect(page.locator('.pEt p b').first()).toHaveText('Pompes archer');
   // Tous les exercices ont une figurine et une zone
   expect(await page.evaluate(() => Object.keys(EX).filter(k => !ANIM[k] || zoneOf(k) === 'Autre'))).toEqual([]);
+});
+
+test('objectif : garder la forme reste au même effort, le niveau décale la progression', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => openProg('fiche', 'haut'));
+  const paliers = () => page.evaluate(() => progPlan(progDe('haut')).filter((_, i) => i % 3 === 0).map(s => s.n));
+  expect(await paliers()).toEqual([0, 1, 1, 2, 3, 4]);
+  await page.getByRole('button', { name: 'Intense' }).click();
+  expect(await paliers()).toEqual([1, 2, 2, 3, 4, 4]);
+  await page.locator('[data-obj="stable"]').click();
+  expect(await paliers()).toEqual([3, 3, 3, 3, 3, 3]);
+  await expect(page.locator('#vProg')).toContainText('L\'effort reste le même');
+  await page.getByRole('button', { name: 'Lancer le programme' }).click();
+  expect(await avancee(page)).toMatchObject({ id: 'haut', obj: 'stable', niv: 'intense' });
+  // « Très facile » ne renforce pas quand on veut rester stable, « Très dur » allège toujours
+  await page.evaluate(() => { progLancerEtape(); finish(); progRessenti(1, 0); });
+  expect((await avancee(page)).adj).toBe(0);
+  await page.evaluate(() => progRessenti(5, 0));
+  expect((await avancee(page)).adj).toBe(-1);
+});
+
+test('objectif : changer en cours de route ne touche que les étapes qui restent', async ({ page }) => {
+  // Avancée enregistrée avant l'arrivée des objectifs : le programme continue comme prévu
+  await ouvrir(page, { id: 'reprise', fait: jours(7), adj: 0, finis: [] });
+  const paliers = () => page.evaluate(() => progPlan(progDe('reprise')).map(s => s.n));
+  expect(await paliers()).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2]);
+  await page.locator('.pVoir').click();
+  await page.locator('.pChange summary').click();
+  await page.locator('[data-obj="stable"]').click();
+  await expect(page.locator('.pChange summary')).toContainText('Garder la forme');
+  await page.locator('[data-niv="doux"]').click();
+  expect(await paliers()).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]);
+  await page.locator('[data-niv="intense"]').click();
+  await page.reload();
+  expect(await paliers()).toEqual([0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3]);
+  expect((await avancee(page)).fait).toHaveLength(7);
+});
+
+test('objectif : la carte de fin ne montre un écart que si l\'effort a monté', async ({ page }) => {
+  await ouvrir(page, { id: 'cardio', obj: 'stable', niv: 'normal', pals: Array(11).fill(2), fait: jours(11), adj: 0, finis: [] });
+  expect(await page.evaluate(() => { progLancerEtape(); finish(); return resumeProgramme('cardio').ecarts; })).toEqual([]);
+  await ouvrir(page, { id: 'haut', niv: 'doux', pals: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3], fait: jours(17), adj: 0, finis: [] });
+  expect(await page.evaluate(() => { progLancerEtape(); finish(); return resumeProgramme('haut').ecarts[0]; })).toEqual(['Pompes', 'Pompes sur les genoux', 'Pompes lentes']);
 });

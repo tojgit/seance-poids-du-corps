@@ -354,6 +354,15 @@ header{margin-bottom:22px}
 .go:after{content:"→";flex:none;width:46px;height:46px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font:600 22px Figtree,sans-serif;transition:transform .35s var(--ease)}
 .go:hover{box-shadow:0 20px 36px -18px rgba(0,0,0,.6)}
 .go:hover:after{transform:translateX(3px)}
+/* 1.29.0 : bouton à glisser, pastille à gauche et chevrons qui montrent le sens (js/glisser.js) */
+.glis{position:relative;overflow:hidden;justify-content:center;min-height:64px;padding:8px 58px 8px 66px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;--g:0px}
+.glis:active{transform:none}
+.glis:before{content:"→";position:absolute;z-index:1;left:8px;top:calc(50% - 24px);width:calc(48px + var(--g));height:48px;border-radius:24px;background:var(--orange);color:#fff;box-sizing:border-box;display:grid;align-items:center;justify-content:end;padding-right:13px;font:600 22px Figtree,sans-serif;letter-spacing:0;transition:width .3s var(--ease)}
+.glis:after,.glis:hover:after{content:"›››";position:absolute;right:20px;top:0;bottom:0;width:auto;height:auto;border-radius:0;background:linear-gradient(90deg,currentColor 30%,transparent 50%,currentColor 70%) 0/220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:inherit;font:700 24px/1 Figtree,sans-serif;letter-spacing:1px;opacity:.55;transform:none;animation:glisSens 1.9s linear infinite}
+@keyframes glisSens{from{background-position:110% 0}to{background-position:0 0}}
+.glis.tire:before{transition:none}
+.glis.montre:before{animation:glisMontre .7s var(--ease)}
+@keyframes glisMontre{0%,100%{width:48px}35%{width:108px}65%{width:56px}80%{width:68px}}
 .reroll,.closeBig,.demo{background:var(--card);border:1px solid var(--line);font-family:Figtree,sans-serif}
 .reroll:hover{border-color:var(--mut)}
 /* Minuteur */
@@ -784,10 +793,22 @@ html[data-vue="prog"] #hTitle{display:none}
 .pTitre{font:900 30px/1.15 var(--fd);font-stretch:108%;text-transform:uppercase;margin:14px 0 8px}
 .pTitre span{background:var(--mark);color:var(--onmark);padding:1px 8px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pSous{color:var(--mut);margin:0 0 20px}
-#vProg button.pProg,#progAccueil button.pProg{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:center;width:100%;background:var(--card);border-radius:22px;padding:16px 10px 16px 18px;box-shadow:var(--ombre);margin-bottom:12px;transition:transform .25s var(--ease)}
-.pProg b{display:block;font:900 20px/1.1 var(--fd);text-transform:uppercase}
-.pProg small{display:block;font:500 14.5px/1.4 Figtree,sans-serif;color:var(--mut);margin-top:5px}
-.pProg em{display:block;font:700 14.5px Figtree,sans-serif;margin-top:9px}.pProg em.ok{color:var(--ok);margin-top:3px}
+/* 1.27.0 : une affiche par programme */
+#vProg button.pProg,#progAccueil button.pProg{--pf:#121212;--pt:#fff;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:10px;width:100%;overflow:hidden;background:var(--pf);color:var(--pt);border-radius:26px;padding:18px 16px 15px 18px;margin-bottom:12px;transition:transform .25s var(--ease)}
+#vProg button.pc-reprise,#progAccueil button.pc-reprise{--pf:#ffd84d;--pt:#121212}
+#vProg button.pc-ventre,#progAccueil button.pc-ventre{--pf:#ef4f3b;--pt:#fff}
+#vProg button.pc-haut,#progAccueil button.pc-haut{--pf:#23406b;--pt:#fff}
+#vProg button.pc-bas,#progAccueil button.pc-bas{--pf:#1f6b57;--pt:#fff}
+#vProg button.pc-cardio,#progAccueil button.pc-cardio{--pf:#7b2d4e;--pt:#fff}
+#vProg button.pc-pilates,#progAccueil button.pc-pilates{--pf:#bfe0e6;--pt:#121212}
+.pTxt{display:contents}.pProg b{grid-column:1/-1}
+.pProg b{display:block;font:900 clamp(20px,6.4vw,27px)/1 var(--fd);font-stretch:108%;text-transform:uppercase}
+.pProg small{display:block;font:500 14.5px/1.35 Figtree,sans-serif;margin-top:8px;opacity:.88}
+.pProg .pFig{width:98px;height:98px;align-self:end;justify-self:end}.pTitre+.pProg{margin-top:18px}
+.pMarches{grid-column:1/-1;display:flex;align-items:flex-end;gap:4px;height:32px;margin-top:8px}
+.pMarches i{flex:1;border-radius:5px;background:currentColor;opacity:.24}.pMarches i.f{opacity:1}
+.pMeta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:11px}
+.pMeta em{font:700 14.5px Figtree,sans-serif}
 .pHero{width:min(56%,210px);margin:4px auto 16px}
 .pNow{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:16px;box-shadow:var(--ombre);margin-bottom:10px}
 .pNow h3{font:900 19px/1.15 var(--fd);text-transform:uppercase;margin:0 0 6px}
@@ -800,6 +821,20 @@ p.pAdj{color:var(--txt);font-weight:700}
 .pChif div+div{border-left:1.5px solid var(--line);padding-left:14px}
 .pChif b{display:block;font:900 clamp(19px,6vw,25px)/1.1 var(--fd);white-space:nowrap}.pChif span{font-size:13px;color:var(--mut)}
 .pH3{font:900 16px var(--fd);text-transform:uppercase;margin:28px 0 12px}
+/* 1.28.0 : objectif et niveau du programme */
+.pObj{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#vProg .pObj button{background:var(--card);border-radius:22px;padding:14px;box-shadow:var(--ombre)}
+.pObj b{display:block;font:900 15px/1.1 var(--fd);text-transform:uppercase;margin-top:12px}.pObj small{display:block;font:500 13.5px/1.3 Figtree,sans-serif;color:var(--mut);margin-top:4px}
+.pMini{display:flex;align-items:flex-end;gap:4px;height:34px;width:74px}.pMini i{flex:1;border-radius:4px;background:var(--line)}
+#vProg .pObj button[aria-pressed=true],#vProg .pNiv button[aria-pressed=true]{background:var(--ink);color:var(--onink)}
+.pObj [aria-pressed=true] small{color:inherit;opacity:.72}.pObj [aria-pressed=true] .pMini i{background:var(--orange)}
+.pNivT{font:700 14.5px Figtree,sans-serif;margin:16px 0 8px}
+.pNiv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--seg);border-radius:99px;padding:4px}
+#vProg .pNiv button{min-height:44px;border-radius:99px;text-align:center;font:700 14.5px Figtree,sans-serif}
+.pChange{margin-top:10px;background:var(--seg);border-radius:20px;padding:0 14px 0 16px;font-size:14.5px}.pChange[open]{padding-bottom:14px}
+.pChange summary{display:flex;align-items:center;min-height:62px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}.pChange summary::-webkit-details-marker{display:none}
+.pChange summary span{flex:1}.pChange summary b{display:block}.pChange summary em{font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:4px}.pChange[open] summary em{visibility:hidden}
+.pChange .pNiv{background:var(--card)}.pChange .pCap{margin-top:12px}
 .pHaut{display:flex;gap:14px}.pHaut.dense{gap:8px}.pHaut>div{flex:1;min-width:0}
 .pHaut span{display:flex;align-items:flex-end;gap:3px;height:84px}
 .pHaut i{flex:1;border-radius:5px;background:var(--line)}.pHaut i.f{background:var(--orange)}.pHaut i.c{background:var(--ink)}
@@ -935,7 +970,7 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
       <div class="exl" id="sumEx"></div>
       <button class="reroll" id="rerollBtn">🎲 Autre combinaison</button>
     </div>
-    <button class="go" id="goBtn">Lancer la séance</button>
+    <button class="go glis" id="goBtn">Lancer la séance</button>
     </div>
       <a class="tiroir" href="https://tiroirdeshabitudes.com/" target="_blank" rel="noopener"><span class="tiroir-logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span><span><b>Une appli du Tiroir des Habitudes</b><small>Découvrir les autres applis ›</small></span></a>
   </section>
@@ -1052,26 +1087,27 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.26.0"></script>
-<script src="js/exercices.js?v=1.26.0"></script>
-<script src="js/pilates.js?v=1.26.0"></script>
-<script src="js/themes.js?v=1.26.0"></script>
-<script src="js/animations.js?v=1.26.0"></script>
-<script src="js/etat.js?v=1.26.0"></script>
-<script src="js/choix.js?v=1.26.0"></script>
-<script src="js/app.js?v=1.26.0"></script>
-<script src="js/etirements.js?v=1.26.0"></script>
-<script src="js/fin.js?v=1.26.0"></script>
-<script src="js/compte.js?v=1.26.0"></script>
-<script src="js/historique.js?v=1.26.0"></script>
-<script src="js/statistiques.js?v=1.26.0"></script>
-<script src="js/saison.js?v=1.26.0"></script>
-<script src="js/installation.js?v=1.26.0"></script>
-<script src="js/partage.js?v=1.26.0"></script>
-<script src="js/rappels.js?v=1.26.0"></script>
-<script src="js/programmes.js?v=1.26.0"></script>
-<script src="js/trophees.js?v=1.26.0"></script>
-<script src="js/main.js?v=1.26.0"></script>
-<script src="js/surprise.js?v=1.26.0"></script>
+<script src="js/journal.js?v=1.29.0"></script>
+<script src="js/exercices.js?v=1.29.0"></script>
+<script src="js/pilates.js?v=1.29.0"></script>
+<script src="js/themes.js?v=1.29.0"></script>
+<script src="js/animations.js?v=1.29.0"></script>
+<script src="js/etat.js?v=1.29.0"></script>
+<script src="js/choix.js?v=1.29.0"></script>
+<script src="js/app.js?v=1.29.0"></script>
+<script src="js/etirements.js?v=1.29.0"></script>
+<script src="js/fin.js?v=1.29.0"></script>
+<script src="js/compte.js?v=1.29.0"></script>
+<script src="js/historique.js?v=1.29.0"></script>
+<script src="js/statistiques.js?v=1.29.0"></script>
+<script src="js/saison.js?v=1.29.0"></script>
+<script src="js/installation.js?v=1.29.0"></script>
+<script src="js/partage.js?v=1.29.0"></script>
+<script src="js/rappels.js?v=1.29.0"></script>
+<script src="js/programmes.js?v=1.29.0"></script>
+<script src="js/trophees.js?v=1.29.0"></script>
+<script src="js/glisser.js?v=1.29.0"></script>
+<script src="js/main.js?v=1.29.0"></script>
+<script src="js/surprise.js?v=1.29.0"></script>
 </body>
 </html>

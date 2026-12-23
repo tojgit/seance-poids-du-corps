@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.29.0
+
+- Les boutons qui lancent une séance ou un programme se glissent vers la droite, comme un déverrouillage : plus de départ par erreur. Un simple toucher montre le geste. À la souris, au clavier et avec un lecteur d'écran, ils marchent toujours en un clic.
+
+## 1.28.0
+
+- Programmes : on choisit son objectif sur la fiche. « Progresser » monte un peu chaque semaine ; « Garder la forme » garde le même effort du début à la fin. Le niveau (doux, normal, intense) règle le départ ou l'effort constant.
+- L'objectif et le niveau peuvent changer en cours de programme : seules les étapes qui restent bougent.
+
+## 1.27.0
+
+- Liste des programmes : une affiche en couleur par programme, avec sa figurine en grand et une marche par séance, plus haute quand la séance dure plus longtemps. Les marches se remplissent au fil des séances faites.
+
 ## 1.26.0
 
 - Accueil : on passe de « Programme » à « Séance libre » en glissant le doigt vers la gauche, et on revient en glissant vers la droite. La page suit le doigt. Toucher les onglets marche toujours.

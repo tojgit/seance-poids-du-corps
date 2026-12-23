@@ -36,17 +36,27 @@ const REPERES={
   saut:{nom:"Sauts",ech:["squat","squatSaute","squatSaute","fentesSautees","fentesSautees"]}
 };
 const progDe=id=>PROGRAMMES.find(p=>p.id===id)||null;
-const progEtapes=p=>p.pal.flatMap((n,s)=>p.sem.map(t=>({t,n,s})));
+// Objectif : « monter » suit les paliers du programme (décalés d'un cran selon le niveau), « stable » garde le même effort
+// du début à la fin. Un programme en cours garde les paliers des étapes déjà faites (PROG.pals).
+const PROG_DECAL={doux:-1,normal:0,intense:1},PROG_STABLE={doux:1,normal:2,intense:3};
+const PROG_OBJ={monter:"Progresser",stable:"Garder la forme"};
+let progBrouillon={id:null,obj:"monter",niv:"normal"};
+const progReglage=p=>PROG.id===p.id?PROG:progBrouillon.id===p.id?progBrouillon:{obj:"monter",niv:"normal"};
+const progPal=p=>{const {obj,niv}=progReglage(p);return p.pal.map(n=>obj==="stable"?PROG_STABLE[niv]:Math.max(0,Math.min(PALIERS.length-1,n+PROG_DECAL[niv])));};
+const progEtapes=p=>progPal(p).flatMap((n,s)=>p.sem.map((t,j)=>{const i=s*p.sem.length+j;return {t,s,n:PROG.id===p.id&&i<PROG.fait.length&&PROG.pals[i]!=null?PROG.pals[i]:n};}));
 const calme=t=>!!PALIERS_TENUE[t];
 
 // ---------- Avancée ----------
-// {id, fait:[dates des étapes faites], dur:[secondes par étape], adj:-1|0|1 (réglage de la prochaine étape), finis:[{id,date,debut,sec}]}
+// {id, obj:"monter"|"stable", niv:"doux"|"normal"|"intense", pals:[palier de chaque étape faite], fait:[dates des étapes faites], dur:[secondes par étape], adj:-1|0|1 (réglage de la prochaine étape), finis:[{id,date,debut,sec,pals:[premier, dernier]}]}
 function progLire(d){
-  const o={id:null,fait:[],dur:[],adj:0,finis:[]};
+  const o={id:null,obj:"monter",niv:"normal",pals:[],fait:[],dur:[],adj:0,finis:[]};
   if(!d||typeof d!=="object")return o;
   if(Array.isArray(d.finis))o.finis=d.finis.filter(x=>x&&progDe(x.id));
   const p=progDe(d.id);
-  if(p&&Array.isArray(d.fait)&&d.fait.length<progEtapes(p).length){o.id=d.id;o.fait=d.fait.slice();o.dur=Array.isArray(d.dur)?d.dur.slice(0,o.fait.length):[];o.adj=[-1,1].includes(d.adj)?d.adj:0;}
+  if(p&&Array.isArray(d.fait)&&d.fait.length<p.pal.length*p.sem.length){o.id=d.id;o.fait=d.fait.slice();if(PROG_OBJ[d.obj])o.obj=d.obj;if(d.niv in PROG_DECAL)o.niv=d.niv;
+    // Étapes faites avant 1.28.0 : le palier prévu par le programme
+    o.pals=o.fait.map((_,i)=>Array.isArray(d.pals)&&PALIERS[d.pals[i]]?d.pals[i]:p.pal[Math.floor(i/p.sem.length)]);
+    o.dur=Array.isArray(d.dur)?d.dur.slice(0,o.fait.length):[];o.adj=[-1,1].includes(d.adj)?d.adj:0;}
   return o;
 }
 let PROG=progLire(null);
@@ -94,7 +104,7 @@ function progGraine(t){let h=1779033703;for(const c of t)h=Math.imul(h^c.charCod
 function progRepere(r,n){const e=REPERES[r].ech,ok=k=>!EXCL.has(k)&&(!EX[k].eq||eq[EX[k].eq]);return e.slice(0,n+1).reverse().concat(e.slice(n+1)).find(ok)||null;}
 const progPlans={};
 function progPlan(p){
-  const cle=JSON.stringify([eq,[...EXCL],progFois(p.id),PROG.id===p.id&&PROG.adj?[PROG.fait.length,PROG.adj]:0]);
+  const cle=JSON.stringify([eq,[...EXCL],progFois(p.id),progEtapes(p).map(e=>e.n),PROG.id===p.id&&PROG.adj?[PROG.fait.length,PROG.adj]:0]);
   if(progPlans[p.id]&&progPlans[p.id].cle===cle)return progPlans[p.id].l;
   const vus={},avant={},libre=hasard;hasard=progGraine(p.id+progFois(p.id));
   try{
@@ -134,11 +144,11 @@ function progValider(part){
   const p=progDe(s.id),nb=progEtapes(p).length;
   if(part<.75){progFin={p,i:s.i,nb,rate:true};return;}
   tropheesMaj();const plan=progPlan(p);
-  PROG.dur[PROG.fait.length]=Math.round(part*TOTAL);PROG.fait.push(new Date().toISOString());PROG.adj=0;
+  PROG.dur[PROG.fait.length]=Math.round(part*TOTAL);PROG.pals[PROG.fait.length]=progPalier(p,s.i);PROG.fait.push(new Date().toISOString());PROG.adj=0;
   const fini=PROG.fait.length>=nb;
   if(fini){
     const sec=plan.reduce((t,e,i)=>t+(PROG.dur[i]||e.min*60),0);
-    PROG.finis=PROG.finis.filter(x=>x.id!==p.id).concat({id:p.id,date:new Date().toISOString(),debut:PROG.fait[0],sec});PROG.id=null;PROG.fait=[];PROG.dur=[];
+    PROG.finis=PROG.finis.filter(x=>x.id!==p.id).concat({id:p.id,date:new Date().toISOString(),debut:PROG.fait[0],sec,pals:[PROG.pals[0],PROG.pals[nb-1]]});PROG.id=null;PROG.fait=[];PROG.dur=[];PROG.pals=[];
     tropheesPopup(tropheesMaj(),3200);
   }
   progFin={p,i:s.i,nb,fini,neuf:true};progSauver();
@@ -146,7 +156,8 @@ function progValider(part){
 // Bilan : « Très dur » ou une gêne forte allège l'étape suivante, « Très facile » la renforce
 function progRessenti(effort,gene){
   if(!progFin||progFin.fini||progFin.rate||PROG.id!==progFin.p.id)return;
-  const veut=effort>=5||gene>=4?-1:effort<=1?1:0;
+  // « Garder la forme » : on allège si besoin, on ne renforce pas
+  const veut=effort>=5||gene>=4?-1:effort<=1&&PROG.obj!=="stable"?1:0;
   const avant=progEtapes(progFin.p)[PROG.fait.length].n;
   PROG.adj=veut;progSauver();
   const fait=progPalier(progFin.p,PROG.fait.length)-avant;
@@ -204,7 +215,7 @@ function progAccueil(){
   if(!prog)return;
   const s=progProchaine();
   el.innerHTML=s
-    ?`<div class="pCarte"><button class="pVoir" data-p="fiche" aria-label="Voir le programme ${s.p.nom}">${progAnneau(s.p,s.i)}<span><b>${s.p.nom}</b><small>Étape ${s.i+1} sur ${progEtapes(s.p).length}</small><small>${THEMES[s.t].name}, ${s.min}&nbsp;min</small></span><i aria-hidden="true">›</i></button><button class="go" data-p="etape">Faire l'étape ${s.i+1}</button></div><button class="pAutre" data-p="liste">Voir les autres programmes</button>`
+    ?`<div class="pCarte"><button class="pVoir" data-p="fiche" aria-label="Voir le programme ${s.p.nom}">${progAnneau(s.p,s.i)}<span><b>${s.p.nom}</b><small>Étape ${s.i+1} sur ${progEtapes(s.p).length}</small><small>${THEMES[s.t].name}, ${s.min}&nbsp;min</small></span><i aria-hidden="true">›</i></button><button class="go glis" data-p="etape">Faire l'étape ${s.i+1}</button></div><button class="pAutre" data-p="liste">Voir les autres programmes</button>`
     :`<p class="lbl">Choisis ton programme</p>${progCartes()}`;
   progAnimer();
 }
@@ -230,7 +241,7 @@ $("modeBar").addEventListener("click",ev=>{const b=ev.target.closest("button");i
   // Les bords restent au geste « retour » d'Android ; le volet du compte et les fenêtres ne glissent pas
   document.addEventListener("touchstart",e=>{
     const t=e.touches[0];g=null;
-    if(e.touches.length>1||modeBouge||$("modeBar").classList.contains("hidden")||t.clientX<24||t.clientX>innerWidth-24||e.target.closest("header,#volet,input,select,.sheetBg,.tPop,[role=dialog]"))return;
+    if(e.touches.length>1||modeBouge||$("modeBar").classList.contains("hidden")||t.clientX<24||t.clientX>innerWidth-24||e.target.closest("header,#volet,input,select,.glis,.sheetBg,.tPop,[role=dialog]"))return;
     g={x:t.clientX,y:t.clientY,t:e.timeStamp,d:0,pris:false};
   },{passive:true});
   document.addEventListener("touchmove",e=>{
@@ -262,7 +273,7 @@ $("modeBar").addEventListener("click",ev=>{const b=ev.target.closest("button");i
 // ---------- Choix et fiche ----------
 let progVue="liste",progVu=null,progOuv=-1;
 function openProg(vue,id){
-  progVue=vue;if(id)progVu=id;progOuv=-1;if(vue!=="trophees")progMode="prog";
+  progVue=vue;if(id)progVu=id;progOuv=-1;progObjOuv=false;if(progBrouillon.id!==progVu||vue==="liste")progBrouillon={id:null,obj:"monter",niv:"normal"};if(vue!=="trophees")progMode="prog";
   if($("volet").dataset.ouvert==="1")voletCompte(false);
   ["vChoose","vTimer","vPlan","vStats","vHist","vPriv"].forEach(v=>$(v).classList.add("hidden"));
   ["tChoose","tPlan"].forEach(t=>$(t).classList.remove("on"));
@@ -272,21 +283,40 @@ function openProg(vue,id){
 function progRendre(garde){$("vProg").innerHTML=progVue==="trophees"?tropheesPage():progVue==="fiche"&&progDe(progVu)?progFiche(progDe(progVu)):progListe();progAnimer();if(!garde)window.scrollTo(0,0);}
 const progJour=d=>new Date(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 const progListe=()=>`<button class="reroll" data-p="accueil">← Retour</button><h2 class="pTitre">Choisis ton programme</h2>${progCartes()}`;
+// Une affiche par programme : sa couleur (.pc-<id> dans index.html), sa figurine, et une marche par séance,
+// plus haute quand la séance dure plus longtemps. Les marches déjà faites sont pleines.
 function progCartes(){
   return PROGRAMMES.map(p=>{
-      const [a,b]=progBornes(p),n=progEtapes(p).length,f=PROG.finis.find(x=>x.id===p.id);
-      return `<button class="pProg" data-id="${p.id}"><span><b>${p.nom}</b><small>${p.desc}</small><em>${p.id===PROG.id?`En cours, ${PROG.fait.length} sur ${n}`:`${n} séances de ${a} à ${b}&nbsp;min`}</em>${f&&p.id!==PROG.id?`<em class="ok">✓ Terminé le ${new Date(f.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</em>`:""}</span>${progFig(p.f)}</button>`;
+      const [a,b]=progBornes(p),L=progPlan(p),n=L.length,f=PROG.finis.find(x=>x.id===p.id),act=p.id===PROG.id,fait=act?PROG.fait.length:f?n:0;
+      return `<button class="pProg pc-${p.id}" data-id="${p.id}"><span class="pTxt"><b>${p.nom}</b><small>${p.desc}</small></span>${progFig(p.f)}`
+        +`<span class="pMarches" aria-hidden="true">${L.map((s,i)=>`<i${i<fait?' class="f"':""} style="height:${Math.round(35+65*(b>a?(s.min-a)/(b-a):1))}%"></i>`).join("")}</span>`
+        +`<span class="pMeta"><em>${act?`En cours, ${fait} sur ${n}`:`${n} séances`}</em><em>${a} à ${b}&nbsp;min</em>${f&&!act?`<em class="ok">✓ Terminé le ${new Date(f.date).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</em>`:""}</span></button>`;
     }).join("");
 }
 // Repères du programme : de la variante de la première semaine à celle de la dernière
-function progEcarts(p){
+function progEcarts(p,[de,a]=[progPal(p)[0],progPal(p).pop()]){
   const ids=[...new Set(Object.values(p.reperes||{}).flatMap(o=>Object.values(o)))];
   const nom=(r,n)=>{const k=progRepere(r,n);return k?EX[k].name:"";};
-  return ids.map(r=>[REPERES[r].nom,nom(r,p.pal[0]),nom(r,p.pal[p.pal.length-1])]).filter(x=>x[1]);
+  return ids.map(r=>[REPERES[r].nom,nom(r,de),nom(r,a)]).filter(x=>x[1]);
 }
 function progReperes(p){
   const l=progEcarts(p);
-  return l.length?`<h3 class="pH3">Tes repères, de plus en plus durs</h3><dl class="pRep">${l.map(([t,a,b])=>`<div><dt>${t}</dt><dd>${a}${a!==b?`<i aria-label="puis">→</i>${b}`:""}</dd></div>`).join("")}</dl>`:"";
+  return l.length?`<h3 class="pH3">${l.some(x=>x[1]!==x[2])?"Tes repères, de plus en plus durs":"Tes exercices repères"}</h3><dl class="pRep">${l.map(([t,a,b])=>`<div><dt>${t}</dt><dd>${a}${a!==b?`<i aria-label="puis">→</i>${b}`:""}</dd></div>`).join("")}</dl>`:"";
+}
+// Choix de l'objectif et du niveau : avant de lancer, ou replié sous l'étape du jour quand le programme est en cours
+function progObjectif(p){
+  const act=PROG.id===p.id,{obj,niv}=progReglage(p);
+  const corps=`<div class="pObj" role="group" aria-label="Objectif">${Object.keys(PROG_OBJ).map(k=>`<button data-obj="${k}" aria-pressed="${k===obj}"><span class="pMini" aria-hidden="true">${[30,45,60,80,100].map(x=>`<i style="height:${k==="stable"?62:x}%"></i>`).join("")}</span><b>${PROG_OBJ[k]}</b><small>${k==="stable"?"Le même effort du début à la fin":"Un peu plus dur chaque semaine"}</small></button>`).join("")}</div>
+    <p class="pNivT">${obj==="stable"?"Ton niveau":"Niveau de départ"}</p><div class="pNiv" role="group" aria-label="Niveau">${Object.keys(PROG_DECAL).map(k=>`<button data-niv="${k}" aria-pressed="${k===niv}">${LEVELS[k].name}</button>`).join("")}</div>`;
+  return act?`<details class="pChange"${progObjOuv?" open":""}><summary><span><b>${PROG_OBJ[obj]}</b>Niveau ${LEVELS[niv].name.toLowerCase()}</span><em>Changer</em></summary>${corps}<p class="pCap">Change les étapes qui restent. Celles déjà faites sont gardées.</p></details>`:`<h3 class="pH3">Ton objectif</h3>${corps}`;
+}
+let progObjOuv=false;
+function progRegler(d){
+  const p=progDe(progVu);if(!p)return;
+  const {obj,niv}=progReglage(p),r={obj:d.obj||obj,niv:d.niv||niv};
+  if(PROG.id===p.id){progObjOuv=true;Object.assign(PROG,r);progSauver();}else progBrouillon={id:p.id,...r};
+  progRendre(true);
+  const b=$("vProg").querySelector(d.obj?`[data-obj="${d.obj}"]`:`[data-niv="${d.niv}"]`);if(b)b.focus({preventScroll:true});
 }
 function progFiche(p){
   const E=progEtapes(p),P=progPlan(p),act=PROG.id===p.id,f=act?PROG.fait.length:-1,[a,b]=progBornes(p),dense=p.pal.length>5;
@@ -294,15 +324,16 @@ function progFiche(p){
     <p class="pSous">${act?(f?`${pluriel(f,"séance")} faite${f>1?"s":""}, encore ${E.length-f}.`:"C'est lancé. Ta première séance t'attend."):p.desc}</p>`;
   if(act){
     const s=progProchaine(),ecart=s.n-E[f].n;
-    h+=`<div class="pNow"><h3>Étape ${f+1} : ${THEMES[s.t].name}</h3><p>${s.min} min. ${progDetail(s.t,s.n)}.</p>${ecart?`<p class="pAdj">${ecart<0?"Allégée":"Renforcée"} d'après ton dernier bilan</p>`:""}<p>${progExos(s)}</p><button class="go" data-p="etape">Commencer</button></div>`;
+    h+=`<div class="pNow"><h3>Étape ${f+1} : ${THEMES[s.t].name}</h3><p>${s.min} min. ${progDetail(s.t,s.n)}.</p>${ecart?`<p class="pAdj">${ecart<0?"Allégée":"Renforcée"} d'après ton dernier bilan</p>`:""}<p>${progExos(s)}</p><button class="go glis" data-p="etape">Commencer</button></div>`;
     if(!RAP.actif)h+=`<div class="pRap"><span><b>Un petit rappel ?</b>${p.sem.length===2?"Mardi et vendredi":"Lundi, mercredi, vendredi"} à ${rapHH(RAP.min)}</span><button data-p="rappel">Activer</button></div>`;
-  }else h+=`<div class="pChif"><div><b>${E.length}</b><span>séances</span></div><div><b>${p.pal.length}</b><span>semaines</span></div><div><b>${a} à ${b}</b><span>minutes</span></div></div>`;
-  h+=`<h3 class="pH3">L'effort monte doucement</h3><div class="pHaut${dense?" dense":""}" aria-hidden="true">${p.pal.map((n,s)=>`<div><span>${p.sem.map((t,j)=>{const i=s*p.sem.length+j;return `<i class="${act&&i<f?"f":act&&i===f?"c":""}" style="height:${Math.round(P[i].min/b*100)}%"></i>`;}).join("")}</span><small>${dense?"S":"Sem. "}${s+1}</small></div>`).join("")}</div><p class="pCap">Une barre par séance, plus haute quand elle dure plus longtemps.</p>${progReperes(p)}<h3 class="pH3">Les ${E.length} étapes</h3>`;
+    h+=progObjectif(p);
+  }else h+=`<div class="pChif"><div><b>${E.length}</b><span>séances</span></div><div><b>${p.pal.length}</b><span>semaines</span></div><div><b>${a} à ${b}</b><span>minutes</span></div></div>${progObjectif(p)}`;
+  h+=`<h3 class="pH3">${progReglage(p).obj==="stable"?"L'effort reste le même":"L'effort monte doucement"}</h3><div class="pHaut${dense?" dense":""}" aria-hidden="true">${p.pal.map((n,s)=>`<div><span>${p.sem.map((t,j)=>{const i=s*p.sem.length+j;return `<i class="${act&&i<f?"f":act&&i===f?"c":""}" style="height:${Math.round(P[i].min/b*100)}%"></i>`;}).join("")}</span><small>${dense?"S":"Sem. "}${s+1}</small></div>`).join("")}</div><p class="pCap">Une barre par séance, plus haute quand elle dure plus longtemps.</p>${progReperes(p)}<h3 class="pH3">Les ${E.length} étapes</h3>`;
   h+=E.map((e,i)=>{
     const ok=act&&i<f,o=progOuv===i;
     return (i%p.sem.length?"":`<p class="pSem">Semaine ${e.s+1}</p>`)+`<div class="pEt${ok?" ok":""}"><button data-o="${i}" aria-expanded="${o}"><i>${ok?"✓":i+1}</i><span><b>${THEMES[e.t].name}</b><small>${ok?"Faite "+progJour(PROG.fait[i]):act&&i===f?"C'est la prochaine":P[i].min+" min"}</small></span><em aria-hidden="true">›</em></button>${o?`<p>${progDetail(e.t,P[i].n)}.<br>${progExos(P[i])}</p>`:""}</div>`;
   }).join("");
-  return h+(act?`<button class="pStop" data-p="stop">Arrêter ce programme</button>`:`<div class="pBas"><button class="go" data-p="lancer">Lancer le programme</button></div>`);
+  return h+(act?`<button class="pStop" data-p="stop">Arrêter ce programme</button>`:`<div class="pBas"><button class="go glis" data-p="lancer">Lancer le programme</button></div>`);
 }
 function progDemander(titre,texte,oui,fait){
   const fond=document.createElement("div");fond.className="sheetBg";
@@ -311,7 +342,7 @@ function progDemander(titre,texte,oui,fait){
   document.body.appendChild(fond);requestAnimationFrame(()=>fond.classList.add("open"));
 }
 function progLancer(id){
-  const go=()=>{PROG={...PROG,id,fait:[],dur:[],adj:0};progSauver();openProg("fiche",id);};
+  const go=()=>{const {obj,niv}=progReglage(progDe(id));PROG={...PROG,id,obj,niv,pals:[],fait:[],dur:[],adj:0};progSauver();openProg("fiche",id);};
   const p=progDe(PROG.id);
   if(p&&p.id!==id)progDemander("Changer de programme ?",`Un seul programme à la fois. ${p.nom} s'arrêtera à l'étape ${PROG.fait.length+1}. Tes séances enregistrées restent dans l'historique.`,"Changer de programme",go);
   else go();
@@ -327,11 +358,12 @@ const PROG_ACTIONS={
   // Sans programme en cours, la liste est l'accueil lui-même
   liste:()=>{if(PROG.id)openProg("liste");else{progMode="prog";show("choose");}},fiche:()=>openProg("fiche",PROG.id),etape:progLancerEtape,
   lancer:()=>progLancer(progVu),rappel:progRappel,stats:()=>openStats(),trophees:()=>openProg("trophees"),
-  stop:()=>progDemander("Arrêter ce programme ?","Tes séances enregistrées restent dans l'historique. Pour le reprendre, il faudra repartir de l'étape 1.","Arrêter le programme",()=>{PROG={...PROG,id:null,fait:[],dur:[],adj:0};progSauver();show("choose");})
+  stop:()=>progDemander("Arrêter ce programme ?","Tes séances enregistrées restent dans l'historique. Pour le reprendre, il faudra repartir de l'étape 1.","Arrêter le programme",()=>{PROG={...PROG,id:null,pals:[],fait:[],dur:[],adj:0};progSauver();show("choose");})
 };
 function progClic(ev){
   const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.id)openProg("fiche",d.id);
+  else if(d.obj||d.niv)progRegler(d);
   else if(d.t)tropheesDetail(d.t);
   else if(d.carte)partagerProgramme(d.carte);
   else if(d.o){progOuv=progOuv===+d.o?-1:+d.o;progRendre(true);}
