@@ -283,14 +283,13 @@ function progClic(ev){
 
 // ---------- Écran de fin ----------
 function progFinRendre(){
-  const el=$("finProg"),F=progFin;el.classList.toggle("hidden",!F);if(!F)return;
+  const el=$("finProg"),F=progFin;el.classList.toggle("hidden",!F);$("doneBox").classList.toggle("progFini",!!(F&&F.fini));if(!F)return;
   el.classList.toggle("fini",!!F.fini);
   if(F.fini){el.innerHTML=tropheesFiniHtml(F.p,F.refait);return;}
   const f=F.rate?F.i:F.i+1,reste=F.nb-f;
   let t;
   if(F.rate)t=`<b>${F.p.nom}</b><p>L'étape ${F.i+1} n'est pas validée : elle t'attend pour la prochaine fois.</p>`;
   else{const e=progEtapes(F.p)[f];t=`<b>${F.p.nom}</b><p>Étape ${f} faite, encore ${pluriel(reste,"séance")}. Ensuite : ${THEMES[e.t].name}.</p>`;}
-  el.innerHTML=progAnneau(F.p,f,F.neuf)+`<div>${t}${F.mot?`<p class="pAdj" role="status">${F.mot}</p>`:""}</div>`
-    +`<button class="reroll" data-p="fiche">Voir mon programme</button>`;
+  el.innerHTML=progAnneau(F.p,f,F.neuf)+`<div>${t}${F.mot?`<p class="pAdj" role="status">${F.mot}</p>`:""}</div>`;
   F.neuf=F.neuf&&!F.vu;F.vu=true;progAnimer();
 }

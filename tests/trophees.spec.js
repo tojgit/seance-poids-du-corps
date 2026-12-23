@@ -89,3 +89,15 @@ test('fin de programme : carte à partager en trois styles, sans donnée de sant
   expect(tailles).toHaveLength(18);
   expect(Math.min(...tailles)).toBeGreaterThan(10000);
 });
+
+test('écran de fin allégé : après le bilan, il reste le partage et les stats', async ({ page }) => {
+  await ouvrir(page, { 'pdc-hist': seances(1) });
+  await page.evaluate(() => { launch(); show('timer'); finish(); });
+  await expect(page.locator('#etirBtn')).toBeVisible();
+  await page.locator('#bilanSave').click();
+  await expect(page.locator('#etirBtn')).toBeHidden();
+  await expect(page.locator('#doneBox button:visible')).toHaveCount(3);
+  // Séance suivante : les étirements en plus sont de nouveau proposés
+  await page.evaluate(() => { launch(); show('timer'); finish(); });
+  await expect(page.locator('#etirBtn')).toBeVisible();
+});

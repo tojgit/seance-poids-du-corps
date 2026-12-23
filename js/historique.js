@@ -53,7 +53,7 @@ async function syncHist(){
 }
 function bilanReset(){
   $("gNote").value="";curseursReset();
-  $("bilan").classList.remove("hidden");$("bilanOk").classList.add("hidden");
+  $("bilan").classList.remove("hidden");$("bilanOk").classList.add("hidden");$("doneBox").classList.remove("bilanFait");
 }
 let derniereSeance=null;
 $("partageFin").onclick=()=>{if(derniereSeance)partagerSeance(derniereSeance);};
@@ -64,10 +64,9 @@ $("bilanSave").onclick=()=>{
   if(cur&&cur.prog)progRessenti(e.effort,e.gene);
   pendingSess=null;derniereSeance=e;$("partageFin").classList.remove("hidden");
   tropheesFin(tropheesMaj(),true);
-  $("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");
+  $("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");$("doneBox").classList.add("bilanFait");
 };
-$("bilanSkip").onclick=()=>{tropheesFin([],false);pendingSess=null;derniereSeance=null;$("partageFin").classList.add("hidden");$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");};
-$("bilanHist").onclick=openHist;
+$("bilanSkip").onclick=()=>{tropheesFin([],false);pendingSess=null;derniereSeance=null;$("partageFin").classList.add("hidden");$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");$("doneBox").classList.add("bilanFait");};
 $("histBack").onclick=()=>show("choose");
 function openHist(){
   ["vChoose","vTimer","vPlan","vStats","vProg"].forEach(id=>$(id).classList.add("hidden"));
