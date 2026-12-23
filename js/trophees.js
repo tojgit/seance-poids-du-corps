@@ -200,9 +200,11 @@ function resumeProgramme(id){
   const p=progDe(id),f=PROG.finis.find(x=>x.id===id)||{},nb=progEtapes(p).length;
   const sec=f.sec||progPlan(p).reduce((t,e)=>t+e.min*60,0);
   const sem=f.debut&&f.date?Math.max(1,Math.ceil((new Date(f.date)-new Date(f.debut)+1)/(7*JOUR))):p.pal.length;
-  let ecarts=progEcarts(p).filter(x=>x[1]!==x[2]);
+  const [de,a]=f.pals||[p.pal[0],p.pal[p.pal.length-1]];
+  // Même effort du début à la fin (« Garder la forme ») : pas d'écart à montrer
+  let ecarts=a>de?progEcarts(p,[de,a]).filter(x=>x[1]!==x[2]):[];
   // Pilates : pas de repère, c'est le temps de tenue qui progresse
-  if(!ecarts.length&&calme(p.sem[0])){const T=PALIERS_TENUE[p.sem[0]];ecarts=[["Tenue",`${T[p.pal[0]]} s`,`${T[p.pal[p.pal.length-1]]} s`]];}
+  if(!ecarts.length&&a>de&&calme(p.sem[0])){const T=PALIERS_TENUE[p.sem[0]];ecarts=[["Tenue",`${T[de]} s`,`${T[a]} s`]];}
   return {id,nom:p.nom,f:p.f,nb,chiffres:[[String(nb),"séances"],[String(sem),sem>1?"semaines":"semaine"],[dureeTotale(Math.round(sec/60)),"de sport"]],ecarts};
 }
 function texteProgramme(r){

@@ -234,3 +234,46 @@ test('la fiche montre les repères et les exercices de chaque étape', async ({ 
   // Tous les exercices ont une figurine et une zone
   expect(await page.evaluate(() => Object.keys(EX).filter(k => !ANIM[k] || zoneOf(k) === 'Autre'))).toEqual([]);
 });
+
+test('objectif : garder la forme reste au même effort, le niveau décale la progression', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => openProg('fiche', 'haut'));
+  const paliers = () => page.evaluate(() => progPlan(progDe('haut')).filter((_, i) => i % 3 === 0).map(s => s.n));
+  expect(await paliers()).toEqual([0, 1, 1, 2, 3, 4]);
+  await page.getByRole('button', { name: 'Intense' }).click();
+  expect(await paliers()).toEqual([1, 2, 2, 3, 4, 4]);
+  await page.locator('[data-obj="stable"]').click();
+  expect(await paliers()).toEqual([3, 3, 3, 3, 3, 3]);
+  await expect(page.locator('#vProg')).toContainText('L\'effort reste le même');
+  await page.getByRole('button', { name: 'Lancer le programme' }).click();
+  expect(await avancee(page)).toMatchObject({ id: 'haut', obj: 'stable', niv: 'intense' });
+  // « Très facile » ne renforce pas quand on veut rester stable, « Très dur » allège toujours
+  await page.evaluate(() => { progLancerEtape(); finish(); progRessenti(1, 0); });
+  expect((await avancee(page)).adj).toBe(0);
+  await page.evaluate(() => progRessenti(5, 0));
+  expect((await avancee(page)).adj).toBe(-1);
+});
+
+test('objectif : changer en cours de route ne touche que les étapes qui restent', async ({ page }) => {
+  // Avancée enregistrée avant l'arrivée des objectifs : le programme continue comme prévu
+  await ouvrir(page, { id: 'reprise', fait: jours(7), adj: 0, finis: [] });
+  const paliers = () => page.evaluate(() => progPlan(progDe('reprise')).map(s => s.n));
+  expect(await paliers()).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2]);
+  await page.locator('.pVoir').click();
+  await page.locator('.pChange summary').click();
+  await page.locator('[data-obj="stable"]').click();
+  await expect(page.locator('.pChange summary')).toContainText('Garder la forme');
+  await page.locator('[data-niv="doux"]').click();
+  expect(await paliers()).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]);
+  await page.locator('[data-niv="intense"]').click();
+  await page.reload();
+  expect(await paliers()).toEqual([0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3]);
+  expect((await avancee(page)).fait).toHaveLength(7);
+});
+
+test('objectif : la carte de fin ne montre un écart que si l\'effort a monté', async ({ page }) => {
+  await ouvrir(page, { id: 'cardio', obj: 'stable', niv: 'normal', pals: Array(11).fill(2), fait: jours(11), adj: 0, finis: [] });
+  expect(await page.evaluate(() => { progLancerEtape(); finish(); return resumeProgramme('cardio').ecarts; })).toEqual([]);
+  await ouvrir(page, { id: 'haut', niv: 'doux', pals: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3], fait: jours(17), adj: 0, finis: [] });
+  expect(await page.evaluate(() => { progLancerEtape(); finish(); return resumeProgramme('haut').ecarts[0]; })).toEqual(['Pompes', 'Pompes sur les genoux', 'Pompes lentes']);
+});
