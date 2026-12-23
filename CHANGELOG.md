@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.29.0
+
+- Les boutons qui lancent une séance ou un programme se glissent vers la droite, comme un déverrouillage : plus de départ par erreur. Un simple toucher montre le geste. À la souris, au clavier et avec un lecteur d'écran, ils marchent toujours en un clic.
+
 ## 1.28.0
 
 - Programmes : on choisit son objectif sur la fiche. « Progresser » monte un peu chaque semaine ; « Garder la forme » garde le même effort du début à la fin. Le niveau (doux, normal, intense) règle le départ ou l'effort constant.

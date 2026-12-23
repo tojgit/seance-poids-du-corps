@@ -86,12 +86,12 @@ test.describe('au doigt', () => {
     // Départ au bord de l'écran : laissé au navigateur
     await glisser(386, 500, 90, 500);
     await onglet('prog');
-    // Départ sur le bouton « Faire l'étape » : la séance ne démarre pas
-    const b = await page.locator('.pCarte .go').boundingBox(), y = b.y + b.height / 2;
+    // Départ sur la carte du programme : sa fiche ne s'ouvre pas
+    const b = await page.locator('.pVoir').boundingBox(), y = b.y + b.height / 2;
     await glisser(320, y, 90, y + 10);
     await onglet('libre');
     await expect(page.locator('#themes')).toBeVisible();
-    await expect(page.locator('#vTimer')).toBeHidden();
+    await expect(page.locator('#vProg')).toBeHidden();
     const theme = await page.evaluate(() => window.eval('theme'));
     // Pas d'onglet de ce côté, ou défilement vertical : rien ne change
     await glisser(320, 400, 90, 400);
@@ -102,6 +102,34 @@ test.describe('au doigt', () => {
     await expect(page.locator('.pCarte')).toBeVisible();
     expect(await page.evaluate(() => window.eval('theme'))).toBe(theme);
     expect(await page.evaluate(() => [scrollX, getComputedStyle(document.getElementById('progAccueil')).translate])).toEqual([0, 'none']);
+  });
+  test('bouton à glisser : un toucher ne lance rien, glisser jusqu\'au bout lance l\'étape', async ({ page }) => {
+    await ouvrir(page, { id: 'pilates', fait: jours(3), adj: 0, finis: [] });
+    const cdp = await page.context().newCDPSession(page), go = page.locator('.pCarte .glis');
+    await page.waitForTimeout(700);
+    const b = await go.boundingBox(), y = b.y + b.height / 2, x0 = b.x + 30;
+    const glisser = async x => {
+      const t = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p, y }] : [] });
+      await t('touchStart', x0);
+      for (let i = 1; i <= 8; i++) await t('touchMove', x0 + (x - x0) * i / 8);
+      await t('touchEnd');
+    };
+    await go.tap();
+    await expect(go).toHaveClass(/montre/);
+    // Trop court : la pastille revient, et l'onglet ne change pas
+    await glisser(x0 + 90);
+    await expect.poll(() => go.evaluate(e => e.style.getPropertyValue('--g'))).toBe('0px');
+    await page.waitForTimeout(300);
+    await expect(page.locator('#vTimer')).toBeHidden();
+    await expect(page.locator('#modeBar [data-m="prog"]')).toHaveAttribute('aria-pressed', 'true');
+    await glisser(b.x + b.width - 12);
+    await expect(page.locator('#vTimer')).toBeVisible();
+    await expect(page.locator('#hSub')).toContainText('Étape 4 sur 16');
+  });
+  test('bouton à glisser : le clavier le déclenche', async ({ page }) => {
+    await ouvrir(page, { id: 'pilates', fait: jours(3), adj: 0, finis: [] });
+    await page.locator('.pCarte .glis').press('Enter');
+    await expect(page.locator('#vTimer')).toBeVisible();
   });
 });
 

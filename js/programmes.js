@@ -215,7 +215,7 @@ function progAccueil(){
   if(!prog)return;
   const s=progProchaine();
   el.innerHTML=s
-    ?`<div class="pCarte"><button class="pVoir" data-p="fiche" aria-label="Voir le programme ${s.p.nom}">${progAnneau(s.p,s.i)}<span><b>${s.p.nom}</b><small>Étape ${s.i+1} sur ${progEtapes(s.p).length}</small><small>${THEMES[s.t].name}, ${s.min}&nbsp;min</small></span><i aria-hidden="true">›</i></button><button class="go" data-p="etape">Faire l'étape ${s.i+1}</button></div><button class="pAutre" data-p="liste">Voir les autres programmes</button>`
+    ?`<div class="pCarte"><button class="pVoir" data-p="fiche" aria-label="Voir le programme ${s.p.nom}">${progAnneau(s.p,s.i)}<span><b>${s.p.nom}</b><small>Étape ${s.i+1} sur ${progEtapes(s.p).length}</small><small>${THEMES[s.t].name}, ${s.min}&nbsp;min</small></span><i aria-hidden="true">›</i></button><button class="go glis" data-p="etape">Faire l'étape ${s.i+1}</button></div><button class="pAutre" data-p="liste">Voir les autres programmes</button>`
     :`<p class="lbl">Choisis ton programme</p>${progCartes()}`;
   progAnimer();
 }
@@ -241,7 +241,7 @@ $("modeBar").addEventListener("click",ev=>{const b=ev.target.closest("button");i
   // Les bords restent au geste « retour » d'Android ; le volet du compte et les fenêtres ne glissent pas
   document.addEventListener("touchstart",e=>{
     const t=e.touches[0];g=null;
-    if(e.touches.length>1||modeBouge||$("modeBar").classList.contains("hidden")||t.clientX<24||t.clientX>innerWidth-24||e.target.closest("header,#volet,input,select,.sheetBg,.tPop,[role=dialog]"))return;
+    if(e.touches.length>1||modeBouge||$("modeBar").classList.contains("hidden")||t.clientX<24||t.clientX>innerWidth-24||e.target.closest("header,#volet,input,select,.glis,.sheetBg,.tPop,[role=dialog]"))return;
     g={x:t.clientX,y:t.clientY,t:e.timeStamp,d:0,pris:false};
   },{passive:true});
   document.addEventListener("touchmove",e=>{
@@ -324,7 +324,7 @@ function progFiche(p){
     <p class="pSous">${act?(f?`${pluriel(f,"séance")} faite${f>1?"s":""}, encore ${E.length-f}.`:"C'est lancé. Ta première séance t'attend."):p.desc}</p>`;
   if(act){
     const s=progProchaine(),ecart=s.n-E[f].n;
-    h+=`<div class="pNow"><h3>Étape ${f+1} : ${THEMES[s.t].name}</h3><p>${s.min} min. ${progDetail(s.t,s.n)}.</p>${ecart?`<p class="pAdj">${ecart<0?"Allégée":"Renforcée"} d'après ton dernier bilan</p>`:""}<p>${progExos(s)}</p><button class="go" data-p="etape">Commencer</button></div>`;
+    h+=`<div class="pNow"><h3>Étape ${f+1} : ${THEMES[s.t].name}</h3><p>${s.min} min. ${progDetail(s.t,s.n)}.</p>${ecart?`<p class="pAdj">${ecart<0?"Allégée":"Renforcée"} d'après ton dernier bilan</p>`:""}<p>${progExos(s)}</p><button class="go glis" data-p="etape">Commencer</button></div>`;
     if(!RAP.actif)h+=`<div class="pRap"><span><b>Un petit rappel ?</b>${p.sem.length===2?"Mardi et vendredi":"Lundi, mercredi, vendredi"} à ${rapHH(RAP.min)}</span><button data-p="rappel">Activer</button></div>`;
     h+=progObjectif(p);
   }else h+=`<div class="pChif"><div><b>${E.length}</b><span>séances</span></div><div><b>${p.pal.length}</b><span>semaines</span></div><div><b>${a} à ${b}</b><span>minutes</span></div></div>${progObjectif(p)}`;
@@ -333,7 +333,7 @@ function progFiche(p){
     const ok=act&&i<f,o=progOuv===i;
     return (i%p.sem.length?"":`<p class="pSem">Semaine ${e.s+1}</p>`)+`<div class="pEt${ok?" ok":""}"><button data-o="${i}" aria-expanded="${o}"><i>${ok?"✓":i+1}</i><span><b>${THEMES[e.t].name}</b><small>${ok?"Faite "+progJour(PROG.fait[i]):act&&i===f?"C'est la prochaine":P[i].min+" min"}</small></span><em aria-hidden="true">›</em></button>${o?`<p>${progDetail(e.t,P[i].n)}.<br>${progExos(P[i])}</p>`:""}</div>`;
   }).join("");
-  return h+(act?`<button class="pStop" data-p="stop">Arrêter ce programme</button>`:`<div class="pBas"><button class="go" data-p="lancer">Lancer le programme</button></div>`);
+  return h+(act?`<button class="pStop" data-p="stop">Arrêter ce programme</button>`:`<div class="pBas"><button class="go glis" data-p="lancer">Lancer le programme</button></div>`);
 }
 function progDemander(titre,texte,oui,fait){
   const fond=document.createElement("div");fond.className="sheetBg";
