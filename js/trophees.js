@@ -158,7 +158,7 @@ function tropheesDetail(id){
     const b=ev.target.closest("[data-a]");if(ev.target!==fond&&!b)return;
     fond.classList.remove("open");setTimeout(()=>fond.remove(),250);if(!b)return;
     if(b.dataset.a==="carte")partagerProgramme(t.id);
-    if(b.dataset.a==="aller"){if(t.p)openProg("fiche",t.id);else if(t.id==="c3")openProg("liste");else show("choose");}
+    if(b.dataset.a==="aller"){if(t.p)openProg("fiche",t.id);else if(t.id==="c3")PROG_ACTIONS.liste();else show("choose");}
   };
   document.body.appendChild(fond);requestAnimationFrame(()=>fond.classList.add("open"));
 }
@@ -185,7 +185,7 @@ function troSuivant(){
 }
 function tropheesFin(neufs,enregistree){
   const p=progFin&&progFin.fini?progDe(progFin.p.suite):null,t=enregistree&&!p&&tropheeProchain();
-  $("finSuite").innerHTML=(p?`<div class="tEt"><h3>Et maintenant ?</h3><div class="tChoix"><button data-id="${p.id}">${progFig(p.f)}<b>${p.nom}</b><small>Le programme suivant</small></button><button data-p="accueil">${progFig("squatSaute")}<b>Séance libre</b><small>Le thème que tu veux</small></button></div></div>`:"")
+  $("finSuite").innerHTML=(p?`<div class="tEt"><h3>Et maintenant ?</h3><div class="tChoix"><button data-id="${p.id}">${progFig(p.f)}<b>${p.nom}</b><small>Le programme suivant</small></button><button data-p="libre">${progFig("squatSaute")}<b>Séance libre</b><small>Le thème que tu veux</small></button></div></div>`:"")
     +(t?`<button class="tProch" data-p="trophees"><span class="tNuit">${medaille({...t,ok:true})}</span><span><small>${troReste(t)} avant le trophée «&nbsp;${t.nom}&nbsp;»</small>${troBarre(t)}</span></button>`:"");
   progAnimer();tropheesPopup(neufs,500);
 }

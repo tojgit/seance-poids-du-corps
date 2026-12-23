@@ -191,22 +191,29 @@ function progAnneau(p,fait,neuf){
 }
 
 // ---------- Accueil ----------
+// Deux onglets, un seul contenu à la fois : « Programme » ou « Séance libre ». Sans choix, le programme en cours passe devant.
+let progMode=null;
+const progModeLu=()=>progMode||(PROG.id?"prog":"libre");
 function progAccueil(){
   progNoter();
-  const el=$("progAccueil"),vue=document.documentElement.dataset.vue||"choose",on=vue==="choose"&&!$("vChoose").classList.contains("hidden")&&!(lancee&&!finished);
-  el.classList.toggle("hidden",!on);if(!on)return;
+  const el=$("progAccueil"),vue=document.documentElement.dataset.vue||"choose",on=vue==="choose"&&!$("vChoose").classList.contains("hidden")&&!(lancee&&!finished),prog=on&&progModeLu()==="prog";
+  $("modeBar").classList.toggle("hidden",!on);el.classList.toggle("hidden",!prog);
+  document.documentElement.classList.toggle("modeProg",prog);
+  $("modeBar").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.m==="prog")===prog));
+  $("tPlan").disabled=prog&&!PROG.id;
+  if(!prog)return;
   const s=progProchaine();
   el.innerHTML=s
-    ?`<div class="pCarte"><button class="pVoir" data-p="fiche" aria-label="Voir le programme ${s.p.nom}">${progAnneau(s.p,s.i)}<span><b>${s.p.nom}</b><small>Étape ${s.i+1} sur ${progEtapes(s.p).length}</small><small>${THEMES[s.t].name}, ${s.min} min</small></span></button><button class="pFl" data-p="etape" aria-label="Faire l'étape ${s.i+1}">→</button></div>`
-    :`<button class="pInvite" data-p="liste">${progFig("pompes")}<span><b>Suivre un programme</b><small>Progresse étape par étape</small></span><i aria-hidden="true">→</i></button>`;
-  el.insertAdjacentHTML("beforeend",`<p class="lbl">Ou une séance libre</p>`);
+    ?`<div class="pCarte"><button class="pVoir" data-p="fiche" aria-label="Voir le programme ${s.p.nom}">${progAnneau(s.p,s.i)}<span><b>${s.p.nom}</b><small>Étape ${s.i+1} sur ${progEtapes(s.p).length}</small><small>${THEMES[s.t].name}, ${s.min}&nbsp;min</small></span><i aria-hidden="true">›</i></button><button class="go" data-p="etape">Faire l'étape ${s.i+1}</button></div><button class="pAutre" data-p="liste">Voir les autres programmes</button>`
+    :`<p class="lbl">Choisis ton programme</p>${progCartes()}`;
   progAnimer();
 }
+$("modeBar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){progMode=b.dataset.m;progAccueil();}});
 
 // ---------- Choix et fiche ----------
 let progVue="liste",progVu=null,progOuv=-1;
 function openProg(vue,id){
-  progVue=vue;if(id)progVu=id;progOuv=-1;
+  progVue=vue;if(id)progVu=id;progOuv=-1;if(vue!=="trophees")progMode="prog";
   if($("volet").dataset.ouvert==="1")voletCompte(false);
   ["vChoose","vTimer","vPlan","vStats","vHist","vPriv"].forEach(v=>$(v).classList.add("hidden"));
   ["tChoose","tPlan"].forEach(t=>$(t).classList.remove("on"));
@@ -215,11 +222,11 @@ function openProg(vue,id){
 }
 function progRendre(garde){$("vProg").innerHTML=progVue==="trophees"?tropheesPage():progVue==="fiche"&&progDe(progVu)?progFiche(progDe(progVu)):progListe();progAnimer();if(!garde)window.scrollTo(0,0);}
 const progJour=d=>new Date(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
-function progListe(){
-  return `<button class="reroll" data-p="accueil">← Retour</button><h2 class="pTitre">Choisis ton programme</h2><p class="pSous">Une seule chose à faire ensuite : l'étape du jour.</p>`
-    +PROGRAMMES.map(p=>{
+const progListe=()=>`<button class="reroll" data-p="accueil">← Retour</button><h2 class="pTitre">Choisis ton programme</h2>${progCartes()}`;
+function progCartes(){
+  return PROGRAMMES.map(p=>{
       const [a,b]=progBornes(p),n=progEtapes(p).length,f=PROG.finis.find(x=>x.id===p.id);
-      return `<button class="pProg" data-id="${p.id}"><span><b>${p.nom}</b><small>${p.desc}</small><em>${p.id===PROG.id?`En cours, ${PROG.fait.length} sur ${n}`:`${n} séances de ${a} à ${b} min`}</em>${f&&p.id!==PROG.id?`<em class="ok">✓ Terminé le ${new Date(f.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</em>`:""}</span>${progFig(p.f)}</button>`;
+      return `<button class="pProg" data-id="${p.id}"><span><b>${p.nom}</b><small>${p.desc}</small><em>${p.id===PROG.id?`En cours, ${PROG.fait.length} sur ${n}`:`${n} séances de ${a} à ${b}&nbsp;min`}</em>${f&&p.id!==PROG.id?`<em class="ok">✓ Terminé le ${new Date(f.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</em>`:""}</span>${progFig(p.f)}</button>`;
     }).join("");
 }
 // Repères du programme : de la variante de la première semaine à celle de la dernière
@@ -267,7 +274,9 @@ async function progRappel(){
   showToast("Rappels activés. Pour les régler : Compte, Mon planning.");
 }
 const PROG_ACTIONS={
-  accueil:()=>show("choose"),liste:()=>openProg("liste"),fiche:()=>openProg("fiche",PROG.id),etape:progLancerEtape,
+  accueil:()=>show("choose"),libre:()=>{progMode="libre";show("choose");},
+  // Sans programme en cours, la liste est l'accueil lui-même
+  liste:()=>{if(PROG.id)openProg("liste");else{progMode="prog";show("choose");}},fiche:()=>openProg("fiche",PROG.id),etape:progLancerEtape,
   lancer:()=>progLancer(progVu),rappel:progRappel,stats:()=>openStats(),trophees:()=>openProg("trophees"),
   stop:()=>progDemander("Arrêter ce programme ?","Tes séances enregistrées restent dans l'historique. Pour le reprendre, il faudra repartir de l'étape 1.","Arrêter le programme",()=>{PROG={...PROG,id:null,fait:[],dur:[],adj:0};progSauver();show("choose");})
 };

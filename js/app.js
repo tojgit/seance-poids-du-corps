@@ -38,4 +38,6 @@ function majReprendre(){
   $("repInfo").textContent=`Étape ${idx+1}/${steps.length} · ≈ ${reste} min restantes`;
 }
 $("logo").addEventListener("click",()=>{if(document.documentElement.dataset.vue!=="choose"||!$("vHist").classList.contains("hidden")||!$("vStats").classList.contains("hidden")||!$("vPriv").classList.contains("hidden"))show("choose");});
-$("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");$("tPlan").onclick=()=>show("plan");
+$("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");
+// « Détail » suit l'onglet de l'accueil : la fiche du programme en cours, ou la séance libre
+$("tPlan").onclick=()=>document.documentElement.classList.contains("modeProg")&&PROG.id?openProg("fiche",PROG.id):show("plan");

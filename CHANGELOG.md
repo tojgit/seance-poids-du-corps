@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.0
+
+- Accueil : deux onglets bien séparés, « Programme » (étape par étape) et « Séance libre » (je choisis mon thème). Un seul des deux est affiché à la fois. Sans programme en cours, les six programmes sont directement dans l'onglet ; avec un programme en cours, l'appli s'ouvre dessus, avec un bouton qui dit quelle étape on lance.
+
 ## 1.24.0
 
 - Trophées : 21 enseignes au néon (coupes, étoiles, flammes, couronne), chacun pour une étape précise écrite sous son nom (finir un programme, faire 5, 15, 30, 50, 100 ou 200 séances, tenir des semaines d'affilée, essayer tous les thèmes…). Ils se trouvent dans « Mes stats ». Les séances déjà faites comptent, et un trophée gagné ne se perd jamais.

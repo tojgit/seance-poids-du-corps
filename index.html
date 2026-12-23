@@ -757,26 +757,31 @@ html.enCours #hTitle{min-height:0}
 .pAnn .pFig{inset:18%;width:64%;height:64%}
 .pAnn path.neuf{animation:pTrace 1s 1.2s var(--ease) both}
 @keyframes pTrace{from{stroke-dashoffset:var(--d);stroke:var(--line)}to{stroke-dashoffset:0;stroke:var(--orange)}}
-#progAccueil .lbl{margin:18px 0 12px}
-#progAccueil button,#vProg button:not(.go,.reroll){border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#progAccueil .pInvite{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px 8px 12px;border-radius:20px;background:var(--orange);color:#fff}
-.pInvite .pFig{width:52px;height:48px;flex:none}
-.pInvite span,.pVoir>span:last-child{flex:1;min-width:0}
-.pInvite b,.pVoir b{display:block;font:900 16px/1.1 var(--fd);text-transform:uppercase;letter-spacing:.01em}
-.pInvite small{display:block;font:600 13px/1.3 Figtree,sans-serif;margin-top:2px}
-.pInvite i{font:700 22px Figtree,sans-serif}
-.pCarte{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:20px;box-shadow:var(--ombre);padding:8px 12px 8px 10px}
-#progAccueil .pVoir{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0}
-.pVoir .pAnn{width:66px;flex:none}
-.pVoir small{display:block;font:500 13px/1.35 Figtree,sans-serif;color:var(--mut);margin-top:1px}
+/* 1.25.0 : l'accueil a deux onglets, un seul contenu à la fois */
+.modeBar{display:grid;grid-template-columns:1fr 1fr;margin:0 0 22px;border-bottom:2px solid var(--line)}
+.modeBar button{position:relative;border:0;background:none;color:var(--mut);text-align:left;padding:4px 0 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s}
+.modeBar b{display:block;font:900 clamp(16px,5vw,20px)/1.1 var(--fd);text-transform:uppercase;white-space:nowrap}
+.modeBar small{display:block;font:500 13.5px/1.3 Figtree,sans-serif;color:var(--mut);margin-top:4px}
+.modeBar button::after{content:"";position:absolute;left:0;right:14px;bottom:-3px;height:5px;border-radius:5px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.modeBar button[aria-pressed=true]{color:var(--txt)}.modeBar button[aria-pressed=true]::after{transform:none}
+html.modeProg #hTitle,html.modeProg #vChoose>:not(.tiroir){display:none}
+.tabs button:disabled{opacity:.35}
+#progAccueil{margin-bottom:26px}
+#progAccueil button:not(.go),#vProg button:not(.go,.reroll){border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pVoir>span:nth-child(2){flex:1;min-width:0}
+.pVoir b{display:block;font:900 20px/1.1 var(--fd);text-transform:uppercase;letter-spacing:.01em}
+.pCarte{background:var(--card);border-radius:24px;box-shadow:var(--ombre);padding:16px}.pCarte .go{margin:16px 0 0;width:100%}
+#progAccueil button.pVoir{width:100%;display:flex;align-items:center;gap:16px;padding:0}.pVoir i{font:900 22px var(--fd);color:var(--mut)}
+.pVoir .pAnn{width:92px;flex:none}
+.pVoir small{display:block;font:500 14.5px/1.35 Figtree,sans-serif;color:var(--mut);margin-top:1px}
 .pVoir b+small{color:var(--txt);font-weight:600;margin-top:3px}
-#progAccueil .pFl{flex:none;width:48px;height:48px;border-radius:50%;background:var(--orange);color:#fff;font:600 22px Figtree,sans-serif;text-align:center}
-.pInvite:active,.pFl:active,.pProg:active{transform:scale(.98)}
+#progAccueil button.pAutre{display:block;margin:10px auto 0;min-height:44px;padding:0 12px;color:var(--mut);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.pProg:active{transform:scale(.98)}
 html[data-vue="prog"] #hTitle{display:none}
 .pTitre{font:900 30px/1.15 var(--fd);font-stretch:108%;text-transform:uppercase;margin:14px 0 8px}
 .pTitre span{background:var(--mark);color:var(--onmark);padding:1px 8px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pSous{color:var(--mut);margin:0 0 20px}
-#vProg .pProg{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:center;width:100%;background:var(--card);border-radius:22px;padding:16px 10px 16px 18px;box-shadow:var(--ombre);margin-bottom:12px;transition:transform .25s var(--ease)}
+#vProg button.pProg,#progAccueil button.pProg{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:center;width:100%;background:var(--card);border-radius:22px;padding:16px 10px 16px 18px;box-shadow:var(--ombre);margin-bottom:12px;transition:transform .25s var(--ease)}
 .pProg b{display:block;font:900 20px/1.1 var(--fd);text-transform:uppercase}
 .pProg small{display:block;font:500 14.5px/1.4 Figtree,sans-serif;color:var(--mut);margin-top:5px}
 .pProg em{display:block;font:700 14.5px Figtree,sans-serif;margin-top:9px}.pProg em.ok{color:var(--ok);margin-top:3px}
@@ -908,6 +913,7 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
     </details>
     </div>
   </div></div>
+  <div id="modeBar" class="modeBar hidden" role="group" aria-label="Programme ou séance libre"><button data-m="prog"><b>Programme</b><small>Étape par étape</small></button><button data-m="libre"><b>Séance libre</b><small>Je choisis mon thème</small></button></div>
   <div id="progAccueil" class="hidden"></div>
   <h1 id="hTitle"><span class="titreMark">Poids du corps</span><small id="hSub">Choisis ta séance</small></h1>
   <button id="tTimer" class="reprendre hidden" aria-label="Reprendre la séance en cours"><span class="repIco" aria-hidden="true"></span><span class="repTxt"><b>Reprendre ta séance</b><small id="repInfo"></small></span><span class="repFl" aria-hidden="true">→</span></button>
@@ -1043,26 +1049,26 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.24.0"></script>
-<script src="js/exercices.js?v=1.24.0"></script>
-<script src="js/pilates.js?v=1.24.0"></script>
-<script src="js/themes.js?v=1.24.0"></script>
-<script src="js/animations.js?v=1.24.0"></script>
-<script src="js/etat.js?v=1.24.0"></script>
-<script src="js/choix.js?v=1.24.0"></script>
-<script src="js/app.js?v=1.24.0"></script>
-<script src="js/etirements.js?v=1.24.0"></script>
-<script src="js/fin.js?v=1.24.0"></script>
-<script src="js/compte.js?v=1.24.0"></script>
-<script src="js/historique.js?v=1.24.0"></script>
-<script src="js/statistiques.js?v=1.24.0"></script>
-<script src="js/saison.js?v=1.24.0"></script>
-<script src="js/installation.js?v=1.24.0"></script>
-<script src="js/partage.js?v=1.24.0"></script>
-<script src="js/rappels.js?v=1.24.0"></script>
-<script src="js/programmes.js?v=1.24.0"></script>
-<script src="js/trophees.js?v=1.24.0"></script>
-<script src="js/main.js?v=1.24.0"></script>
-<script src="js/surprise.js?v=1.24.0"></script>
+<script src="js/journal.js?v=1.25.0"></script>
+<script src="js/exercices.js?v=1.25.0"></script>
+<script src="js/pilates.js?v=1.25.0"></script>
+<script src="js/themes.js?v=1.25.0"></script>
+<script src="js/animations.js?v=1.25.0"></script>
+<script src="js/etat.js?v=1.25.0"></script>
+<script src="js/choix.js?v=1.25.0"></script>
+<script src="js/app.js?v=1.25.0"></script>
+<script src="js/etirements.js?v=1.25.0"></script>
+<script src="js/fin.js?v=1.25.0"></script>
+<script src="js/compte.js?v=1.25.0"></script>
+<script src="js/historique.js?v=1.25.0"></script>
+<script src="js/statistiques.js?v=1.25.0"></script>
+<script src="js/saison.js?v=1.25.0"></script>
+<script src="js/installation.js?v=1.25.0"></script>
+<script src="js/partage.js?v=1.25.0"></script>
+<script src="js/rappels.js?v=1.25.0"></script>
+<script src="js/programmes.js?v=1.25.0"></script>
+<script src="js/trophees.js?v=1.25.0"></script>
+<script src="js/main.js?v=1.25.0"></script>
+<script src="js/surprise.js?v=1.25.0"></script>
 </body>
 </html>

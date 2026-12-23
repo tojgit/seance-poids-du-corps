@@ -19,7 +19,9 @@ const avancee = page => page.evaluate(() => JSON.parse(localStorage.getItem('pdc
 test('lancer un programme, faire une étape : l\'avancée est affichée et gardée', async ({ page }) => {
   await ouvrir(page);
   const avant = await page.evaluate(() => [theme, level]);
-  await page.locator('.pInvite').click();
+  // L'accueil ouvre sur la séance libre ; l'onglet Programme montre directement les six programmes
+  await expect(page.locator('#themes')).toBeVisible();
+  await page.locator('#modeBar [data-m="prog"]').click();
   await expect(page.locator('.pProg')).toHaveCount(6);
   await page.locator('[data-id="reprise"]').click();
   await expect(page.locator('.pEt')).toHaveCount(12);
@@ -39,12 +41,30 @@ test('lancer un programme, faire une étape : l\'avancée est affichée et gard�
   await expect(page.locator('.pCarte')).toContainText('Étape 2 sur 12');
 });
 
-test('accueil : la carte du programme reste petite', async ({ page }) => {
+test('accueil : programme et séance libre ne sont jamais affichés ensemble', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await ouvrir(page);
-  expect((await page.locator('.pInvite').boundingBox()).height).toBeLessThanOrEqual(72);
   await ouvrir(page, { id: 'pilates', fait: jours(3), adj: 0, finis: [] });
-  expect((await page.locator('.pCarte').boundingBox()).height).toBeLessThanOrEqual(90);
+  // Programme en cours : l'appli s'ouvre dessus, et le bouton dit quelle étape on lance
+  await expect(page.locator('.pCarte .go')).toBeInViewport();
+  await expect(page.locator('.pCarte .go')).toHaveText('Faire l\'étape 4');
+  await expect(page.locator('#themes')).toBeHidden();
+  await expect(page.locator('#hTitle')).toBeHidden();
+  await page.locator('#tPlan').click();
+  await expect(page.locator('.pEt')).toHaveCount(16);
+  await page.locator('#tChoose').click();
+  const haut = (await page.locator('#modeBar').boundingBox()).y;
+  await page.locator('#modeBar [data-m="libre"]').click();
+  await expect(page.locator('#themes')).toBeVisible();
+  await expect(page.locator('#hTitle')).toBeVisible();
+  await expect(page.locator('.pCarte')).toBeHidden();
+  expect((await page.locator('#modeBar').boundingBox()).y).toBe(haut);
+  await page.locator('#tPlan').click();
+  await expect(page.locator('#vPlan')).toBeVisible();
+  // Séance libre en cours : les onglets laissent la place à « Reprendre »
+  await page.evaluate(() => { launch(); show('timer'); show('choose'); });
+  await expect(page.locator('#modeBar')).toBeHidden();
+  await expect(page.locator('#themes')).toBeVisible();
+  await expect(page.locator('#tTimer')).toBeVisible();
 });
 
 test('bilan : une séance très dure allège l\'étape suivante, et elle seule', async ({ page }) => {
@@ -92,8 +112,8 @@ test('dernière étape : programme terminé, puis marqué dans la liste', async 
   await page.locator('#bilanSave').click();
   await page.locator('#finSuite').getByRole('button', { name: 'La reprise' }).click();
   await expect(page.getByRole('button', { name: 'Lancer le programme' })).toBeVisible();
-  await page.locator('[data-p="liste"]').click();
-  await expect(page.locator('[data-id="cardio"]')).toContainText('Terminé le');
+  await page.locator('#vProg [data-p="liste"]').click();
+  await expect(page.locator('#progAccueil [data-id="cardio"]')).toContainText('Terminé le');
 });
 
 test('une étape en cours est reprise après une actualisation', async ({ page }) => {
@@ -120,7 +140,7 @@ test('changer ou arrêter demande une confirmation', async ({ page }) => {
   await expect(page.locator('.stopSheet')).toHaveCount(0);
   await page.getByRole('button', { name: 'Arrêter ce programme' }).click();
   await page.getByRole('button', { name: 'Arrêter le programme' }).click();
-  await expect(page.locator('.pInvite')).toBeVisible();
+  await expect(page.locator('#progAccueil .pProg')).toHaveCount(6);
   expect((await avancee(page)).id).toBeNull();
 });
 
