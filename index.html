@@ -748,6 +748,70 @@ html.enCours #hTitle{min-height:0}
 .rapNote:empty{display:none}
 .rapTest{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:13px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--txt);font:700 15px Figtree,sans-serif;cursor:pointer}
 .rapTest:disabled{opacity:.5}
+/* 1.21.0 : programmes */
+.pFig line{stroke:currentColor;stroke-width:6;stroke-linecap:round}.pFig .bk{opacity:.38}.pFig circle{fill:currentColor}
+.pAnn{position:relative;display:block;aspect-ratio:1;width:100%}
+.pAnn>svg{position:absolute;inset:0;width:100%;height:100%}
+.pAnn path{fill:none;stroke:var(--line);stroke-width:9;stroke-linecap:round}.pAnn path.f{stroke:var(--orange)}.pAnn>svg>circle{fill:currentColor}
+.pAnn .pFig{inset:18%;width:64%;height:64%}
+.pAnn path.neuf{animation:pTrace 1s 1.2s var(--ease) both}
+@keyframes pTrace{from{stroke-dashoffset:var(--d);stroke:var(--line)}to{stroke-dashoffset:0;stroke:var(--orange)}}
+#progAccueil .lbl{margin:18px 0 12px}
+#progAccueil button,#vProg button:not(.go,.reroll){border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#progAccueil .pInvite{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px 8px 12px;border-radius:20px;background:var(--orange);color:#fff}
+.pInvite .pFig{width:52px;height:48px;flex:none}
+.pInvite span,.pVoir>span:last-child{flex:1;min-width:0}
+.pInvite b,.pVoir b{display:block;font:900 16px/1.1 var(--fd);text-transform:uppercase;letter-spacing:.01em}
+.pInvite small{display:block;font:600 13px/1.3 Figtree,sans-serif;margin-top:2px}
+.pInvite i{font:700 22px Figtree,sans-serif}
+.pCarte{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:20px;box-shadow:var(--ombre);padding:8px 12px 8px 10px}
+#progAccueil .pVoir{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0}
+.pVoir .pAnn{width:66px;flex:none}
+.pVoir small{display:block;font:500 13px/1.35 Figtree,sans-serif;color:var(--mut);margin-top:1px}
+.pVoir b+small{color:var(--txt);font-weight:600;margin-top:3px}
+#progAccueil .pFl{flex:none;width:48px;height:48px;border-radius:50%;background:var(--orange);color:#fff;font:600 22px Figtree,sans-serif;text-align:center}
+.pInvite:active,.pFl:active,.pProg:active{transform:scale(.98)}
+html[data-vue="prog"] #hTitle{display:none}
+.pTitre{font:900 30px/1.15 var(--fd);font-stretch:108%;text-transform:uppercase;margin:14px 0 8px}
+.pTitre span{background:var(--mark);color:var(--onmark);padding:1px 8px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pSous{color:var(--mut);margin:0 0 20px}
+#vProg .pProg{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:center;width:100%;background:var(--card);border-radius:22px;padding:16px 10px 16px 18px;box-shadow:var(--ombre);margin-bottom:12px;transition:transform .25s var(--ease)}
+.pProg b{display:block;font:900 20px/1.1 var(--fd);text-transform:uppercase}
+.pProg small{display:block;font:500 14.5px/1.4 Figtree,sans-serif;color:var(--mut);margin-top:5px}
+.pProg em{display:block;font:700 14.5px Figtree,sans-serif;margin-top:9px}.pProg em.ok{color:var(--ok);margin-top:3px}
+.pHero{width:min(56%,210px);margin:4px auto 16px}
+.pNow{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:16px;box-shadow:var(--ombre);margin-bottom:10px}
+.pNow h3{font:900 19px/1.15 var(--fd);text-transform:uppercase;margin:0 0 6px}
+.pNow p{color:var(--mut);font-size:14.5px;line-height:1.45;margin:0 0 8px}.pNow .go{margin-top:12px}
+p.pAdj{color:var(--txt);font-weight:700}
+.pRap{display:flex;align-items:center;gap:12px;background:var(--seg);border-radius:20px;padding:12px 14px 12px 16px;font-size:14.5px}
+.pRap span{flex:1}.pRap b{display:block}
+#vProg .pRap button{background:var(--ink);color:var(--onink);border-radius:99px;padding:0 16px;min-height:44px;font-weight:700}
+.pChif{display:grid;grid-template-columns:repeat(3,1fr);border-block:1.5px solid var(--line);padding:13px 0}
+.pChif div+div{border-left:1.5px solid var(--line);padding-left:14px}
+.pChif b{display:block;font:900 clamp(19px,6vw,25px)/1.1 var(--fd);white-space:nowrap}.pChif span{font-size:13px;color:var(--mut)}
+.pH3{font:900 16px var(--fd);text-transform:uppercase;margin:28px 0 12px}
+.pHaut{display:flex;gap:14px}.pHaut.dense{gap:8px}.pHaut>div{flex:1;min-width:0}
+.pHaut span{display:flex;align-items:flex-end;gap:3px;height:84px}
+.pHaut i{flex:1;border-radius:5px;background:var(--line)}.pHaut i.f{background:var(--orange)}.pHaut i.c{background:var(--ink)}
+.pHaut small{display:block;font-size:13px;color:var(--mut);margin-top:6px;white-space:nowrap}
+.pCap{font-size:13.5px;color:var(--mut);margin:4px 0 0}
+.pSem{font:800 14px var(--fd);margin:20px 0 2px}
+.pEt{border-bottom:1px solid var(--line)}
+#vProg .pEt button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 0}
+.pEt i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--fd);border:2px solid var(--line)}
+.pEt.ok i{background:var(--orange);border-color:var(--orange);color:#fff}
+.pEt span{flex:1}.pEt b{display:block;font-weight:700}.pEt small{font-size:13.5px;color:var(--mut)}
+.pEt em{font-style:normal;color:var(--mut);transition:transform .25s}.pEt [aria-expanded=true] em{transform:rotate(90deg)}
+.pEt p{margin:0;padding:0 0 14px 48px;font-size:14.5px;line-height:1.45;color:var(--mut)}
+#vProg .pStop{display:block;margin:24px auto 0;min-height:44px;color:var(--mut);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.pBas{position:sticky;bottom:0;padding:14px 0 12px;margin-top:20px;background:linear-gradient(transparent,var(--bg) 30%)}
+.done .finProg{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;text-align:left;margin:14px 0}
+.finProg.hidden{display:none!important}
+.done .finProg b{display:block;font:900 18px/1.1 var(--fd);text-transform:uppercase;margin:0 0 5px}
+.finProg p{margin:0;font-size:14.5px;line-height:1.4;color:var(--mut)}.finProg p.pAdj{margin-top:6px;color:var(--txt)}
+.finProg .reroll{grid-column:1/-1;margin:0;width:100%}
+@media (prefers-reduced-motion:reduce){.pAnn path.neuf{animation:none}}
 </style>
 </head>
 <body>
@@ -797,6 +861,7 @@ html.enCours #hTitle{min-height:0}
     </details>
     </div>
   </div></div>
+  <div id="progAccueil" class="hidden"></div>
   <h1 id="hTitle"><span class="titreMark">Poids du corps</span><small id="hSub">Choisis ta séance</small></h1>
   <button id="tTimer" class="reprendre hidden" aria-label="Reprendre la séance en cours"><span class="repIco" aria-hidden="true"></span><span class="repTxt"><b>Reprendre ta séance</b><small id="repInfo"></small></span><span class="repFl" aria-hidden="true">→</span></button>
 
@@ -864,6 +929,7 @@ html.enCours #hTitle{min-height:0}
       <div class="finTete"><div class="finAnneau" aria-hidden="true"><svg viewBox="0 0 96 96"><circle class="f" cx="48" cy="48" r="40"/><circle class="a" cx="48" cy="48" r="40"/></svg><svg class="finNeon" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40"/><circle cx="48" cy="48" r="40"/><circle cx="48" cy="48" r="40"/><circle cx="48" cy="48" r="40"/></svg><b>✓</b></div>
         <div><b id="doneTitre">Séance terminée</b><span class="finTheme" id="finTheme"></span></div></div>
       <div class="finChiffres" id="finChiffres"></div>
+      <div class="finCarte finProg hidden" id="finProg"></div>
       <p class="finEau"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg>Bois un verre d'eau, tu l'as bien mérité.</p>
       <button class="etirBtn hidden" id="etirBtn"><i class="etirIco" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="9" r="3.6" fill="#fff" stroke="none"/><path d="M18 14 Q21 20 20 26 L14 36 M20 26 L26 36 M18 15 Q24 4 31 9 M19 17 L12 22"/></svg></i><span class="etirTxt"><b id="etirBtnTitre">Encore un peu d'étirements ?</b><small>Choisis la zone et le nombre, 1 à 3 min</small></span><span class="etirFl" aria-hidden="true">›</span></button>
       <div class="bilan finCarte" id="bilan">
@@ -881,6 +947,8 @@ html.enCours #hTitle{min-height:0}
   </section>
 
   <section id="vPlan" class="hidden"></section>
+
+  <section id="vProg" class="hidden"></section>
 
   <section id="vStats" class="hidden">
     <button class="reroll" id="statsBack">← Retour à l'historique</button>
@@ -926,24 +994,25 @@ html.enCours #hTitle{min-height:0}
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.20.4"></script>
-<script src="js/exercices.js?v=1.20.4"></script>
-<script src="js/pilates.js?v=1.20.4"></script>
-<script src="js/themes.js?v=1.20.4"></script>
-<script src="js/animations.js?v=1.20.4"></script>
-<script src="js/etat.js?v=1.20.4"></script>
-<script src="js/choix.js?v=1.20.4"></script>
-<script src="js/app.js?v=1.20.4"></script>
-<script src="js/etirements.js?v=1.20.4"></script>
-<script src="js/fin.js?v=1.20.4"></script>
-<script src="js/compte.js?v=1.20.4"></script>
-<script src="js/historique.js?v=1.20.4"></script>
-<script src="js/statistiques.js?v=1.20.4"></script>
-<script src="js/saison.js?v=1.20.4"></script>
-<script src="js/installation.js?v=1.20.4"></script>
-<script src="js/partage.js?v=1.20.4"></script>
-<script src="js/rappels.js?v=1.20.4"></script>
-<script src="js/main.js?v=1.20.4"></script>
-<script src="js/surprise.js?v=1.20.4"></script>
+<script src="js/journal.js?v=1.21.0"></script>
+<script src="js/exercices.js?v=1.21.0"></script>
+<script src="js/pilates.js?v=1.21.0"></script>
+<script src="js/themes.js?v=1.21.0"></script>
+<script src="js/animations.js?v=1.21.0"></script>
+<script src="js/etat.js?v=1.21.0"></script>
+<script src="js/choix.js?v=1.21.0"></script>
+<script src="js/app.js?v=1.21.0"></script>
+<script src="js/etirements.js?v=1.21.0"></script>
+<script src="js/fin.js?v=1.21.0"></script>
+<script src="js/compte.js?v=1.21.0"></script>
+<script src="js/historique.js?v=1.21.0"></script>
+<script src="js/statistiques.js?v=1.21.0"></script>
+<script src="js/saison.js?v=1.21.0"></script>
+<script src="js/installation.js?v=1.21.0"></script>
+<script src="js/partage.js?v=1.21.0"></script>
+<script src="js/rappels.js?v=1.21.0"></script>
+<script src="js/programmes.js?v=1.21.0"></script>
+<script src="js/main.js?v=1.21.0"></script>
+<script src="js/surprise.js?v=1.21.0"></script>
 </body>
 </html>

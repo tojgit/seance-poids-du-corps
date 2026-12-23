@@ -7,7 +7,7 @@ function montrerEtape2(anim){
   setTimeout(()=>{try{e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}catch(x){}},anim?260:0);
 }
 function choose(){
-  bindAcc();
+  bindAcc();progAccueil();
   cloudSave();
   // Thème en deux touches : 1re touche = choix, 2e touche sur le thème choisi = la carte s'ouvre en deux
   // avec une flèche, et l'étape 2 (matériel, niveau, résumé, lancement) apparaît.
@@ -54,12 +54,16 @@ $("rerollBtn").onclick=()=>{
 };
 $("goBtn").onclick=()=>{launch();show("timer");};
 function launch(){
-  pause();etirRaz();lancee=true;cur=pending;steps=build(cur,level);TOTAL=totalOf(steps);
+  try{const nc=JSON.stringify({t:theme,l:level,e:eq});if(nc!==localStorage.getItem("pdc-choice")){localStorage.setItem("pdc-choice",nc);touch("choice");}}catch(e){logErr("stockage",e)}
+  lancerSeance(pending,theme,level);
+}
+// Démarre une séance déjà tirée : séance libre (launch) ou étape d'un programme (programmes.js)
+function lancerSeance(d,th,lv){
+  pause();etirRaz();lancee=true;cur=d;curTheme=th;curLevel=lv;steps=build(cur,lv);TOTAL=totalOf(steps);
   recent=new Set(cur.circuit);
-  try{const nc=JSON.stringify({t:theme,l:level,e:eq});if(nc!==localStorage.getItem("pdc-choice")){localStorage.setItem("pdc-choice",nc);touch("choice");}localStorage.setItem("pdc-last",JSON.stringify(cur.circuit))}catch(e){logErr("stockage",e)}
+  try{localStorage.setItem("pdc-last",JSON.stringify(cur.circuit))}catch(e){logErr("stockage",e)}
   pending=draw(theme,eq,recent);
   ensureAudio();
-  curTheme=theme;curLevel=level;
   reset();header();plan(cur);
 }
 

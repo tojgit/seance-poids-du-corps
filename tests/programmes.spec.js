@@ -1,0 +1,135 @@
+const { test, expect } = require('@playwright/test');
+const { FAKE_MODULE } = require('./fake-supabase');
+
+const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const jours = n => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString());
+
+test.beforeEach(async ({ page }) => {
+  await page.route(SUPA, route => route.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+});
+// Ouvre l'appli avec une avancée déjà enregistrée
+async function ouvrir(page, prog, autres = {}) {
+  await page.goto('/');
+  await page.evaluate(l => Object.entries(l).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))), { ...(prog ? { 'pdc-prog': prog } : {}), ...autres });
+  await page.reload();
+}
+const avancee = page => page.evaluate(() => JSON.parse(localStorage.getItem('pdc-prog') || 'null'));
+
+test('lancer un programme, faire une étape : l\'avancée est affichée et gardée', async ({ page }) => {
+  await ouvrir(page);
+  const avant = await page.evaluate(() => [theme, level]);
+  await page.locator('.pInvite').click();
+  await expect(page.locator('.pProg')).toHaveCount(6);
+  await page.locator('[data-id="reprise"]').click();
+  await expect(page.locator('.pEt')).toHaveCount(12);
+  await page.getByRole('button', { name: 'Lancer le programme' }).click();
+  const prevus = await page.evaluate(() => progProchaine().d.circuit);
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await expect(page.locator('#vTimer')).toBeVisible();
+  await expect(page.locator('#hTitle')).toContainText('La reprise');
+  await expect(page.locator('#hSub')).toContainText('Étape 1 sur 12');
+  // La séance contient les exercices annoncés, au rythme de l'étape, sans toucher au choix des séances libres
+  expect(await page.evaluate(() => cur.circuit)).toEqual(prevus);
+  expect(await page.evaluate(() => steps.filter(s => s.type === 'work').map(s => s.round).pop())).toBe(2);
+  expect(await page.evaluate(() => [theme, level])).toEqual(avant);
+  await page.evaluate(() => finish());
+  await expect(page.locator('#finProg')).toContainText('Étape 1 faite, encore 11 séances');
+  await page.reload();
+  await expect(page.locator('.pCarte')).toContainText('Étape 2 sur 12');
+});
+
+test('accueil : la carte du programme reste petite', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await ouvrir(page);
+  expect((await page.locator('.pInvite').boundingBox()).height).toBeLessThanOrEqual(72);
+  await ouvrir(page, { id: 'pilates', fait: jours(3), adj: 0, finis: [] });
+  expect((await page.locator('.pCarte').boundingBox()).height).toBeLessThanOrEqual(90);
+});
+
+test('bilan : une séance très dure allège l\'étape suivante, et elle seule', async ({ page }) => {
+  await ouvrir(page, { id: 'haut', fait: jours(6), adj: 0, finis: [] });
+  await page.evaluate(() => { progLancerEtape(); finish(); progRessenti(5, 1); });
+  await expect(page.locator('#finProg')).toContainText('un cran plus légère');
+  expect(await page.evaluate(() => [progProchaine().n, progEtapes(progDe('haut'))[7].n])).toEqual([0, 1]);
+  await page.evaluate(() => { progLancerEtape(); finish(); });
+  expect(await page.evaluate(() => progProchaine().n)).toBe(1);
+});
+
+test('bilan : le curseur d\'effort de l\'écran de fin règle l\'étape suivante', async ({ page }) => {
+  await ouvrir(page, { id: 'haut', fait: jours(6), adj: 0, finis: [] });
+  await page.evaluate(() => { progLancerEtape(); finish(); });
+  await page.locator('#gEff').evaluate(e => { e.value = 1; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#bilanSave').click();
+  await expect(page.locator('#finProg')).toContainText("montera d'un cran");
+  expect((await avancee(page)).adj).toBe(1);
+});
+
+test('une étape n\'est validée qu\'une fois, et pas si la séance est arrêtée trop tôt', async ({ page }) => {
+  await ouvrir(page, { id: 'ventre', fait: jours(2), adj: 0, finis: [] });
+  await page.evaluate(() => { progLancerEtape(); terminerTot(TOTAL * .4); });
+  await expect(page.locator('#finProg')).toContainText("n'est pas validée");
+  expect((await avancee(page)).fait).toHaveLength(2);
+  await page.evaluate(() => { progLancerEtape(); terminerTot(TOTAL * .8); });
+  expect((await avancee(page)).fait).toHaveLength(3);
+  await page.evaluate(() => { reset(); finish(); });
+  expect((await avancee(page)).fait).toHaveLength(3);
+});
+
+test('une séance libre ne fait pas avancer le programme', async ({ page }) => {
+  await ouvrir(page, { id: 'ventre', fait: jours(2), adj: 0, finis: [] });
+  await page.evaluate(() => { launch(); show('timer'); finish(); });
+  await expect(page.locator('#finProg')).toBeHidden();
+  expect((await avancee(page)).fait).toHaveLength(2);
+});
+
+test('dernière étape : programme terminé, puis marqué dans la liste', async ({ page }) => {
+  await ouvrir(page, { id: 'cardio', fait: jours(11), adj: 0, finis: [] });
+  await page.evaluate(() => { progLancerEtape(); finish(); });
+  await expect(page.locator('#finProg')).toContainText('Programme terminé');
+  await page.locator('#finProg').getByRole('button', { name: 'La reprise' }).click();
+  await expect(page.getByRole('button', { name: 'Lancer le programme' })).toBeVisible();
+  await page.locator('[data-p="liste"]').click();
+  await expect(page.locator('[data-id="cardio"]')).toContainText('Terminé le');
+});
+
+test('une étape en cours est reprise après une actualisation', async ({ page }) => {
+  await ouvrir(page, { id: 'pilates', fait: jours(4), adj: 0, finis: [] });
+  await page.evaluate(() => { progLancerEtape(); go(8); });
+  await page.reload();
+  await expect(page.locator('#hSub')).toContainText('Étape 5 sur 16');
+  expect(await page.evaluate(() => steps.find(s => s.type === 'flow').dur)).toBe(50);
+  await page.evaluate(() => finish());
+  expect((await avancee(page)).fait).toHaveLength(5);
+});
+
+test('changer ou arrêter demande une confirmation', async ({ page }) => {
+  await ouvrir(page, { id: 'bas', fait: jours(3), adj: 0, finis: [] });
+  await page.evaluate(() => openProg('fiche', 'haut'));
+  await page.getByRole('button', { name: 'Lancer le programme' }).click();
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  expect((await avancee(page)).id).toBe('bas');
+  await expect(page.locator('.stopSheet')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Lancer le programme' }).click();
+  await page.getByRole('button', { name: 'Changer de programme' }).click();
+  await expect(page.locator('.pNow')).toContainText('Étape 1');
+  expect((await avancee(page)).id).toBe('haut');
+  await expect(page.locator('.stopSheet')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Arrêter ce programme' }).click();
+  await page.getByRole('button', { name: 'Arrêter le programme' }).click();
+  await expect(page.locator('.pInvite')).toBeVisible();
+  expect((await avancee(page)).id).toBeNull();
+});
+
+test('compte : l\'avancée la plus récente l\'emporte, dans les deux sens', async ({ page }) => {
+  const u = { id: 'user-a', email: 'a@test.fr' };
+  const base = (data) => JSON.stringify({ session: { user: u }, profiles: [{ user_id: u.id, data }], seances: [] });
+  const loin = { id: 'haut', fait: jours(5), adj: 0, finis: [] };
+  // Le compte est plus récent
+  await ouvrir(page, { id: 'bas', fait: jours(1), adj: 0, finis: [] }, { 'pdc-owner': u.id, 'pdc-acc': '1', 'pdc-ts': { prog: '2026-12-01T00:00:00.000Z' }, 'fake-sb': base({ prog: loin, ts: { prog: '2026-12-05T00:00:00.000Z' } }) });
+  await expect(page.locator('.pCarte')).toContainText('Étape 6 sur 18');
+  // Un compte où aucun programme n'a été lancé n'efface pas celui du téléphone
+  await ouvrir(page, { id: 'bas', fait: jours(1), adj: 0, finis: [] }, { 'pdc-ts': { prog: '2026-12-06T00:00:00.000Z' }, 'fake-sb': base({ prog: { id: null, fait: [], adj: 0, finis: [] }, ts: {} }) });
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('fake-sb')).profiles[0].data.prog.id)).toBe('bas');
+  await expect(page.locator('.pCarte')).toContainText('Étape 2 sur 12');
+});

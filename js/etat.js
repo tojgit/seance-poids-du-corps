@@ -20,12 +20,12 @@ const zoneOf=k=>ZONE_OF[k]||(typeof PILATES_ZONES!=="undefined"&&PILATES_ZONES[k
 let cur=draw(theme,eq,recent),pending=cur;
 let steps=build(cur,level),TOTAL=totalOf(steps);
 const LOAD_Q={doux:.25,normal:.4,intense:.9};
-function loadOf(k){
+function loadOf(k,lv=level){
   const e=EX[k];if(!e||!e.eq||!MAT_DEF[e.eq])return "";
   let list=(MAT[e.eq]||[]).slice();
   if(!list.length)return "";
   if(e.eq!=="band")list.sort((a,b)=>a-b);
-  const q=LOAD_Q[level]??.4;
+  const q=LOAD_Q[lv]??.4;
   const v=list[Math.min(list.length-1,Math.floor(q*list.length))];
   return e.eq==="band"?"élastique "+v:v+" kg";
 }
@@ -45,6 +45,8 @@ function nextLabel(i){
 let curTheme=theme,curLevel=level;
 function header(){
   if(bonus){etirEntete();return;}
+  const pr=cur&&cur.prog&&progDe(cur.prog.id);
+  if(pr){$("hTitle").firstChild.textContent=pr.nom;$("hSub").textContent=`Étape ${cur.prog.i+1} sur ${progEtapes(pr).length} · ${THEMES[curTheme].name} · ≈ ${Math.round(TOTAL/60)} min`;return;}
   $("hTitle").firstChild.textContent=THEMES[curTheme].name+" · "+LEVELS[curLevel].name;
   $("hSub").textContent="≈ "+Math.round(TOTAL/60)+" min";
 }
@@ -53,7 +55,7 @@ function selHeader(){
   $("hSub").textContent="≈ "+Math.round(totalOf(build(pending,level))/60)+" min";
 }
 function render(){
-  const s=steps[idx],e=EX[s.ex],L=LEVELS[level];
+  const s=steps[idx],e=EX[s.ex],L=regleDe(cur,curLevel);
   sauverEnCours();
   // Étape reprise après la moitié (séance retrouvée) : le côté a déjà été changé
   sideDone=aCotes(s)&&left<s.dur/2-.5;pauseCote=0;clearTimeout(flashT);$("sub").classList.remove("flash");$("ring").classList.remove("pauseCote");
@@ -64,7 +66,7 @@ function render(){
   const avec=e.eq?" · avec "+EQUIP[e.eq].toLowerCase():"";
   const sides=e.sides&&!isRest?" · ↔ change de côté à mi-temps":"";
   const souffleTxt=souffleActif()&&e.souffle&&!isRest?"Souffle : "+e.souffle:"";
-  $("sub").textContent=souffleTxt?souffleTxt+sides:isRest?"Prochain : "+e.name+avec+(e.sides?" · 2 côtés":""):s.type==="flow"?"Respire lentement, sans forcer"+sides:(s.type==="work"?(e.eq?"Avec "+EQUIP[e.eq].toLowerCase()+(loadOf(s.ex)?" · charge conseillée : "+loadOf(s.ex):" · choisis une charge pour 10-15 rép propres"):"Enchaîne les répétitions proprement"):s.type==="warm"?"Rythme modéré, on chauffe"+avec:"Relâche et respire")+(s.type==="work"||s.type==="warm"||s.type==="stretch"?sides:"");
+  $("sub").textContent=souffleTxt?souffleTxt+sides:isRest?"Prochain : "+e.name+avec+(e.sides?" · 2 côtés":""):s.type==="flow"?"Respire lentement, sans forcer"+sides:(s.type==="work"?(e.eq?"Avec "+EQUIP[e.eq].toLowerCase()+(loadOf(s.ex,curLevel)?" · charge conseillée : "+loadOf(s.ex,curLevel):" · choisis une charge pour 10-15 rép propres"):"Enchaîne les répétitions proprement"):s.type==="warm"?"Rythme modéré, on chauffe"+avec:"Relâche et respire")+(s.type==="work"||s.type==="warm"||s.type==="stretch"?sides:"");
   $("howTitle").textContent=isRest?"Prochain mouvement : "+e.name:"Le mouvement";
   $("desc").textContent=e.desc;
   $("sheetName").textContent=e.name;
@@ -285,6 +287,7 @@ function finish(){
   beep(990,.5,.3);vib([300,100,300,100,500]);setTimeout(()=>playVoice("_done","Séance terminée, bravo"),700);
   closeSheet();$("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");
   pendingSess={theme:curTheme,level:curLevel,dur:TOTAL,ex:cur.circuit.map(k=>EX[k].name),keys:cur.circuit.slice()};
+  progValider(1);progFinRendre();
   $("doneTitre").textContent="Séance terminée";$("stopBtn").classList.add("hidden");effacerEnCours();
   $("etirBtn").classList.remove("hidden");
   bilanReset();
@@ -317,6 +320,7 @@ function terminerTot(fait){
   const keys=cur.circuit.filter(k=>vus.has(k));
   pause();finished=true;closeSheet();effacerEnCours();
   $("nextCard").classList.add("hidden");$("doneBox").classList.remove("hidden");$("stopBtn").classList.add("hidden");
+  progValider(TOTAL?fait/TOTAL:0);progFinRendre();
   $("doneTitre").textContent="Séance arrêtée";$("etirBtn").classList.add("hidden");
   pendingSess={theme:curTheme,level:curLevel,dur:Math.round(fait),ex:keys.map(k=>EX[k].name),keys};
   bilanReset();

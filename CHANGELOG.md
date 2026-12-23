@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.21.0
+
+- Programmes : six suites de séances déjà choisies (La reprise, Ventre solide, Bras et dos, Jambes fortes, Du souffle, Pilates pas à pas), de 12 à 18 séances. On lance un programme en une touche, chaque séance est une étape, et l'anneau du logo se referme au fil des séances.
+- L'effort monte au fil des semaines, avec cinq paliers. Le bilan règle l'étape suivante : « Très dur » ou une gêne forte l'allège, « Très facile » la renforce.
+- On avance quand une séance est faite, sans date à tenir. Une séance arrêtée avant les trois quarts ne valide pas l'étape. Les séances libres restent possibles à côté.
+- L'avancée est gardée sur le téléphone et suit le compte.
+
 ## 1.20.4
 
 - Compte : « Mes rappels » a sa propre rubrique, « Mon planning », juste sous le compte. « Mes réglages » ne contient plus que Mon matériel et Exercices à exclure, l'un sous l'autre.

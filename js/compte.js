@@ -6,7 +6,7 @@ async function getSB(){
   if(!sb){const m=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");sb=m.createClient(SB_URL,SB_KEY);}
   return sb;
 }
-function snapshot(){return {mat:MAT,excl:[...EXCL],eq,theme,level,ts:{...TS}};}
+function snapshot(){return {mat:MAT,excl:[...EXCL],eq,theme,level,prog:PROG,ts:{...TS}};}
 function cloudSave(){
   if(!sbUser||applying)return;
   clearTimeout(syncT);
@@ -30,6 +30,8 @@ function applyData(d){
       TS.choice=rts.choice||TS.choice||"";
       try{localStorage.setItem("pdc-choice",JSON.stringify({t:theme,l:level,e:eq}))}catch(e){logErr("stockage",e)}
     }
+    // Un programme sans horodatage n'a jamais été lancé : il n'efface pas celui commencé sans compte
+    if(rts.prog&&newer("prog")&&d.prog&&typeof d.prog==="object"){TS.prog=rts.prog||TS.prog||"";progAppliquer(d.prog);}
     try{localStorage.setItem("pdc-ts",JSON.stringify(TS))}catch(e){logErr("stockage",e)}
     pending=draw(theme,eq,recent);
   }finally{applying=false;}
@@ -39,8 +41,8 @@ function claimLocal(uid){
   let owner=null;try{owner=localStorage.getItem("pdc-owner")}catch(e){logErr("stockage",e)}
   if(owner===uid)return;
   if(owner){
-    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl");localStorage.removeItem("pdc-ts");localStorage.removeItem("pdc-synced")}catch(e){logErr("stockage",e)}
-    MAT={};EXCL=new Set();TS={};
+    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl");localStorage.removeItem("pdc-ts");localStorage.removeItem("pdc-synced");localStorage.removeItem("pdc-prog")}catch(e){logErr("stockage",e)}
+    MAT={};EXCL=new Set();TS={};PROG=progLire(null);
   }
   try{localStorage.setItem("pdc-owner",uid)}catch(e){logErr("stockage",e)}
 }
@@ -125,7 +127,7 @@ function accBlock(){
 }
 const ACC_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
 function openPriv(){
-  ["vChoose","vTimer","vPlan","vStats","vHist"].forEach(id=>$(id).classList.add("hidden"));
+  ["vChoose","vTimer","vPlan","vStats","vHist","vProg"].forEach(id=>$(id).classList.add("hidden"));
   $("vPriv").classList.remove("hidden");renderPriv();window.scrollTo(0,0);
 }
 function getUI(){try{return localStorage.getItem("pdc-ui")||"auto"}catch(e){return "auto"}}

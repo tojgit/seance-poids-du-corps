@@ -1,14 +1,14 @@
 // Navigation (détail, plan, accueil) — découpé depuis index.html (ordre de chargement : voir index.html)
 function plan(src=cur){
-  const L=LEVELS[level],cl=src.circuit,st=build(src,level);
+  const lv=src.prog?curLevel:level,L=regleDe(src,lv),cl=src.circuit,st=build(src,lv);
   const blk=(title,sub,rows)=>`<div class="blk"><h2>${title}<small>${sub}</small></h2>${rows}</div>`;
   const row=(k,t,c,i)=>`<div class="row" data-i="${i}"><i class="dot" style="background:var(${c})"></i><div><b>${EX[k].name}${tagOf(k)}${EX[k].sides?'<span class="tag" style="color:var(--mut);border-color:var(--line)">2 côtés</span>':""}</b><span>${EX[k].desc}</span></div><div class="t">${t}</div></div>`;
   const fi=(k,type)=>st.findIndex(s=>s.ex===k&&s.type===type);
   let h=blk("1 · Échauffement",src.warm.length+" min",src.warm.map(k=>row(k,"1 min","--warm",fi(k,"warm"))).join(""));
   const tip=L.rec==="easy"?"Niveau doux : prends la variante « plus facile » sans hésiter, l'objectif est de bouger proprement.":L.rec==="hard"?"Niveau intense : vise la variante « plus dur » dès que tu peux, et garde une technique propre jusqu'au bout.":"Fais un maximum de répétitions propres. Note ton nombre au tour 1 et essaie de le tenir ensuite.";
   if(src.flow){
-    const F=FLOW[level];
-    const hold=(src.holds&&src.holds[level])||F.hold;
+    const F=FLOW[lv];
+    const hold=src.tenue||(src.holds&&src.holds[lv])||F.hold;
     const noteFlow=src.souffle
       ?`<p class="note"><b>Le Pilates, c'est d'abord le souffle.</b> Respiration latérale : inspire par le nez en ouvrant les côtes sur les côtés et dans le dos, expire par la bouche en rentrant le nombril. En général, on inspire pour préparer et on expire pendant l'effort. Ne bloque jamais ta respiration. Mouvements lents, précis et contrôlés : la qualité compte plus que le nombre. La voix te rappelle le rythme de chaque exercice. <a href="https://tiroirdeshabitudes.com/carnet/respiration-pilates/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">En savoir plus sur la respiration ›</a></p>`
       :`<p class="note">Respire lentement et profondément. Cherche une tension agréable, jamais une douleur. Sur les positions « 2 côtés », un signal te dit quand changer.</p>`;
@@ -22,12 +22,12 @@ function plan(src=cur){
 }
 function show(v){
   document.documentElement.dataset.vue=v;
-  closeSheet();$("vHist").classList.add("hidden");$("vStats").classList.add("hidden");$("vPriv").classList.add("hidden");
+  closeSheet();$("vHist").classList.add("hidden");$("vStats").classList.add("hidden");$("vPriv").classList.add("hidden");$("vProg").classList.add("hidden");
   ["Choose","Timer","Plan"].forEach(n=>{$("v"+n).classList.toggle("hidden",v!==n.toLowerCase());$("t"+n).classList.toggle("on",v===n.toLowerCase());});
   if(v==="choose")choose();
   if(v==="plan"){plan(pending);selHeader();}
   if(v==="timer"){header();lancee=true;}
-  majReprendre();
+  majReprendre();progAccueil();
   window.scrollTo(0,0);
 }
 function majReprendre(){
