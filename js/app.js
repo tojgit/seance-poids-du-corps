@@ -30,6 +30,15 @@ function show(v){
   majReprendre();progAccueil();
   window.scrollTo(0,0);
 }
+// Historique, stats et confidentialité : une page à part entière, sans rien de l'accueil au-dessus (Compte, onglets, programme)
+function pageEntiere(id,vue){
+  ["vChoose","vTimer","vPlan","vHist","vStats","vPriv","vProg"].forEach(v=>$(v).classList.toggle("hidden",v!==id));
+  ["tChoose","tPlan"].forEach(t=>$(t).classList.remove("on"));
+  const v=$("volet"),d=v.firstElementChild;
+  if(v.dataset.ouvert==="1"){[v,d].forEach(e=>e.style.transition="none");voletCompte(false);void v.offsetHeight;[v,d].forEach(e=>e.style.transition="");}
+  document.documentElement.dataset.vue=vue;
+  majReprendre();progAccueil();
+}
 function majReprendre(){
   const v=document.documentElement.dataset.vue,on=lancee&&!finished&&(v==="choose"||v==="plan");
   $("tTimer").classList.toggle("hidden",!on);document.documentElement.classList.toggle("enCours",on);

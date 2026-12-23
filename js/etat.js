@@ -44,6 +44,7 @@ function nextLabel(i){
 }
 let curTheme=theme,curLevel=level;
 function header(){
+  $("souffleOpt").classList.toggle("hidden",!(THEMES[curTheme]&&THEMES[curTheme].souffle));
   if(bonus){etirEntete();return;}
   const pr=cur&&cur.prog&&progDe(cur.prog.id);
   if(pr){$("hTitle").firstChild.textContent=pr.nom;$("hSub").textContent=`Étape ${cur.prog.i+1} sur ${progEtapes(pr).length} · ${THEMES[curTheme].name} · ≈ ${Math.round(TOTAL/60)} min`;return;}

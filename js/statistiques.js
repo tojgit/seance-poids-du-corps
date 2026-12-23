@@ -153,9 +153,7 @@ function voletRecords(list){
 $("stPeriod").onchange=ev=>{ST.period=+ev.target.value;renderStats();};
 $("stTheme").onchange=ev=>{ST.theme=ev.target.value;renderStats();};
 function openStats(){
-  ["vChoose","vTimer","vPlan","vHist","vProg"].forEach(id=>$(id).classList.add("hidden"));
-  document.documentElement.dataset.vue="stats";
-  $("vStats").classList.remove("hidden");renderStats();tropheesLien();window.scrollTo(0,0);
+  pageEntiere("vStats","stats");renderStats();tropheesLien();window.scrollTo(0,0);
 }
 $("statsBtn").onclick=openStats;
 $("histStats").onclick=openStats;

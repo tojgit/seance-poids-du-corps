@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.31.0
+
+- Séance : bips, vibration et voix deviennent des boutons à icône, allumés ou barrés, réunis dans un seul bloc avec le choix de la voix. « Souffle » n'apparaît que pour les séances qui s'en servent (Pilates).
+- Historique, « Mes stats » et « Compte et confidentialité » s'ouvrent en page entière depuis l'onglet Programme aussi : avant, ils apparaissaient sous la liste des programmes.
+
 ## 1.30.0
 
 - La touche « retour » du téléphone remonte d'un écran (fenêtre, fiche, stats, compte…) au lieu de fermer l'appli. Elle ne quitte l'appli que depuis l'accueil. Pendant une séance, elle la met en pause et ramène à l'accueil, où « Reprendre » l'attend.
