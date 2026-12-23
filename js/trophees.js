@@ -52,7 +52,7 @@ function trophees(){
   const nt=Object.keys(THEMES).length,np=PROGRAMMES.length;
   L.push({fam:3,id:"c1",forme:"points",nom:"Touche-à-tout",sur:nt,fait:B.themes,unite:"thème",but:`Faire une séance dans chacun des ${nt} thèmes`,gagne:`Une séance faite dans chacun des ${nt} thèmes`,court:`${nt} thèmes essayés`},
     {fam:3,id:"c2",forme:"ondes",nom:"Tout en douceur",sur:TRO_DOUX,fait:B.doux,unite:"séance",but:`Faire ${TRO_DOUX} séances d'étirements ou de Pilates`,gagne:`${TRO_DOUX} séances d'étirements ou de Pilates`,court:`${TRO_DOUX} étirements ou Pilates`},
-    {fam:3,id:"c3",forme:"anneaux",nom:"Les six anneaux",sur:np,fait:PROG.finis.length,unite:"programme",but:`Finir les ${np} programmes`,gagne:`Les ${np} programmes sont finis`,court:`${np} programmes finis`});
+    {fam:3,id:"c3",forme:"anneaux",nom:"La couronne",sur:np,fait:PROG.finis.length,unite:"programme",but:`Finir les ${np} programmes`,gagne:`Les ${np} programmes sont finis`,court:`${np} programmes finis`});
   L.forEach(t=>{t.ok=!!TRO[t.id];t.date=TRO[t.id];});
   return L;
 }
@@ -61,49 +61,97 @@ const tropheeProchain=()=>trophees().filter(t=>!t.ok&&(t.fam||t.fait)&&t.fait<t.
 const troReste=t=>`Encore ${pluriel(t.sur-t.fait,t.unite)}${t.fam===2?" d'affilée":""}`;
 const troBarre=t=>`<span class="tBar"><i style="width:${Math.round(t.fait/t.sur*100)}%"></i></span>`;
 
-// ---------- Médailles : une forme par famille ----------
-const troPt=(r,a)=>{const x=(a-90)*Math.PI/180;return (100+r*Math.cos(x)).toFixed(1)+" "+(100+r*Math.sin(x)).toFixed(1);};
-const TRO_ROSACE=(()=>{let s="";for(let a=0;a<360;a+=3)s+=(a?"L":"M")+troPt(91+5*Math.cos(a*12*Math.PI/180),a);return s+"Z";})();
-function medaille(t,cl){
-  const ok=t.ok,O="#ef4f3b",N="var(--tn)",J="#ffd84d",B="#fff",off="var(--line)",mt="var(--mut)";let s="";
-  const txt=(v,y,sz,c)=>`<text x="100" y="${y}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="${sz}" fill="${c}">${v}</text>`;
+// ---------- Dessins : des trophées en tubes de néon (d'après la photo choisie par Thomas) ----------
+// Programmes : coupe ; séances : étoile ; régularité : flamme et lauriers ; curiosité : boussole, lotus, couronne.
+// Couleur : [bord du tube, tube, reflet, halo]. Un trophée à gagner est une enseigne éteinte.
+const NEON={rose:["#b9323f","#f0606a","#ffc0bb","#e8336f"],jaune:["#c47a22","#f5b14c","#ffe9b8","#f3962a"],cyan:["#2487a6","#55cbe2","#d2fcff","#2b8cf0"],blanc:["#a9a5bb","#f1eff6","#ffffff","#a994f2"],vert:["#21906a","#4fdba1","#d3ffea","#1fbd86"],violet:["#6d42c6","#ab86fa","#e8dcff","#7d3cf5"],eteint:["#3a3550","#676180","#8f89a8",""]};
+// Chiffres en un seul trait, comme un tube plié, dans une case de 16 sur 28
+const NEON_CHIFFRES={0:"M8 0C2 0 0 5 0 14S2 28 8 28 16 23 16 14 14 0 8 0Z",1:"M3 5L10 0V28",2:"M1 7C1 2 4 0 8 0S15 3 15 8C15 15 4 19 1 28H16",3:"M1 4C4 -1 15 -1 15 7C15 12 11 13 7 13C12 13 16 15 16 20.5C16 30 3 30 0 23",4:"M12 28V0L0 20H16",5:"M15 0H3L1 12C6 8 16 10 16 19C16 30 3 30 0 23",6:"M13 0C4 4 0 12 0 19C0 25 3 28 8 28S16 24 16 19 13 11 8 11 1 14 0 19",8:"M8 13C3 13 1 10 1 6.5S4 0 8 0 15 3 15 6.5 13 13 8 13C3 13 0 16 0 20.5S3 28 8 28 16 25 16 20.5 13 13 8 13Z"};
+document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="tHalo" filterUnits="userSpaceOnUse" x="-30" y="-30" width="260" height="290"><feGaussianBlur stdDeviation="8"/></filter></defs></svg>`);
+const troPt=(r,a,cx,cy)=>{const x=(a-90)*Math.PI/180;return [+(cx+r*Math.cos(x)).toFixed(1),+(cy+r*Math.sin(x)).toFixed(1)];};
+const troEtoile=(cx,cy,R,r,n)=>{let s="";for(let i=0;i<n*2;i++)s+=(i?"L":"M")+troPt(i%2?r:R,i*180/n,cx,cy);return s+"Z";};
+// Un tube : tracé, couleur, épaisseur, fond teinté (verre éclairé), transformation et son échelle
+const tube=(d,c,w,fond,t,k)=>({d,c,w:(w||6)/(k||1),fond,t});
+// Chaque tube superpose halo, ombre portée, bord, corps et reflet
+function neonDessin(l,allume){
+  const couche=(f,dx,dy)=>`<g${dx||dy?` transform="translate(${dx} ${dy})"`:""}>${l.map(p=>{const a=f(p,NEON[allume?p.c:"eteint"]);return a?`<path d="${p.d}"${p.t?` transform="${p.t}"`:""} ${a}/>`:"";}).join("")}</g>`;
+  const trait=(c,w)=>`fill="none" stroke="${c}" stroke-width="${+w.toFixed(2)}"`;
+  return `<g stroke-linecap="round" stroke-linejoin="round">`
+    +(allume?`<g filter="url(#tHalo)" opacity=".95">${couche((p,c)=>`fill="${p.fond?c[3]:"none"}" fill-opacity=".35" stroke="${c[3]}" stroke-width="${+(p.w*2.6).toFixed(2)}"`)}</g>`:"")
+    +couche((p,c)=>p.fond&&`fill="${c[1]}" fill-opacity="${allume?.24:.1}"`)
+    +couche(p=>trait("rgba(6,3,18,.62)",p.w*1.05),1.6,2.2)
+    +couche((p,c)=>trait(c[0],p.w))
+    +couche((p,c)=>trait(c[1],p.w*.76),-.3,-.5)
+    +couche((p,c)=>trait(c[2],p.w*.3),-.6,-1)
+    +`</g>`;
+}
+function neonNombre(v,cx,cy,h,c){
+  const s=String(v),k=h/28,pas=22*k,x0=cx-((s.length-1)*pas+16*k)/2;
+  return [...s].map((n,i)=>tube(NEON_CHIFFRES[n],c,h>30?5.6:4.8,false,`translate(${(x0+i*pas).toFixed(1)} ${(cy-h/2).toFixed(1)}) scale(${k.toFixed(3)})`,k));
+}
+const neonEclair=(cx,cy,sens,c)=>tube("M-3 -17L9 -13L4 -2L11 1L-6 19L-3 4L-10 1Z",c,4.4,true,`translate(${cx} ${cy}) scale(${sens} 1) rotate(-14)`);
+const neonBrillant=(x,y,r,c)=>tube(`M${x} ${y-r}V${y+r}M${x-r} ${y}H${x+r}`,c,3.6);
+// Socle à deux marches, avec sa plaque
+const neonSocle=c=>[tube("M80 184H120V196H80Z",c,5,true),tube("M62 196H138V213H62Z",c,5.6,true),tube("M86 204.5H114","blanc",3.4)];
+function neonTubes(t){
   if(t.p){
-    const pas=360/t.sur;if(ok)s+=`<circle cx="100" cy="100" r="78" fill="${O}"/>`;
-    for(let i=0;i<t.sur;i++)s+=`<path d="M${troPt(90,i*pas+4)}A90 90 0 0 1 ${troPt(90,(i+1)*pas-4)}" fill="none" stroke="${ok||i<t.fait?O:off}" stroke-width="8" stroke-linecap="round"/>`;
-    const A=ANIM[t.p.f].f,q=A[A.length-1],[x,y,c]=progCadre(t.p.f).split(" ").map(Number),k=106/c;
-    s+=`<g transform="translate(${100-(x+c/2)*k} ${100-(y+c/2)*k}) scale(${k})" stroke="${ok?B:mt}" stroke-width="7" stroke-linecap="round" fill="${ok?B:mt}"${ok?"":' opacity=".6"'}>${BONES.map(([a,b,d])=>`<line${d?' opacity=".5"':""} x1="${q[a][0]}" y1="${q[a][1]}" x2="${q[b][0]}" y2="${q[b][1]}"/>`).join("")}<circle cx="${q.head[0]}" cy="${q.head[1]}" r="8.5" stroke="none"/></g>`;
-  }else if(t.num){
-    s+=`<path d="${TRO_ROSACE}" fill="${ok?J:"none"}" stroke="${ok?J:off}" stroke-width="5"/>`+(ok?`<circle cx="100" cy="100" r="72" fill="none" stroke="#121212" stroke-width="4"/>`:"")+txt(t.num,t.num>99?122:128,t.num>99?64:80,ok?"#121212":mt);
-  }else if(t.sem){
-    s+=ok?`<circle cx="100" cy="100" r="96" fill="${N}"/>`:`<circle cx="100" cy="100" r="94" fill="none" stroke="${off}" stroke-width="5"/>`;
-    for(let i=0;i<t.sem;i++){const a=i*360/t.sem;s+=`<path d="M${troPt(66,a)}L${troPt(82,a)}" stroke="${ok?(i%2?J:O):i<t.fait?O:off}" stroke-width="${t.sem>20?5:11}" stroke-linecap="round"/>`;}
-    s+=txt(t.sem,120,58,ok?B:mt);
-  }else{
-    const c=i=>ok?(i%2?J:B):i<t.fait?O:off;
-    s+=`<rect x="14" y="14" width="172" height="172" rx="52" fill="${ok?O:"none"}" stroke="${ok?O:off}" stroke-width="5"/>`;
-    if(t.forme==="points")for(let i=0;i<t.sur;i++){const [x,y]=i<t.sur-1?troPt(46,i*360/(t.sur-1)).split(" "):[100,100];s+=`<circle cx="${x}" cy="${y}" r="17" fill="${c(i)}"/>`;}
-    if(t.forme==="ondes")for(let i=0;i<3;i++)s+=`<path d="M50 ${72+i*28}q12.5 -20 25 0t25 0t25 0t25 0" fill="none" stroke="${ok?c(i):t.fait>i*4?O:off}" stroke-width="10" stroke-linecap="round"/>`;
-    if(t.forme==="anneaux")for(let i=0;i<t.sur;i++)s+=`<circle cx="${60+i%3*40}" cy="${i>2?122:78}" r="14" fill="none" stroke="${c(i)}" stroke-width="7"/>`;
+    // Chaque programme a ses couleurs ; la coupe reste dorée
+    const [anses,socle]=[["rose","cyan"],["cyan","rose"],["violet","cyan"],["vert","rose"],["rose","violet"],["cyan","vert"]][Math.max(0,PROGRAMMES.indexOf(t.p))%6];
+    const A=ANIM[t.p.f].f,q=A[A.length-1],[x,y,w]=progCadre(t.p.f).split(" ").map(Number),k=64/w,tr=`translate(${(100-(x+w/2)*k).toFixed(1)} ${(76-(y+w/2)*k).toFixed(1)}) scale(${k.toFixed(3)})`,h=q.head;
+    return [tube("M55 50C20 42 18 92 68 104M145 50C180 42 182 92 132 104",anses,6),tube("M56 57C36 55 36 82 62 91M144 57C164 55 164 82 138 91",anses,3.4),
+      tube("M54 40H146C146 88 134 120 100 127C66 120 54 88 54 40Z","jaune",6.4,true),tube("M48 30H152","jaune",6.4),
+      tube("M94 129V146C94 156 84 160 82 182M106 129V146C106 156 116 160 118 182","jaune",5),tube("M86 145H114",anses,5),
+      tube(BONES.map(([a,b])=>`M${q[a]}L${q[b]}`).join("")+`M${h[0]} ${h[1]-8}a8 8 0 1 1 -.1 0`,"blanc",4.2,false,tr,k),
+      tube(troEtoile(100,12,10,4.6,5),"blanc",3.4,true),neonBrillant(70,14,5,anses),neonBrillant(130,14,5,anses),
+      neonEclair(34,140,1,socle),neonEclair(166,140,-1,socle),...neonSocle(socle)];
   }
-  return `<svg class="tMed ${cl||""}" viewBox="0 0 200 200" role="img" aria-label="Trophée ${t.nom}, ${ok?"gagné":"à gagner"}">${s}</svg>`;
+  const rang=t.num?Math.floor(TRO_SEANCES.indexOf(t.num)/2):t.sem?Math.floor(TRO_SEMAINES.indexOf(t.sem)/2):2;
+  if(t.num){
+    // Plus il y a de séances, plus l'enseigne est riche : éclairs, puis double contour
+    const c=["cyan","rose","jaune"][rang],c2=["rose","jaune","rose"][rang],l=[tube(troEtoile(100,84,70,37,5),c,6.4,true)];
+    if(rang>1)l.unshift(tube([0,1,2,3,4].map(i=>{const a=i*72;return `M${troPt(66,a-19,100,84)}L${troPt(85,a,100,84)}L${troPt(66,a+19,100,84)}`;}).join(""),c2,4));
+    else l.push(neonBrillant(42,32,7,c2),neonBrillant(158,32,7,c2));
+    if(rang>0)l.push(neonEclair(28,146,1,"violet"),neonEclair(172,146,-1,"violet"));
+    return [...l,...neonNombre(t.num,100,88,t.num>99?25:t.num>9?30:36,"blanc"),tube("M88 136L82 182M112 136L118 182",c,5),tube("M87 160H113",c2,4.4),...neonSocle(c2)];
+  }
+  if(t.sem){
+    const l=[],c=["vert","cyan","jaune"][rang];
+    for(const s of [-1,1]){
+      const f=[];for(let i=0;i<6;i++){const a=180+s*(24+i*22),[x,y]=troPt(67,a,100,88),d=a+s*(s>0?48:48);f.push(`M${troPt(0,0,x,y)}Q${troPt(10,d+42*s,x,y)} ${troPt(21,d,x,y)}Q${troPt(10,d-42*s,x,y)} ${x} ${y}Z`);}
+      l.push(tube(f.join(""),c,3.6,true),tube(`M${troPt(62,180+s*8,100,88)}A62 62 0 0 ${s>0?1:0} ${troPt(62,180+s*138,100,88)}`,c,3.6));
+    }
+    l.push(tube("M103 14C106 40 140 56 140 94C140 119 122 135 100 135C78 135 60 119 60 94C60 77 70 68 74 52C83 58 87 66 88 74C98 60 103 38 103 14Z",rang>1?"rose":"jaune",6.2,true));
+    if(rang>0)l.push(neonBrillant(38,18,6,"blanc"),neonBrillant(162,18,6,"blanc"));
+    return [...l,...neonNombre(t.sem,100,101,t.sem>9?30:36,"blanc"),tube("M93 142C94 158 86 166 84 182M107 142C106 158 114 166 116 182","jaune",5),...neonSocle(rang>1?"violet":"rose")];
+  }
+  const pied=(c,c2)=>[tube("M92 142C94 158 86 166 84 182M108 142C106 158 114 166 116 182",c,5),tube("M88 158H112",c2,4.4),...neonSocle(c2)];
+  // Boussole : une branche par direction, un repère par thème
+  if(t.forme==="points")return [tube("M100 20A58 58 0 1 1 99.9 20","cyan",6.2,true),tube(Array.from({length:t.sur},(_,i)=>`M${troPt(45,i*360/t.sur,100,78)}L${troPt(48,i*360/t.sur,100,78)}`).join(""),"jaune",6),tube(troEtoile(100,78,36,11,4),"rose",5,true),tube("M100 75A3 3 0 1 1 99.9 75","blanc",4),neonBrillant(32,30,7,"jaune"),neonBrillant(168,30,7,"jaune"),...pied("cyan","violet")];
+  // Lotus posé sur l'eau
+  if(t.forme==="ondes")return [tube("M100 24C124 48 124 82 100 108C76 82 76 48 100 24Z","rose",6,true),tube("M78 50C62 48 54 50 50 52C52 82 70 102 96 108M122 50C138 48 146 50 150 52C148 82 130 102 104 108","rose",5.4),tube("M50 76C38 78 30 82 26 86C40 106 66 114 96 110M150 76C162 78 170 82 174 86C160 106 134 114 104 110","violet",5),tube("M100 50V84","blanc",3.6),tube("M40 128q10 -10 20 0t20 0t20 0t20 0t20 0t20 0","cyan",5),neonBrillant(58,24,6,"jaune"),neonBrillant(142,24,6,"jaune"),...pied("cyan","cyan")];
+  // Couronne aux six joyaux, un par programme
+  return [tube("M50 116L36 50L70 78L100 28L130 78L164 50L150 116Z","jaune",6.4,true),tube("M50 130H150","jaune",6),tube([[36,40],[100,18],[164,40]].map(([x,y])=>`M${x} ${y-6}a6 6 0 1 1 -.1 0`).join(""),"rose",4.4,true),tube([[74,100],[100,96],[126,100]].map(([x,y])=>`M${x} ${y-7}a7 7 0 1 1 -.1 0`).join(""),"cyan",4.4,true),neonEclair(30,146,1,"violet"),neonEclair(170,146,-1,"violet"),...pied("jaune","rose")];
+}
+function medaille(t,cl){
+  return `<svg class="tMed${t.ok?"":" non"} ${cl||""}" viewBox="0 0 200 222" role="img" aria-label="Trophée ${t.nom}, ${t.ok?"gagné":"à gagner"}">${neonDessin(neonTubes(t),t.ok)}</svg>`;
 }
 
 // ---------- Page « Mes trophées » et accès depuis les stats ----------
 function tropheesLien(){
   tropheesMaj();const L=trophees(),g=L.filter(t=>t.ok),t=g.slice().sort((a,b)=>b.date.localeCompare(a.date))[0]||L.find(x=>x.id==="s"+TRO_SEANCES[0]);
-  $("troLien").innerHTML=`<button data-p="trophees">${medaille(t)}<span><b>Mes trophées</b><small>${g.length} sur ${L.length}</small></span><i aria-hidden="true">›</i></button>`;
+  $("troLien").innerHTML=`<button data-p="trophees"><span class="tNuit">${medaille(t)}</span><span><b>Mes trophées</b><small>${g.length} sur ${L.length}</small></span><i aria-hidden="true">›</i></button>`;
 }
 function tropheesPage(){
   tropheesMaj();const L=trophees(),t=tropheeProchain();
   return `<button class="reroll" data-p="stats">← Retour</button><h2 class="pTitre">Mes trophées</h2><p class="pSous">${L.filter(x=>x.ok).length} sur ${L.length}. Un trophée gagné reste gagné.</p>`
-    +(t?`<div class="tUne"><div><div><p>Le plus proche</p><h3>${t.nom}</h3><p>${troReste(t)}</p>${troBarre(t)}</div>${medaille({...t,ok:true})}</div><button class="go" data-p="${t.p?"fiche":"accueil"}">${t.p?"Voir le programme":"Faire une séance"}</button></div>`:"")
-    +TRO_FAMILLES.map((f,i)=>{const l=L.filter(x=>x.fam===i);return `<h3 class="pH3 tFam">${f}<small>${l.filter(x=>x.ok).length} sur ${l.length}</small></h3><div class="tGr">${l.map(x=>`<button data-t="${x.id}">${medaille(x)}${x.nom}${x.court===x.nom?"":`<small>${x.court}</small>`}</button>`).join("")}</div>`;}).join("");
+    +(t?`<div class="tUne"><div><div><p>Le plus proche</p><h3>${t.nom}</h3><p>${troReste(t)}</p>${troBarre(t)}</div><span class="tNuit">${medaille({...t,ok:true})}</span></div><button class="go" data-p="${t.p?"fiche":"accueil"}">${t.p?"Voir le programme":"Faire une séance"}</button></div>`:"")
+    +TRO_FAMILLES.map((f,i)=>{const l=L.filter(x=>x.fam===i);return `<h3 class="pH3 tFam">${f}<small>${l.filter(x=>x.ok).length} sur ${l.length}</small></h3><div class="tGr tNuit">${l.map(x=>`<button data-t="${x.id}">${medaille(x)}${x.nom}${x.court===x.nom?"":`<small>${x.court}</small>`}</button>`).join("")}</div>`;}).join("");
 }
 function tropheesDetail(id){
   const t=trophees().find(x=>x.id===id);if(!t)return;
   const fini=t.p&&PROG.finis.some(f=>f.id===t.id);
   const fond=document.createElement("div");fond.className="sheetBg";
-  fond.innerHTML=`<div class="sheet tFiche" role="dialog" aria-label="Trophée ${t.nom}">${medaille(t)}<h3>${t.nom}</h3><p>${t.ok?t.gagne:t.but}.</p><p><b>${t.ok?"Gagné le "+new Date(t.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):`${t.fait} sur ${t.sur}`}</b></p>
+  fond.innerHTML=`<div class="sheet tFiche" role="dialog" aria-label="Trophée ${t.nom}"><div class="tNuit">${medaille(t,"tAllume")}</div><h3>${t.nom}</h3><p>${t.ok?t.gagne:t.but}.</p><p><b>${t.ok?"Gagné le "+new Date(t.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):`${t.fait} sur ${t.sur}`}</b></p>
     ${fini?`<button class="go" data-a="carte">Partager ma carte</button>`:t.ok?"":`<button class="go" data-a="aller">${t.p?"Voir le programme":t.id==="c3"?"Voir les programmes":"Faire une séance"}</button>`}<button class="reroll" data-a="fermer">Fermer</button></div>`;
   fond.onclick=ev=>{
     const b=ev.target.closest("[data-a]");if(ev.target!==fond&&!b)return;
@@ -123,7 +171,7 @@ function troSuivant(){
   const id=troFile.shift(),t=trophees().find(x=>x.id===id);if(!t){troSuivant();return;}
   troMontre=true;
   const el=document.createElement("div");el.className="tPop";el.setAttribute("role","status");
-  el.innerHTML=`<button>${medaille(t)}<span><small>Trophée gagné</small><b>${t.nom}</b><em>${t.gagne}</em></span></button>`;
+  el.innerHTML=`<button>${medaille(t,"tAllume")}<span><small>Trophée gagné</small><b>${t.nom}</b><em>${t.gagne}</em></span></button>`;
   let fini=false;
   const partir=()=>{if(fini)return;fini=true;clearTimeout(minuteur);el.classList.remove("on");setTimeout(()=>{el.remove();troMontre=false;troSuivant();},400);};
   const minuteur=setTimeout(partir,6000);
@@ -137,7 +185,7 @@ function troSuivant(){
 function tropheesFin(neufs,enregistree){
   const p=progFin&&progFin.fini?progDe(progFin.p.suite):null,t=enregistree&&!p&&tropheeProchain();
   $("finSuite").innerHTML=(p?`<div class="tEt"><h3>Et maintenant ?</h3><div class="tChoix"><button data-id="${p.id}">${progFig(p.f)}<b>${p.nom}</b><small>Le programme suivant</small></button><button data-p="accueil">${progFig("squatSaute")}<b>Séance libre</b><small>Le thème que tu veux</small></button></div></div>`:"")
-    +(t?`<button class="tProch" data-p="trophees">${medaille(t)}<span><small>${troReste(t)} avant le trophée «&nbsp;${t.nom}&nbsp;»</small>${troBarre(t)}</span></button>`:"");
+    +(t?`<button class="tProch" data-p="trophees"><span class="tNuit">${medaille({...t,ok:true})}</span><span><small>${troReste(t)} avant le trophée «&nbsp;${t.nom}&nbsp;»</small>${troBarre(t)}</span></button>`:"");
   progAnimer();tropheesPopup(neufs,500);
 }
 function tropheesFiniHtml(F){
