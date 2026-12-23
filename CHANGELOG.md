@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.3
+
+- Rappels : le logo de l'appli est maintenant transmis avec la notification, au lieu d'être téléchargé au moment de l'afficher. Appli fermée, ce téléchargement pouvait échouer et Android affichait un rond gris avec un « S ».
+
 ## 1.20.2
 
 - Résultats Google et partages de lien : l’appli a maintenant sa propre description sous son titre.

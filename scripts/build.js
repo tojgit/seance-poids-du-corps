@@ -33,7 +33,7 @@ const cache = `seances-${version}-${hash}`;
 let sw = read('sw.js');
 if (!/const CACHE="[^"]*";/.test(sw)) throw new Error('const CACHE absente de sw.js');
 sw = sw.replace(/const CACHE="[^"]*";/, `const CACHE="${cache}";`);
-const assets = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...jsFiles.map(f => 'js/' + f)];
+const assets = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png', ...jsFiles.map(f => 'js/' + f)];
 if (!/const ASSETS=\[[^\]]*\];/.test(sw)) throw new Error('const ASSETS absente de sw.js');
 sw = sw.replace(/const ASSETS=\[[^\]]*\];/, `const ASSETS=${JSON.stringify(assets)};`);
 write('sw.js', sw);
