@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.29.1
+
+- « Lancer le programme » redevient un bouton à toucher : seuls les boutons qui commencent une séance se glissent.
+
 ## 1.29.0
 
 - Les boutons qui lancent une séance ou un programme se glissent vers la droite, comme un déverrouillage : plus de départ par erreur. Un simple toucher montre le geste. À la souris, au clavier et avec un lecteur d'écran, ils marchent toujours en un clic.

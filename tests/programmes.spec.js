@@ -126,6 +126,15 @@ test.describe('au doigt', () => {
     await expect(page.locator('#vTimer')).toBeVisible();
     await expect(page.locator('#hSub')).toContainText('Étape 4 sur 16');
   });
+  test('« Lancer le programme » se touche, « Commencer » se glisse', async ({ page }) => {
+    await ouvrir(page);
+    await page.evaluate(() => openProg('fiche', 'reprise'));
+    await page.getByRole('button', { name: 'Lancer le programme' }).tap();
+    await expect(page.locator('.pNow .glis')).toHaveText('Commencer');
+    await page.locator('.pNow .glis').tap();
+    await expect(page.locator('.pNow .glis')).toHaveClass(/montre/);
+    await expect(page.locator('#vTimer')).toBeHidden();
+  });
   test('bouton à glisser : le clavier le déclenche', async ({ page }) => {
     await ouvrir(page, { id: 'pilates', fait: jours(3), adj: 0, finis: [] });
     await page.locator('.pCarte .glis').press('Enter');

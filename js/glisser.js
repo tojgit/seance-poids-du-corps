@@ -1,4 +1,4 @@
-// 1.29.0 : boutons à glisser (class="go glis") pour lancer une séance ou un programme, comme un déverrouillage.
+// 1.29.0 : boutons à glisser (class="go glis") pour commencer une séance, comme un déverrouillage.
 // Au doigt, il faut amener la pastille à droite : un simple toucher montre seulement le geste.
 // À la souris, au clavier et avec un lecteur d'écran, le bouton marche comme un bouton normal.
 (()=>{
