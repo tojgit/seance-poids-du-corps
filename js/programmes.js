@@ -40,13 +40,13 @@ const progEtapes=p=>p.pal.flatMap((n,s)=>p.sem.map(t=>({t,n,s})));
 const calme=t=>!!PALIERS_TENUE[t];
 
 // ---------- Avancée ----------
-// {id, fait:[dates des étapes faites], adj:-1|0|1 (réglage de la prochaine étape), finis:[{id,date}]}
+// {id, fait:[dates des étapes faites], dur:[secondes par étape], adj:-1|0|1 (réglage de la prochaine étape), finis:[{id,date,debut,sec}]}
 function progLire(d){
-  const o={id:null,fait:[],adj:0,finis:[]};
+  const o={id:null,fait:[],dur:[],adj:0,finis:[]};
   if(!d||typeof d!=="object")return o;
   if(Array.isArray(d.finis))o.finis=d.finis.filter(x=>x&&progDe(x.id));
   const p=progDe(d.id);
-  if(p&&Array.isArray(d.fait)&&d.fait.length<progEtapes(p).length){o.id=d.id;o.fait=d.fait.slice();o.adj=[-1,1].includes(d.adj)?d.adj:0;}
+  if(p&&Array.isArray(d.fait)&&d.fait.length<progEtapes(p).length){o.id=d.id;o.fait=d.fait.slice();o.dur=Array.isArray(d.dur)?d.dur.slice(0,o.fait.length):[];o.adj=[-1,1].includes(d.adj)?d.adj:0;}
   return o;
 }
 let PROG=progLire(null);
@@ -133,10 +133,15 @@ function progValider(part){
   if(!s||PROG.id!==s.id||PROG.fait.length!==s.i)return;
   const p=progDe(s.id),nb=progEtapes(p).length;
   if(part<.75){progFin={p,i:s.i,nb,rate:true};return;}
-  PROG.fait.push(new Date().toISOString());PROG.adj=0;
-  const fini=PROG.fait.length>=nb;
-  if(fini){PROG.finis=PROG.finis.filter(x=>x.id!==p.id).concat({id:p.id,date:new Date().toISOString()});PROG.id=null;PROG.fait=[];}
-  progFin={p,i:s.i,nb,fini,neuf:true};progSauver();
+  tropheesMaj();const plan=progPlan(p);
+  PROG.dur[PROG.fait.length]=Math.round(part*TOTAL);PROG.fait.push(new Date().toISOString());PROG.adj=0;
+  const fini=PROG.fait.length>=nb,refait=!!TRO[p.id];
+  if(fini){
+    const sec=plan.reduce((t,e,i)=>t+(PROG.dur[i]||e.min*60),0);
+    PROG.finis=PROG.finis.filter(x=>x.id!==p.id).concat({id:p.id,date:new Date().toISOString(),debut:PROG.fait[0],sec});PROG.id=null;PROG.fait=[];PROG.dur=[];
+    troFile=tropheesMaj().filter(id=>id!==p.id);
+  }
+  progFin={p,i:s.i,nb,fini,refait,neuf:true};progSauver();
 }
 // Bilan : « Très dur » ou une gêne forte allège l'étape suivante, « Très facile » la renforce
 function progRessenti(effort,gene){
@@ -208,7 +213,7 @@ function openProg(vue,id){
   document.documentElement.dataset.vue="prog";$("vProg").classList.remove("hidden");
   majReprendre();progAccueil();progRendre();
 }
-function progRendre(garde){$("vProg").innerHTML=progVue==="fiche"&&progDe(progVu)?progFiche(progDe(progVu)):progListe();progAnimer();if(!garde)window.scrollTo(0,0);}
+function progRendre(garde){$("vProg").innerHTML=progVue==="trophees"?tropheesPage():progVue==="fiche"&&progDe(progVu)?progFiche(progDe(progVu)):progListe();progAnimer();if(!garde)window.scrollTo(0,0);}
 const progJour=d=>new Date(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 function progListe(){
   return `<button class="reroll" data-p="accueil">← Retour</button><h2 class="pTitre">Choisis ton programme</h2><p class="pSous">Une seule chose à faire ensuite : l'étape du jour.</p>`
@@ -218,9 +223,13 @@ function progListe(){
     }).join("");
 }
 // Repères du programme : de la variante de la première semaine à celle de la dernière
+function progEcarts(p){
+  const ids=[...new Set(Object.values(p.reperes||{}).flatMap(o=>Object.values(o)))];
+  const nom=(r,n)=>{const k=progRepere(r,n);return k?EX[k].name:"";};
+  return ids.map(r=>[REPERES[r].nom,nom(r,p.pal[0]),nom(r,p.pal[p.pal.length-1])]).filter(x=>x[1]);
+}
 function progReperes(p){
-  const ids=[...new Set(Object.values(p.reperes||{}).flatMap(o=>Object.values(o)))];if(!ids.length)return "";
-  const nom=(r,n)=>{const k=progRepere(r,n);return k?EX[k].name:"";},l=ids.map(r=>[REPERES[r].nom,nom(r,p.pal[0]),nom(r,p.pal[p.pal.length-1])]).filter(x=>x[1]);
+  const l=progEcarts(p);
   return l.length?`<h3 class="pH3">Tes repères, de plus en plus durs</h3><dl class="pRep">${l.map(([t,a,b])=>`<div><dt>${t}</dt><dd>${a}${a!==b?`<i aria-label="puis">→</i>${b}`:""}</dd></div>`).join("")}</dl>`:"";
 }
 function progFiche(p){
@@ -246,7 +255,7 @@ function progDemander(titre,texte,oui,fait){
   document.body.appendChild(fond);requestAnimationFrame(()=>fond.classList.add("open"));
 }
 function progLancer(id){
-  const go=()=>{PROG={...PROG,id,fait:[],adj:0};progSauver();openProg("fiche",id);};
+  const go=()=>{PROG={...PROG,id,fait:[],dur:[],adj:0};progSauver();openProg("fiche",id);};
   const p=progDe(PROG.id);
   if(p&&p.id!==id)progDemander("Changer de programme ?",`Un seul programme à la fois. ${p.nom} s'arrêtera à l'étape ${PROG.fait.length+1}. Tes séances enregistrées restent dans l'historique.`,"Changer de programme",go);
   else go();
@@ -259,26 +268,29 @@ async function progRappel(){
 }
 const PROG_ACTIONS={
   accueil:()=>show("choose"),liste:()=>openProg("liste"),fiche:()=>openProg("fiche",PROG.id),etape:progLancerEtape,
-  lancer:()=>progLancer(progVu),rappel:progRappel,
-  stop:()=>progDemander("Arrêter ce programme ?","Tes séances enregistrées restent dans l'historique. Pour le reprendre, il faudra repartir de l'étape 1.","Arrêter le programme",()=>{PROG={...PROG,id:null,fait:[],adj:0};progSauver();show("choose");})
+  lancer:()=>progLancer(progVu),rappel:progRappel,stats:()=>openStats(),trophees:()=>openProg("trophees"),
+  stop:()=>progDemander("Arrêter ce programme ?","Tes séances enregistrées restent dans l'historique. Pour le reprendre, il faudra repartir de l'étape 1.","Arrêter le programme",()=>{PROG={...PROG,id:null,fait:[],dur:[],adj:0};progSauver();show("choose");})
 };
 function progClic(ev){
   const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.id)openProg("fiche",d.id);
+  else if(d.t)tropheesDetail(d.t);
+  else if(d.carte)partagerProgramme(d.carte);
   else if(d.o){progOuv=progOuv===+d.o?-1:+d.o;progRendre(true);}
   else if(PROG_ACTIONS[d.p])PROG_ACTIONS[d.p]();
 }
-["progAccueil","vProg","finProg"].forEach(id=>$(id).addEventListener("click",progClic));
+["progAccueil","vProg","finProg","finSuite","troLien"].forEach(id=>$(id).addEventListener("click",progClic));
 
 // ---------- Écran de fin ----------
 function progFinRendre(){
   const el=$("finProg"),F=progFin;el.classList.toggle("hidden",!F);if(!F)return;
+  el.classList.toggle("fini",!!F.fini);
+  if(F.fini){el.innerHTML=tropheesFiniHtml(F.p,F.refait);return;}
   const f=F.rate?F.i:F.i+1,reste=F.nb-f;
   let t;
   if(F.rate)t=`<b>${F.p.nom}</b><p>L'étape ${F.i+1} n'est pas validée : elle t'attend pour la prochaine fois.</p>`;
-  else if(F.fini)t=`<b>Programme terminé</b><p>${F.p.nom} : ${F.nb} séances faites, l'anneau est refermé. Bravo !</p>`;
   else{const e=progEtapes(F.p)[f];t=`<b>${F.p.nom}</b><p>Étape ${f} faite, encore ${pluriel(reste,"séance")}. Ensuite : ${THEMES[e.t].name}.</p>`;}
   el.innerHTML=progAnneau(F.p,f,F.neuf)+`<div>${t}${F.mot?`<p class="pAdj" role="status">${F.mot}</p>`:""}</div>`
-    +(F.fini?`<button class="reroll" data-id="${F.p.suite}">Ensuite : ${progDe(F.p.suite).nom}</button>`:`<button class="reroll" data-p="fiche">Voir mon programme</button>`);
+    +`<button class="reroll" data-p="fiche">Voir mon programme</button>`;
   F.neuf=F.neuf&&!F.vu;F.vu=true;progAnimer();
 }

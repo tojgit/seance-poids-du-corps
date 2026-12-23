@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.24.0
+
+- Trophées : 21 trophées, chacun pour une étape précise écrite sous son nom (finir un programme, faire 5, 15, 30, 50, 100 ou 200 séances, tenir des semaines d'affilée, essayer tous les thèmes…). Ils se trouvent dans « Mes stats ». Les séances déjà faites comptent, et un trophée gagné ne se perd jamais.
+- Fin de séance : le trophée gagné s'affiche avec ce qui l'a débloqué, puis le prochain à décrocher.
+- Fin de programme : une carte spéciale à partager, en trois styles, avec le nombre de séances, le temps de sport et l'exercice du début face à celui de la fin. Après le bilan, l'appli propose le programme suivant ou une séance libre.
+
 ## 1.23.0
 
 - Programmes : des exercices repères reviennent chaque semaine et se durcissent (par exemple des pompes sur les genoux aux pompes archer). Ils sont présentés sur la fiche du programme et en gras dans chaque étape. Pilates pas à pas garde son enchaînement et progresse par le temps de tenue.

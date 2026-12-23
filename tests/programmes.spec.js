@@ -86,8 +86,11 @@ test('une séance libre ne fait pas avancer le programme', async ({ page }) => {
 test('dernière étape : programme terminé, puis marqué dans la liste', async ({ page }) => {
   await ouvrir(page, { id: 'cardio', fait: jours(11), adj: 0, finis: [] });
   await page.evaluate(() => { progLancerEtape(); finish(); });
-  await expect(page.locator('#finProg')).toContainText('Programme terminé');
-  await page.locator('#finProg').getByRole('button', { name: 'La reprise' }).click();
+  await expect(page.locator('#finProg')).toContainText('Les 12 étapes du programme sont faites');
+  await expect(page.locator('#finProg .pChif')).toContainText(/\d+\s*semaine/);
+  // La suite est proposée après le bilan, pour ne pas perdre la séance en partant trop tôt
+  await page.locator('#bilanSave').click();
+  await page.locator('#finSuite').getByRole('button', { name: 'La reprise' }).click();
   await expect(page.getByRole('button', { name: 'Lancer le programme' })).toBeVisible();
   await page.locator('[data-p="liste"]').click();
   await expect(page.locator('[data-id="cardio"]')).toContainText('Terminé le');

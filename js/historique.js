@@ -60,12 +60,13 @@ $("partageFin").onclick=()=>{if(derniereSeance)partagerSeance(derniereSeance);};
 $("bilanSave").onclick=()=>{
   if(!pendingSess)return;
   const e={id:uid(),date:new Date().toISOString(),updated_at:new Date().toISOString(),theme:pendingSess.theme,level:pendingSess.level,dur:pendingSess.dur,ex:pendingSess.ex,keys:pendingSess.keys,effort:+$("gEff").value,energie:+$("gEne").value,gene:+$("gGene").value,note:$("gNote").value.trim().slice(0,500)};
-  const arr=histAll();arr.unshift(e);saveHistLocal(arr);cloudAddSession(e);
+  tropheesMaj();const arr=histAll();arr.unshift(e);saveHistLocal(arr);cloudAddSession(e);
   if(cur&&cur.prog)progRessenti(e.effort,e.gene);
   pendingSess=null;derniereSeance=e;$("partageFin").classList.remove("hidden");
+  tropheesFin(tropheesMaj(),true);
   $("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");
 };
-$("bilanSkip").onclick=()=>{pendingSess=null;derniereSeance=null;$("partageFin").classList.add("hidden");$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");};
+$("bilanSkip").onclick=()=>{tropheesFin([],false);pendingSess=null;derniereSeance=null;$("partageFin").classList.add("hidden");$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");};
 $("bilanHist").onclick=openHist;
 $("histBack").onclick=()=>show("choose");
 function openHist(){

@@ -813,6 +813,44 @@ p.pAdj{color:var(--txt);font-weight:700}
 .done .finProg b{display:block;font:900 18px/1.1 var(--fd);text-transform:uppercase;margin:0 0 5px}
 .finProg p{margin:0;font-size:14.5px;line-height:1.4;color:var(--mut)}.finProg p.pAdj{margin-top:6px;color:var(--txt)}
 .finProg .reroll{grid-column:1/-1;margin:0;width:100%}
+/* 1.24.0 : trophées */
+.tMed{--tn:#303036;display:block;width:100%;overflow:visible}html[data-ui="light"] .tMed{--tn:#121212}
+.done .finProg.fini{display:block;text-align:center}
+.tHero{width:min(62%,210px);margin:6px auto 14px}
+.tPop{animation:tPop .9s .9s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes tPop{from{transform:scale(.35) rotate(-50deg);opacity:0}}
+.finCarte .tGain{font:800 14px var(--fd);text-transform:uppercase;color:var(--orange);margin:0 0 6px;text-align:center}
+.tNom{font:900 25px/1.2 var(--fd);font-stretch:108%;text-transform:uppercase;text-align:center;margin:0 0 6px}
+.tNom span{background:var(--mark);color:var(--onmark);padding:1px 8px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.finCarte .tPour{text-align:center;color:var(--mut);font-size:15px;margin:0 0 16px}
+.finProg .pChif{text-align:left}.done .pChif b{margin:0;font:900 clamp(18px,5.6vw,23px)/1.1 var(--fd);text-transform:none}
+.finProg .pRep{text-align:left;margin:4px 0 14px}.finProg .pRep div{grid-template-columns:78px minmax(0,1fr)}
+#finSuite{text-align:left}#finSuite:empty{display:none}
+.tEt h3{font:900 16px var(--fd);text-transform:uppercase;margin:22px 0 10px}
+.tChoix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tChoix button,.tProch,.tGr button,#troLien button{border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tChoix button{background:var(--seg);border-radius:20px;padding:14px;min-height:124px;display:flex;flex-direction:column}
+html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{background:#26262a}html:not([data-ui="light"]) .tProch{--line:#3a3a40}
+.tChoix .pFig{width:54px;height:54px;margin-bottom:auto}
+.done .tChoix b{display:block;font:900 15px/1.1 var(--fd);text-transform:uppercase;margin:10px 0 0}.tChoix small{font-size:13px;color:var(--mut);margin-top:3px}
+.tProch{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:12px 16px 12px 12px;background:var(--seg);border-radius:20px;margin:14px 0}
+.done .tProch b{display:block;font:700 15.5px/1.3 Figtree,sans-serif;text-transform:none;margin:0}.tProch small{display:block;font-size:14px;color:var(--mut)}
+.tBar{display:block;height:7px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.tBar i{display:block;height:100%;border-radius:9px;background:var(--orange)}
+.tUne{background:var(--orange);color:#fff;border-radius:24px;padding:18px;margin:0 0 6px}
+.tUne>div{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:12px;align-items:center;margin-bottom:14px}
+.tUne p{margin:0;font-size:15px}.tUne h3{font:900 23px/1.08 var(--fd);text-transform:uppercase;margin:4px 0 8px}
+.tUne .tBar{background:rgba(255,255,255,.32)}.tUne .tBar i{background:#fff}
+.tUne .go{background:#fff;color:#121212;margin:0;width:100%}
+.tFam{display:flex;justify-content:space-between;align-items:baseline}.tFam small{font:600 14px Figtree,sans-serif;color:var(--mut);text-transform:none}
+.tGr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+#vProg .tGr button{text-align:center;font:700 14px/1.2 Figtree,sans-serif;padding:0;display:block;align-self:start}
+.tGr .tMed{width:84%;margin:0 auto 8px;transition:transform .25s var(--ease)}.tGr button:active .tMed{transform:scale(.94)}
+.tGr small{display:block;font:500 13px/1.25 Figtree,sans-serif;color:var(--mut);margin-top:3px}
+.tFiche{text-align:center}.tFiche .tMed{width:150px;margin:8px auto 14px}.tFiche h3{font:900 22px/1.1 var(--fd);text-transform:uppercase;margin:0 0 6px}
+.tFiche p{color:var(--mut);margin:0 0 4px}.tFiche p b{color:var(--txt)}.tFiche .go{text-align:left;width:100%;margin-top:16px}.tFiche .reroll{margin:10px 0 0;width:100%}
+#troLien button{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:20px;box-shadow:var(--ombre);padding:10px 16px 10px 12px;margin:0 0 12px;min-height:64px}
+#troLien .tMed{width:44px;flex:none}#troLien span{flex:1;min-width:0}#troLien b{display:block;font:800 15px var(--fd);text-transform:uppercase}#troLien small{font-size:13.5px;color:var(--mut)}#troLien i{font:900 22px var(--fd);color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.tPop{animation:none}}
 @media (prefers-reduced-motion:reduce){.pAnn path.neuf{animation:none}}
 </style>
 </head>
@@ -944,6 +982,7 @@ p.pAdj{color:var(--txt);font-weight:700}
       </div>
       <div id="bilanOk" class="finCarte finOk hidden"><i class="finCoche" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
         <h2 id="finOkTitre">Séance enregistrée</h2><p id="finResume"></p>
+        <div id="finSuite"></div>
         <div class="finPills"><button class="reroll" id="partageFin">Partager ma séance</button><button class="reroll" id="bilanHist">Voir mon historique</button><button class="reroll" id="bilanStats">Voir mes stats</button></div></div>
     </div>
   </section>
@@ -957,6 +996,7 @@ p.pAdj{color:var(--txt);font-weight:700}
     <h2 class="stTitre"><span>Mes stats</span></h2>
     <div class="stFiltres"><select id="stPeriod" aria-label="Période"></select><select id="stTheme" aria-label="Thème"></select></div>
     <div class="stKpi" id="stKpi"></div>
+    <div id="troLien"></div>
     <div id="stVolets"></div>
     <p class="note" id="stNote"></p>
   </section>
@@ -996,25 +1036,26 @@ p.pAdj{color:var(--txt);font-weight:700}
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.23.0"></script>
-<script src="js/exercices.js?v=1.23.0"></script>
-<script src="js/pilates.js?v=1.23.0"></script>
-<script src="js/themes.js?v=1.23.0"></script>
-<script src="js/animations.js?v=1.23.0"></script>
-<script src="js/etat.js?v=1.23.0"></script>
-<script src="js/choix.js?v=1.23.0"></script>
-<script src="js/app.js?v=1.23.0"></script>
-<script src="js/etirements.js?v=1.23.0"></script>
-<script src="js/fin.js?v=1.23.0"></script>
-<script src="js/compte.js?v=1.23.0"></script>
-<script src="js/historique.js?v=1.23.0"></script>
-<script src="js/statistiques.js?v=1.23.0"></script>
-<script src="js/saison.js?v=1.23.0"></script>
-<script src="js/installation.js?v=1.23.0"></script>
-<script src="js/partage.js?v=1.23.0"></script>
-<script src="js/rappels.js?v=1.23.0"></script>
-<script src="js/programmes.js?v=1.23.0"></script>
-<script src="js/main.js?v=1.23.0"></script>
-<script src="js/surprise.js?v=1.23.0"></script>
+<script src="js/journal.js?v=1.24.0"></script>
+<script src="js/exercices.js?v=1.24.0"></script>
+<script src="js/pilates.js?v=1.24.0"></script>
+<script src="js/themes.js?v=1.24.0"></script>
+<script src="js/animations.js?v=1.24.0"></script>
+<script src="js/etat.js?v=1.24.0"></script>
+<script src="js/choix.js?v=1.24.0"></script>
+<script src="js/app.js?v=1.24.0"></script>
+<script src="js/etirements.js?v=1.24.0"></script>
+<script src="js/fin.js?v=1.24.0"></script>
+<script src="js/compte.js?v=1.24.0"></script>
+<script src="js/historique.js?v=1.24.0"></script>
+<script src="js/statistiques.js?v=1.24.0"></script>
+<script src="js/saison.js?v=1.24.0"></script>
+<script src="js/installation.js?v=1.24.0"></script>
+<script src="js/partage.js?v=1.24.0"></script>
+<script src="js/rappels.js?v=1.24.0"></script>
+<script src="js/programmes.js?v=1.24.0"></script>
+<script src="js/trophees.js?v=1.24.0"></script>
+<script src="js/main.js?v=1.24.0"></script>
+<script src="js/surprise.js?v=1.24.0"></script>
 </body>
 </html>

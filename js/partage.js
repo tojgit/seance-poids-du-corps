@@ -297,6 +297,10 @@ async function partagerSeance(e){
   const nom=`seance-${(e.date||"").slice(0,10)||"carte"}.png`;
   let blobs;
   try{blobs=await Promise.all(CARTE.styles.map(s=>dessinerCarte(r,s[0])));}catch(err){logErr("partage",err);showToast("Impossible de créer l'image");return;}
+  await envoyerImage(blobs,nom,CARTE.titre,texteResume(r));
+}
+// Choix parmi les images déjà dessinées (une par style), puis partage ou enregistrement
+async function envoyerImage(blobs,nom,titre,texte){
   const urls=blobs.map(b=>URL.createObjectURL(b));
   const i=await choisirImage(urls);
   setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),10000);
@@ -305,7 +309,7 @@ async function partagerSeance(e){
   // 1.19.0 : « Enregistrer l'image » télécharge la carte dans le téléphone (galerie / Téléchargements)
   if(choisirImage.enregistrer){telechargerImage(blob,nom);showToast("Image enregistrée");return;}
   const file=new File([blob],nom,{type:"image/png"});
-  const data={title:CARTE.titre,text:texteResume(r),files:[file]};
+  const data={title:titre,text:texte,files:[file]};
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share(data);}
     catch(err){if(err&&err.name!=="AbortError"){logErr("partage",err);showToast("Partage impossible");}}
