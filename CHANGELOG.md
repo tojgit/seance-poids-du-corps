@@ -2,7 +2,7 @@
 
 ## 1.33.0
 
-- Options : la page du thème, du compte et des données reprend le style des autres cartes, une ligne à icône par réglage, rangées en trois rubriques. « Me connecter » ramène à la connexion.
+- Options : la page du thème, du compte et des données reprend le style des autres cartes, une ligne à icône par réglage, rangées en trois rubriques. « Me connecter » ramène à la connexion. Le Carnet n'est pas un réglage : il a son encart en feuille de carnet, en bas.
 
 ## 1.32.0
 

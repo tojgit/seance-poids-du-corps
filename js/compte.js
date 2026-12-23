@@ -151,8 +151,6 @@ const OPT_ICO={
   suppr:'<path d="M5 7h14M9.5 7V5h5v2M7 7l.8 12h8.4L17 7M10.5 11v4.5M13.5 11v4.5"/>',
   installer:'<path d="M12 4v10M8 10.5l4 4 4-4M5 19h14"/>',
   prive:'<rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
-  carnet:'<path d="M12 7c-2-1.6-4.5-2-7.5-2v13c3 0 5.5.4 7.5 2 2-1.6 4.5-2 7.5-2V5c-3 0-5.5.4-7.5 2zM12 7v13"/>',
-  tiroir:'<rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/>',
   diag:'<path d="M3.5 12h4l2.5-6 4 12 2.5-6h4"/>'
 };
 function renderPriv(){
@@ -167,10 +165,11 @@ function renderPriv(){
       ?`<div class="optL">${corps("moi","Connecté",esc(sbUser.email))}</div>`+bouton("privOut","sortir","Se déconnecter","Tes données restent dans ton compte")+bouton("privDel","suppr","Supprimer mon compte","Avec toutes les données en ligne","danger")
       :bouton("privCo","moi","Me connecter","Tu n'es pas connecté : tout reste sur cet appareil"))
     +groupe("L'appli",(estInstallee()?"":bouton("privInstall","installer","Installer l'appli","Elle marche même hors connexion"))
-      +lien("https://tiroirdeshabitudes.com/carnet/?appli=seances","carnet","Le Carnet","Conseils pour s'échauffer et progresser")
-      +lien("https://tiroirdeshabitudes.com/","tiroir","Le Tiroir des Habitudes","Découvrir les autres applis")
       +lien("confidentialite.html","prive","Confidentialité","Ce qui est enregistré, et où","")
-      +`<details class="diag"><summary class="optL">${corps("diag","Diagnostic","Version "+APP_VERSION)}<span class="regChev" aria-hidden="true"></span></summary><div class="regCorps"><div id="logList">${logHtml()}</div><div class="hiAct"><button class="reroll" id="logCopy">Copier le journal</button><button class="reroll" id="logClear">Effacer</button></div></div></details>`);
+      +`<details class="diag"><summary class="optL">${corps("diag","Diagnostic","Version "+APP_VERSION)}<span class="regChev" aria-hidden="true"></span></summary><div class="regCorps"><div id="logList">${logHtml()}</div><div class="hiAct"><button class="reroll" id="logCopy">Copier le journal</button><button class="reroll" id="logClear">Effacer</button></div></div></details>`)
+    // Ni l'un ni l'autre n'est un réglage : ils ont leur propre forme, après les rubriques
+    +`<a class="optCarnet" href="https://tiroirdeshabitudes.com/carnet/?appli=seances" target="_blank" rel="noopener"><b>Le Carnet</b><span>Des articles courts pour mieux t'échauffer, bien respirer et progresser.</span><em>Lire les articles ›</em></a>`
+    +`<a class="tiroir" href="https://tiroirdeshabitudes.com/" target="_blank" rel="noopener"><span class="tiroir-logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span><span><b>Une appli du Tiroir des Habitudes</b><small>Découvrir les autres applis ›</small></span></a>`;
   $("privBody").querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>setUI(b.dataset.ui));
   if($("privInstall"))$("privInstall").onclick=()=>afficherInstall(true);
   if($("privCo"))$("privCo").onclick=()=>{show("choose");voletCompte(true);};
