@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.30.0
+
+- La touche « retour » du téléphone remonte d'un écran (fenêtre, fiche, stats, compte…) au lieu de fermer l'appli. Elle ne quitte l'appli que depuis l'accueil. Pendant une séance, elle la met en pause et ramène à l'accueil, où « Reprendre » l'attend.
+
+## 1.29.1
+
+- « Lancer le programme » redevient un bouton à toucher : seuls les boutons qui commencent une séance se glissent.
+
 ## 1.29.0
 
 - Les boutons qui lancent une séance ou un programme se glissent vers la droite, comme un déverrouillage : plus de départ par erreur. Un simple toucher montre le geste. À la souris, au clavier et avec un lecteur d'écran, ils marchent toujours en un clic.

@@ -333,7 +333,7 @@ function progFiche(p){
     const ok=act&&i<f,o=progOuv===i;
     return (i%p.sem.length?"":`<p class="pSem">Semaine ${e.s+1}</p>`)+`<div class="pEt${ok?" ok":""}"><button data-o="${i}" aria-expanded="${o}"><i>${ok?"✓":i+1}</i><span><b>${THEMES[e.t].name}</b><small>${ok?"Faite "+progJour(PROG.fait[i]):act&&i===f?"C'est la prochaine":P[i].min+" min"}</small></span><em aria-hidden="true">›</em></button>${o?`<p>${progDetail(e.t,P[i].n)}.<br>${progExos(P[i])}</p>`:""}</div>`;
   }).join("");
-  return h+(act?`<button class="pStop" data-p="stop">Arrêter ce programme</button>`:`<div class="pBas"><button class="go glis" data-p="lancer">Lancer le programme</button></div>`);
+  return h+(act?`<button class="pStop" data-p="stop">Arrêter ce programme</button>`:`<div class="pBas"><button class="go" data-p="lancer">Lancer le programme</button></div>`);
 }
 function progDemander(titre,texte,oui,fait){
   const fond=document.createElement("div");fond.className="sheetBg";
