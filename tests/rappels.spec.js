@@ -16,14 +16,22 @@ async function preparer(page, context) {
   }));
   await cdp.send('ServiceWorker.enable');
   await page.goto('/');
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   const registrationId = await enregistrement;
+  // À la toute première visite, la page se recharge quand le service worker prend le contrôle : on attend la fin
+  await page.waitForFunction(() => navigator.serviceWorker.controller && performance.getEntriesByType('navigation')[0].type === 'reload' && document.readyState === 'complete');
 
-  return () => cdp.send('ServiceWorker.deliverPushMessage', {
+  const envoyer = () => cdp.send('ServiceWorker.deliverPushMessage', {
     origin: 'http://127.0.0.1:8123',
     registrationId,
     data: JSON.stringify({ titre: 'Petit rappel', corps: 'Tu avais prévu une séance.' }),
   });
+  // Envoie le rappel et rend ce qui est affiché. Chrome oublie une notification si on demande la liste pendant
+  // qu'elle s'affiche : on lit donc une seule fois, un peu après l'envoi, et on renvoie le rappel si besoin.
+  return async () => {
+    await envoyer();
+    await page.waitForTimeout(1000);
+    return lireNotif(page);
+  };
 }
 const lireNotif = page => page.evaluate(async () => {
   const [n] = await (await navigator.serviceWorker.ready).getNotifications();
@@ -33,9 +41,7 @@ const lireNotif = page => page.evaluate(async () => {
 test('un rappel reçu sans réseau porte le logo et la petite icône de l’appli', async ({ page, context }) => {
   const envoyer = await preparer(page, context);
   await context.setOffline(true);
-  await envoyer();
-  const lire = () => lireNotif(page);
-  await expect.poll(lire).toEqual({
+  await expect.poll(envoyer, { timeout: 10000 }).toEqual({
     titre: 'Petit rappel',
     corps: 'Tu avais prévu une séance.',
     icone: enData('icon-192.png'),
@@ -47,23 +53,18 @@ test('un rappel reçu sans réseau porte le logo et la petite icône de l’appl
 test('programme en cours : le rappel dit à quelle étape on en est, puis redevient normal', async ({ page, context }) => {
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   const envoyer = await preparer(page, context);
-  // À la toute première visite, la page se recharge quand le service worker prend le contrôle
-  await page.waitForFunction(() => navigator.serviceWorker.controller && performance.getEntriesByType('navigation')[0].type === 'reload' && document.readyState === 'complete');
+  let n;
   await page.evaluate(() => { PROG = { ...PROG, id: 'ventre', fait: Array(4).fill(new Date().toISOString()) }; progSauver(); return progNoteFile; });
   await context.setOffline(true);
-  await envoyer();
-  await expect.poll(async () => (await lireNotif(page))?.titre).toBe('Ventre solide : étape 5 sur 12');
-  const n = await lireNotif(page);
+  await expect.poll(async () => (n = await envoyer())?.titre, { timeout: 10000 }).toBe('Ventre solide : étape 5 sur 12');
   expect(n.corps).toMatch(/Pilates, environ \d+ min\. (Déjà 4 séances faites|Encore 8 séances)\./);
   expect(n.url).toBe('./?programme');
   // Une étape de plus : le texte suit
   await page.evaluate(() => { progLancerEtape(); finish(); return progNoteFile; });
-  await envoyer();
-  await expect.poll(async () => (await lireNotif(page))?.titre).toBe('Ventre solide : étape 6 sur 12');
+  await expect.poll(async () => (n = await envoyer())?.titre, { timeout: 10000 }).toBe('Ventre solide : étape 6 sur 12');
   // Programme arrêté : message habituel
   await page.evaluate(() => { PROG = { ...PROG, id: null, fait: [] }; progSauver(); return progNoteFile; });
-  await envoyer();
-  await expect.poll(async () => (await lireNotif(page))?.titre).toBe('Petit rappel');
+  await expect.poll(async () => (n = await envoyer())?.titre, { timeout: 10000 }).toBe('Petit rappel');
 });
 
 test('toucher le rappel ouvre la fiche du programme', async ({ page }) => {
