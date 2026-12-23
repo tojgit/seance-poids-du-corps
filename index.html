@@ -490,8 +490,9 @@ html.finSeance #doneBox{animation:finMonte .6s var(--ease) both}
 .finCoche{width:58px;height:58px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 10px}
 .finOk h2{margin:0 0 4px}
 .finOk p{color:var(--mut);font-size:14px}
-.finPills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.done .finPills .reroll{margin:0}
+#finResume:empty{display:none}
+/* 1.24.0 : une seule action principale à la fois. Bilan fait : plus d'étirements ni de conseil ; programme fini : sa carte et la suite suffisent */
+.done.bilanFait .finEau,.done.bilanFait #etirBtn,.done.progFini #finChiffres,.done.progFini .finEau,.done.progFini #partageFin,.done.progFini #bilanStats{display:none}
 .controls{gap:16px;align-items:center}
 .controls button{width:54px;height:54px;border:1.5px solid var(--txt);color:var(--txt)}
 .controls button.main{background:var(--ink);color:var(--onink);border:0;min-width:116px;height:60px;box-shadow:0 14px 28px -16px rgba(0,0,0,.6)}
@@ -796,6 +797,8 @@ p.pAdj{color:var(--txt);font-weight:700}
 .pHaut i{flex:1;border-radius:5px;background:var(--line)}.pHaut i.f{background:var(--orange)}.pHaut i.c{background:var(--ink)}
 .pHaut small{display:block;font-size:13px;color:var(--mut);margin-top:6px;white-space:nowrap}
 .pCap{font-size:13.5px;color:var(--mut);margin:4px 0 0}
+.pRep{margin:0}.pRep div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.pRep dt{font-weight:700}.pRep dd{margin:0;color:var(--mut)}.pRep i{font-style:normal;color:var(--orange);font-weight:700;margin:0 6px}
 .pSem{font:800 14px var(--fd);margin:20px 0 2px}
 .pEt{border-bottom:1px solid var(--line)}
 #vProg .pEt button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 0}
@@ -811,6 +814,50 @@ p.pAdj{color:var(--txt);font-weight:700}
 .done .finProg b{display:block;font:900 18px/1.1 var(--fd);text-transform:uppercase;margin:0 0 5px}
 .finProg p{margin:0;font-size:14.5px;line-height:1.4;color:var(--mut)}.finProg p.pAdj{margin-top:6px;color:var(--txt)}
 .finProg .reroll{grid-column:1/-1;margin:0;width:100%}
+/* 1.24.0 : trophées */
+.tMed{display:block;width:100%;overflow:visible}
+/* Néon : couleurs des tubes sur fond sombre, puis sur fond clair */
+:root,.tPop{--n-rose-0:#b9323f;--n-rose-1:#f0606a;--n-rose-2:#ffc0bb;--n-rose-3:#e8336f;--n-jaune-0:#c47a22;--n-jaune-1:#f5b14c;--n-jaune-2:#ffe9b8;--n-jaune-3:#f3962a;--n-cyan-0:#2487a6;--n-cyan-1:#55cbe2;--n-cyan-2:#d2fcff;--n-cyan-3:#2b8cf0;--n-blanc-0:#a8a7a2;--n-blanc-1:#f4f3ef;--n-blanc-2:#ffffff;--n-blanc-3:#c9c4b8;--n-vert-0:#21906a;--n-vert-1:#4fdba1;--n-vert-2:#d3ffea;--n-vert-3:#1fbd86;--n-violet-0:#6d42c6;--n-violet-1:#ab86fa;--n-violet-2:#e8dcff;--n-violet-3:#7d3cf5;--n-eteint-0:#39393e;--n-eteint-1:#5f5f66;--n-eteint-2:#8a8a91;--n-eteint-3:#000;--n-halo:.95;--n-verre:.24;--n-ombre:rgba(0,0,0,.55)}
+html[data-ui="light"]{--n-rose-0:#b01f3a;--n-rose-1:#ee4463;--n-rose-2:#ffd3d6;--n-rose-3:#ff7d9b;--n-jaune-0:#b56a00;--n-jaune-1:#f7a61c;--n-jaune-2:#fff1c4;--n-jaune-3:#ffc455;--n-cyan-0:#0d6f8d;--n-cyan-1:#1caed3;--n-cyan-2:#d4f8ff;--n-cyan-3:#62c9ff;--n-blanc-0:#121212;--n-blanc-1:#37373d;--n-blanc-2:#a2a2aa;--n-blanc-3:#d9d6cf;--n-vert-0:#0d7550;--n-vert-1:#1dba81;--n-vert-2:#d2ffea;--n-vert-3:#66e2b5;--n-violet-0:#5226b4;--n-violet-1:#8751ee;--n-violet-2:#e7dbff;--n-violet-3:#b08dff;--n-eteint-0:#bfbbb1;--n-eteint-1:#d6d2c8;--n-eteint-2:#f3f1eb;--n-eteint-3:#fff;--n-halo:.6;--n-verre:.2;--n-ombre:rgba(70,50,20,.18)}
+.tNuit{display:block;background:var(--card);border-radius:20px;box-shadow:var(--ombre)}
+.tAllume{animation:tAllume 1.3s .25s both}@keyframes tAllume{0%,14%,22%{opacity:.18}16%,20%,34%{opacity:1}38%{opacity:.35}44%,100%{opacity:1}}
+.done .finProg.fini{display:block;text-align:center}
+.tHero{width:min(62%,210px);margin:6px auto 14px}
+.tPop{position:fixed;z-index:120;top:calc(10px + env(safe-area-inset-top));left:50%;width:min(calc(100vw - 20px),420px);transform:translate(-50%,-160%);transition:transform .55s cubic-bezier(.2,1.25,.4,1);touch-action:none}
+.tPop.on{transform:translate(-50%,0)}
+.tPop button{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:12px 18px 12px 12px;border:0;border-radius:24px;background:#161618;color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
+html:not([data-ui="light"]) .tPop button{background:#242428}
+.tPop small{display:block;font:700 13px Figtree,sans-serif;color:#ffd84d}.tPop b{display:block;font:900 19px/1.15 var(--fd);text-transform:uppercase;margin:1px 0 3px}.tPop em{display:block;font:500 13.5px/1.3 Figtree,sans-serif;color:#d0d0d4}
+.finCarte .tGain{font:800 14px var(--fd);text-transform:uppercase;color:var(--orange);margin:0 0 6px;text-align:center}
+.tNom{font:900 25px/1.2 var(--fd);font-stretch:108%;text-transform:uppercase;text-align:center;margin:0 0 14px}
+.tNom span{background:var(--mark);color:var(--onmark);padding:1px 8px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.finProg .pChif{text-align:left}.done .pChif b{margin:0;font:900 clamp(18px,5.6vw,23px)/1.1 var(--fd);text-transform:none}
+#finSuite{text-align:left}#finSuite:empty{display:none}
+.tEt h3{font:900 16px var(--fd);text-transform:uppercase;margin:22px 0 10px}
+.tChoix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tChoix button,.tProch,.tGr button,#troLien button{border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tChoix button{background:var(--seg);border-radius:20px;padding:14px;min-height:124px;display:flex;flex-direction:column}
+html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{background:#26262a}html:not([data-ui="light"]) .tProch{--line:#3a3a40}
+.tChoix .pFig{width:54px;height:54px;margin-bottom:auto}
+.done .tChoix b{display:block;font:900 15px/1.1 var(--fd);text-transform:uppercase;margin:10px 0 0}.tChoix small{font-size:13px;color:var(--mut);margin-top:3px}
+.tProch .tNuit{padding:5px;border-radius:14px}.tProch{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:10px 16px 10px 12px;background:var(--seg);border-radius:20px;margin:14px 0}
+.tProch small{display:block;font-size:14px;line-height:1.35}
+.tBar{display:block;height:7px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.tBar i{display:block;height:100%;border-radius:9px;background:var(--orange)}
+.tUne{background:var(--orange);color:#fff;border-radius:24px;padding:18px;margin:0 0 6px}
+.tUne>div{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:12px;align-items:center;margin-bottom:14px}
+.tUne .tNuit{padding:9px;box-shadow:none}.tFiche .tNuit,#troLien .tNuit,.tProch .tNuit{box-shadow:none}.tFiche .tNuit,#troLien .tNuit{background:var(--bg)}.tUne p{margin:0;font-size:15px}.tUne h3{font:900 23px/1.08 var(--fd);text-transform:uppercase;margin:4px 0 8px}
+.tUne .tBar{background:rgba(255,255,255,.32)}.tUne .tBar i{background:#fff}
+.tUne .go{background:#fff;color:#121212;margin:0;width:100%}
+.tFam{display:flex;justify-content:space-between;align-items:baseline}.tFam small{font:600 14px Figtree,sans-serif;color:var(--mut);text-transform:none}
+.tGr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;padding:18px 10px 20px;border-radius:24px}
+#vProg .tGr button{text-align:center;font:700 14px/1.2 Figtree,sans-serif;padding:0;display:block;align-self:start}
+.tGr .tMed{width:84%;margin:0 auto 8px;transition:transform .25s var(--ease)}.tGr button:active .tMed{transform:scale(.94)}
+.tGr small{display:block;font:500 13px/1.25 Figtree,sans-serif;color:var(--mut);margin-top:3px}
+.tFiche{text-align:center}.tFiche .tNuit{padding:20px 0 16px;margin:4px 0 16px}.tFiche .tMed{width:min(62%,210px);margin:0 auto}.tFiche h3{font:900 22px/1.1 var(--fd);text-transform:uppercase;margin:0 0 6px}
+.tFiche p{color:var(--mut);margin:0 0 4px}.tFiche p b{color:var(--txt)}.tFiche .go{text-align:left;width:100%;margin-top:16px}.tFiche .reroll{margin:10px 0 0;width:100%}
+#troLien button{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:20px;box-shadow:var(--ombre);padding:10px 16px 10px 12px;margin:0 0 12px;min-height:64px}
+#troLien .tNuit{flex:none;width:54px;padding:5px;border-radius:14px}#troLien span:not(.tNuit){flex:1;min-width:0}#troLien b{display:block;font:800 15px var(--fd);text-transform:uppercase}#troLien small{font-size:13.5px;color:var(--mut)}#troLien i{font:900 22px var(--fd);color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.tPop{transition:none}.tAllume{animation:none}}
 @media (prefers-reduced-motion:reduce){.pAnn path.neuf{animation:none}}
 </style>
 </head>
@@ -942,7 +989,8 @@ p.pAdj{color:var(--txt);font-weight:700}
       </div>
       <div id="bilanOk" class="finCarte finOk hidden"><i class="finCoche" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
         <h2 id="finOkTitre">Séance enregistrée</h2><p id="finResume"></p>
-        <div class="finPills"><button class="reroll" id="partageFin">Partager ma séance</button><button class="reroll" id="bilanHist">Voir mon historique</button><button class="reroll" id="bilanStats">Voir mes stats</button></div></div>
+        <div id="finSuite"></div>
+        <button class="finGo" id="partageFin">Partager ma séance</button><button class="finPasse" id="bilanStats">Mes stats</button></div>
     </div>
   </section>
 
@@ -955,6 +1003,7 @@ p.pAdj{color:var(--txt);font-weight:700}
     <h2 class="stTitre"><span>Mes stats</span></h2>
     <div class="stFiltres"><select id="stPeriod" aria-label="Période"></select><select id="stTheme" aria-label="Thème"></select></div>
     <div class="stKpi" id="stKpi"></div>
+    <div id="troLien"></div>
     <div id="stVolets"></div>
     <p class="note" id="stNote"></p>
   </section>
@@ -994,25 +1043,26 @@ p.pAdj{color:var(--txt);font-weight:700}
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.22.0"></script>
-<script src="js/exercices.js?v=1.22.0"></script>
-<script src="js/pilates.js?v=1.22.0"></script>
-<script src="js/themes.js?v=1.22.0"></script>
-<script src="js/animations.js?v=1.22.0"></script>
-<script src="js/etat.js?v=1.22.0"></script>
-<script src="js/choix.js?v=1.22.0"></script>
-<script src="js/app.js?v=1.22.0"></script>
-<script src="js/etirements.js?v=1.22.0"></script>
-<script src="js/fin.js?v=1.22.0"></script>
-<script src="js/compte.js?v=1.22.0"></script>
-<script src="js/historique.js?v=1.22.0"></script>
-<script src="js/statistiques.js?v=1.22.0"></script>
-<script src="js/saison.js?v=1.22.0"></script>
-<script src="js/installation.js?v=1.22.0"></script>
-<script src="js/partage.js?v=1.22.0"></script>
-<script src="js/rappels.js?v=1.22.0"></script>
-<script src="js/programmes.js?v=1.22.0"></script>
-<script src="js/main.js?v=1.22.0"></script>
-<script src="js/surprise.js?v=1.22.0"></script>
+<script src="js/journal.js?v=1.24.0"></script>
+<script src="js/exercices.js?v=1.24.0"></script>
+<script src="js/pilates.js?v=1.24.0"></script>
+<script src="js/themes.js?v=1.24.0"></script>
+<script src="js/animations.js?v=1.24.0"></script>
+<script src="js/etat.js?v=1.24.0"></script>
+<script src="js/choix.js?v=1.24.0"></script>
+<script src="js/app.js?v=1.24.0"></script>
+<script src="js/etirements.js?v=1.24.0"></script>
+<script src="js/fin.js?v=1.24.0"></script>
+<script src="js/compte.js?v=1.24.0"></script>
+<script src="js/historique.js?v=1.24.0"></script>
+<script src="js/statistiques.js?v=1.24.0"></script>
+<script src="js/saison.js?v=1.24.0"></script>
+<script src="js/installation.js?v=1.24.0"></script>
+<script src="js/partage.js?v=1.24.0"></script>
+<script src="js/rappels.js?v=1.24.0"></script>
+<script src="js/programmes.js?v=1.24.0"></script>
+<script src="js/trophees.js?v=1.24.0"></script>
+<script src="js/main.js?v=1.24.0"></script>
+<script src="js/surprise.js?v=1.24.0"></script>
 </body>
 </html>

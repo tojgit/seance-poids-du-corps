@@ -89,6 +89,6 @@ new MutationObserver(()=>{
 }).observe($("doneBox"),{attributes:true,attributeFilter:["class"]});
 $("bilanSave").addEventListener("click",()=>{
   $("finOkTitre").textContent="Séance enregistrée";
-  $("finResume").textContent=CURSEURS.map(c=>c.nom.split(" ")[0]+" : "+c.mots[$(c.id).value-1].toLowerCase()).join(" · ");
+  $("finResume").textContent="";
 });
 $("bilanSkip").addEventListener("click",()=>{$("finOkTitre").textContent="Bilan passé";$("finResume").textContent="Cette séance n'est pas ajoutée à ton historique.";});

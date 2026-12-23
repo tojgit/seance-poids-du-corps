@@ -107,6 +107,26 @@ ANIM.stBiceps=ETIR_STATIQUE(po({head:[80,18],S:[80,30],E:[66,44],H:[56,50],P:[80
 ANIM.stDorsaux=ETIR_STATIQUE(po({head:[60,40],S:[68,52],E:[50,36],H:[36,24],P:[78,80],K:[92,98],F:[66,100]}));
 ANIM.stAbdos=ANIM.cobra;
 ANIM.soulevePDT=ANIM.sdtKb;
+// 1.23.0 : variantes des repères et nouveaux exercices sans matériel
+ANIM.pompesGenoux={f:[po({head:[118,62],S:[107,68],E:[107,84],H:[107,100],P:[80,83],K:[61,98],F:[45,90]}),po({head:[120,86],S:[109,90],E:[98,93],H:[107,100],P:[81,93],K:[61,98],F:[45,90]})],p:2.2};
+ANIM.pompesLarges={f:ANIM.pompes.f,p:2.4};
+ANIM.pompesLentes={f:ANIM.pompes.f,p:5};
+ANIM.pompesArcher={f:[plHigh,po({head:[119,84],S:[108,88],E:[98,91],H:[102,100],E2:[121,94],H2:[136,100],P:[74,92],K:[56,95],F:[40,98]}),plHigh,po({head:[121,84],S:[110,88],E:[122,90],H:[126,100],E2:[98,94],H2:[84,100],P:[75,92],K:[57,95],F:[40,98]})],p:4.4};
+const VAGUE=[ANIM.pike.f[0],po({head:[117,91],S:[106,92],E:[96,88],H:[108,100],P:[77,89],K:[59,94],F:[42,100]}),po({head:[111,60],S:[104,71],E:[107,86],H:[108,100],P:[79,94],K:[60,97],F:[42,100]})];
+ANIM.pompesHindou={f:[VAGUE[0],VAGUE[1],VAGUE[2],VAGUE[1]],p:3.8};
+ANIM.sphinx={f:ANIM.upDown.f,p:2.4};
+const VENTRE_SOL={head:[110,89],S:[98,95],P:[70,99],K:[50,99],F:[30,99]};
+ANIM.tirageSol={f:[po({...VENTRE_SOL,E:[112,90],H:[126,86]}),po({...VENTRE_SOL,E:[84,90],H:[97,86]})],p:2.4};
+ANIM.angesSol={f:[po({...VENTRE_SOL,E:[112,90],H:[126,86]}),po({...VENTRE_SOL,E:[99,84],H:[99,74]}),po({...VENTRE_SOL,E:[84,89],H:[70,86]}),po({...VENTRE_SOL,E:[99,84],H:[99,74]})],p:4};
+ANIM.superY={f:[ANIM.superman.f[0],po({head:[111,92],S:[99,97],E:[112,89],H:[124,80],P:[70,99],K:[50,99],F:[30,99]})],p:2.4};
+ANIM.planchePike={f:[ANIM.planche.f[0],po({head:[112,93],S:[106,82],E:[110,98],H:[126,98],P:[84,62],K:[67,80],F:[50,98]})],p:2.6};
+ANIM.ours={f:[po({...QD,K:[74,94],F:[56,100],K2:[74,94],F2:[56,100]}),po({...QD,head:[114,66],S:[104,70],P:[72,77],K:[74,92],F:[56,100],K2:[74,92],F2:[56,100]})],p:3};
+ANIM.squatDemi={f:[sqA,sqB,po({head:[83,28],S:[81,39],E:[94,40],H:[106,40],P:[73,67],K:[84,79],F:[81,100]}),sqB],p:4};
+ANIM.talonsFesses={f:[po({head:[80,16],S:[80,28],P:[80,58],K:[82,78],F:[63,71],K2:[80,79],F2:[81,99],E:[74,43],H:[82,54],E2:[88,42],H2:[96,34]}),po({head:[80,16],S:[80,28],P:[80,58],K2:[82,78],F2:[63,71],K:[80,79],F:[81,99],E2:[74,43],H2:[82,54],E:[88,42],H:[96,34]})],p:.8};
+const GARDE={head:[84,22],S:[81,34],P:[78,62],K:[88,80],F:[94,100],K2:[70,82],F2:[60,100]};
+ANIM.boxe={f:[po({...GARDE,E:[100,33],H:[117,32],E2:[86,46],H2:[95,34]}),po({...GARDE,E:[88,46],H:[96,34],E2:[86,46],H2:[95,34]}),po({...GARDE,E2:[100,33],H2:[117,32],E:[88,46],H:[96,34]}),po({...GARDE,E:[88,46],H:[96,34],E2:[86,46],H2:[95,34]})],p:1.6};
+ANIM.demiBurpees={f:[po({head:[106,60],S:[98,68],E:[104,84],H:[108,100],P:[74,82],K:[92,82],F:[82,100]}),plHigh],p:1.6};
+ANIM.plancheJacks={f:[plHigh,po({head:[121,66],S:[110,70],E:[110,85],H:[110,100],P:[75,83],K:[56,92],F:[38,100],K2:[60,85],F2:[46,91]})],p:1};
 const BONES=[["S","E2","bk"],["E2","H2","bk"],["P","K2","bk"],["K2","F2","bk"],["S","P"],["P","K"],["K","F"],["S","E"],["E","H"]];
 function makeFig(svg){
   svg.innerHTML=`<line class="gr" x1="15" y1="103" x2="140" y2="103"/><g class="props"></g><g class="toolsBack"></g>`+BONES.map(b=>`<line class="${b[2]||""}"/>`).join("")+`<circle r="7" class="hd"/><g class="tools"></g>`;
