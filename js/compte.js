@@ -117,16 +117,17 @@ async function initAuth(){
 }
 function accBlock(){
   if(authBusy)return `<p class="note"><b>Vérification de ta connexion…</b></p>`;
-  if(sbUser)return `<p class="note" style="color:var(--ok)"><b>✓ Tu es connecté</b> en tant que ${esc(sbUser.email)}.</p>
-    <button class="reroll" id="accHist">Mon historique</button>
-    <button class="reroll" id="accStats">Mes stats</button>
-    <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
-  return `<p class="note"><b>Tu n'es pas connecté.</b> Connecte-toi pour retrouver ton matériel et ton historique sur tous tes appareils.</p>
-    <input id="accMail" type="email" placeholder="ton@email.fr" autocomplete="email">
-    <button class="reroll" id="accGo">Recevoir un lien de connexion</button>
-    <button class="reroll" id="accHist">Mon historique</button>
-    <button class="reroll" id="accStats">Mes stats</button>
-    <button class="reroll" id="accPriv">Compte et confidentialité</button>`;
+  const n=histLocal().length,t=trophees().filter(x=>TRO[x.id]).length;
+  const tuile=(id,ico,nom,info,lib)=>`<button id="${id}" aria-label="${lib}, ${info}"><span class="regIco" aria-hidden="true"><svg viewBox="0 0 24 24">${ico}</svg></span><b>${nom}</b><small>${info}</small></button>`;
+  const tuiles=`<div class="accTuiles">${
+    tuile("accHist",'<path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 1.8"/>',"Historique",n>1?n+" séances":n+" séance","Mon historique")
+    }${tuile("accStats",'<path d="M5 20v-6M12 20V5M19 20v-10"/>',"Stats",t>1?t+" trophées":t+" trophée","Mes stats")
+    }${tuile("accPriv",'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',"Options","Thème, données","Compte et confidentialité")}</div>`;
+  if(sbUser)return `<div class="accTete"><p class="lbl regTitre">Mon compte</p><span class="accMoi">${esc(sbUser.email)}</span></div>${tuiles}`;
+  return `<p class="lbl regTitre">Mon compte</p>
+    <div class="accCo"><p class="note"><b>Tu n'es pas connecté.</b> Avec un compte, tu retrouves tes séances et tes programmes sur tous tes appareils.</p>
+    <input id="accMail" type="email" placeholder="ton@email.fr" aria-label="Ton adresse e-mail" autocomplete="email">
+    <button class="accLien" id="accGo">Recevoir un lien de connexion</button></div>${tuiles}`;
 }
 const ACC_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
 function openPriv(){
@@ -178,7 +179,7 @@ $("privBack").onclick=()=>show("choose");
 function voletCompte(ouvrir){
   const v=$("volet"),els=[$("acc"),$("reglages")];clearTimeout(v._t);v.dataset.ouvert=ouvrir?"1":"";
   if(ouvrir){
-    els.forEach(e=>e.classList.remove("hidden"));v.setAttribute("aria-hidden","false");
+    if(!$("accMail")||!$("accMail").value)bindAcc();els.forEach(e=>e.classList.remove("hidden"));v.setAttribute("aria-hidden","false");
     requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add("open")));
     window.scrollTo({top:0,behavior:"smooth"});
   }else{

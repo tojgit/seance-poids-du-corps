@@ -758,6 +758,22 @@ html.enCours #hTitle{min-height:0}
 .rapNote:empty{display:none}
 .rapTest{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:13px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--txt);font:700 15px Figtree,sans-serif;cursor:pointer}
 .rapTest:disabled{opacity:.5}
+/* 1.32.0 : Mon compte, dans le style des cartes du dessous */
+.voletIn .acc{padding-bottom:0;border-bottom:0;margin-bottom:26px}
+.accTete{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.acc .regTitre{font:800 11px var(--fd);letter-spacing:.16em;margin:6px 0 10px;flex:none}
+.accMoi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px Figtree,sans-serif;color:var(--mut)}
+.accMoi::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
+.accTuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.accTuiles button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border:0;border-radius:20px;background:var(--card);box-shadow:var(--ombre,none);padding:14px 4px 13px;color:var(--txt);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s var(--ease)}
+.accTuiles button:active{transform:scale(.96)}
+.accTuiles .regIco{margin-bottom:6px}
+.accTuiles b{font:800 clamp(11.5px,3.4vw,14px) var(--fd);text-transform:uppercase;letter-spacing:.01em}
+.accTuiles small{font:500 clamp(11px,3.2vw,12.5px) Figtree,sans-serif;color:var(--mut);white-space:nowrap}
+.accCo{background:var(--card);border-radius:20px;box-shadow:var(--ombre,none);padding:16px 18px 18px;margin-bottom:10px}
+.accCo .note{margin:0 0 12px}.accCo .note b{color:var(--txt)}
+.acc .accCo input{border-radius:14px;padding:12px 14px;margin:0 0 8px;font:16px Figtree,sans-serif}
+.accLien{width:100%;min-height:46px;border:0;border-radius:999px;background:var(--ink);color:var(--onink);font:700 15px Figtree,sans-serif;cursor:pointer}
 /* 1.31.0 : sons et voix de la séance, dans un seul bloc */
 .sons{background:var(--seg);border-radius:24px;padding:5px;margin:0 0 14px}
 .sons .opts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0}
@@ -1108,28 +1124,28 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.31.1"></script>
-<script src="js/exercices.js?v=1.31.1"></script>
-<script src="js/pilates.js?v=1.31.1"></script>
-<script src="js/themes.js?v=1.31.1"></script>
-<script src="js/animations.js?v=1.31.1"></script>
-<script src="js/etat.js?v=1.31.1"></script>
-<script src="js/choix.js?v=1.31.1"></script>
-<script src="js/app.js?v=1.31.1"></script>
-<script src="js/etirements.js?v=1.31.1"></script>
-<script src="js/fin.js?v=1.31.1"></script>
-<script src="js/compte.js?v=1.31.1"></script>
-<script src="js/historique.js?v=1.31.1"></script>
-<script src="js/statistiques.js?v=1.31.1"></script>
-<script src="js/saison.js?v=1.31.1"></script>
-<script src="js/installation.js?v=1.31.1"></script>
-<script src="js/partage.js?v=1.31.1"></script>
-<script src="js/rappels.js?v=1.31.1"></script>
-<script src="js/programmes.js?v=1.31.1"></script>
-<script src="js/trophees.js?v=1.31.1"></script>
-<script src="js/glisser.js?v=1.31.1"></script>
-<script src="js/main.js?v=1.31.1"></script>
-<script src="js/surprise.js?v=1.31.1"></script>
-<script src="js/retour.js?v=1.31.1"></script>
+<script src="js/journal.js?v=1.32.0"></script>
+<script src="js/exercices.js?v=1.32.0"></script>
+<script src="js/pilates.js?v=1.32.0"></script>
+<script src="js/themes.js?v=1.32.0"></script>
+<script src="js/animations.js?v=1.32.0"></script>
+<script src="js/etat.js?v=1.32.0"></script>
+<script src="js/choix.js?v=1.32.0"></script>
+<script src="js/app.js?v=1.32.0"></script>
+<script src="js/etirements.js?v=1.32.0"></script>
+<script src="js/fin.js?v=1.32.0"></script>
+<script src="js/compte.js?v=1.32.0"></script>
+<script src="js/historique.js?v=1.32.0"></script>
+<script src="js/statistiques.js?v=1.32.0"></script>
+<script src="js/saison.js?v=1.32.0"></script>
+<script src="js/installation.js?v=1.32.0"></script>
+<script src="js/partage.js?v=1.32.0"></script>
+<script src="js/rappels.js?v=1.32.0"></script>
+<script src="js/programmes.js?v=1.32.0"></script>
+<script src="js/trophees.js?v=1.32.0"></script>
+<script src="js/glisser.js?v=1.32.0"></script>
+<script src="js/main.js?v=1.32.0"></script>
+<script src="js/surprise.js?v=1.32.0"></script>
+<script src="js/retour.js?v=1.32.0"></script>
 </body>
 </html>

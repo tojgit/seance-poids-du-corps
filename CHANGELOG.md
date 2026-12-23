@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.0
+
+- Compte : l'historique, les stats et les options deviennent trois tuiles à icône, dans le style des cartes « Mes rappels » et « Mon matériel », avec le nombre de séances et de trophées.
+
 ## 1.31.1
 
 - Compte : l'objectif de minutes par semaine (« Mes stats ») suit maintenant le compte, comme les programmes, les trophées et l'historique.
