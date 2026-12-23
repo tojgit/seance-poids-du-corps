@@ -69,9 +69,7 @@ $("bilanSave").onclick=()=>{
 $("bilanSkip").onclick=()=>{tropheesFin([],false);pendingSess=null;derniereSeance=null;$("partageFin").classList.add("hidden");$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");$("doneBox").classList.add("bilanFait");};
 $("histBack").onclick=()=>show("choose");
 function openHist(){
-  ["vChoose","vTimer","vPlan","vStats","vProg"].forEach(id=>$(id).classList.add("hidden"));
-  document.documentElement.dataset.vue="hist";
-  $("vHist").classList.remove("hidden");
+  pageEntiere("vHist","hist");
   renderHist();window.scrollTo(0,0);
 }
 function redoSession(e){

@@ -624,7 +624,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 .regCarte .eqs button.ex{background:rgba(239,79,59,.1);border-color:var(--orange);color:var(--orange)}
 #exclReset{margin:0}
 /* 1.10.0 : statistiques en volets */
-html[data-vue="stats"] #hTitle,html[data-vue="hist"] #hTitle{display:none}
+html[data-vue="stats"] #hTitle,html[data-vue="hist"] #hTitle,html[data-vue="priv"] #hTitle{display:none}
 .stTitre{margin:14px 0 10px;font:900 26px var(--fd);text-transform:uppercase;letter-spacing:.01em}
 .stTitre span{background:var(--mark);color:var(--onmark);padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .stFiltres{display:flex;gap:8px;margin:0 0 14px}
@@ -758,6 +758,25 @@ html.enCours #hTitle{min-height:0}
 .rapNote:empty{display:none}
 .rapTest{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:13px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--txt);font:700 15px Figtree,sans-serif;cursor:pointer}
 .rapTest:disabled{opacity:.5}
+/* 1.31.0 : sons et voix de la séance, dans un seul bloc */
+.sons{background:var(--seg);border-radius:24px;padding:5px;margin:0 0 14px}
+.sons .opts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0}
+.sons .opts label{position:relative;display:block;padding:0;border:0;background:none;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.sons .opts label.hidden{display:none}
+.sons .opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.sons .opts span{pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:50px;border-radius:18px;font:600 13px/1 Figtree,sans-serif;color:var(--mut);transition:background .25s,color .25s,transform .25s var(--ease)}
+.sons svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sons .barre{stroke-dasharray:23;transition:stroke-dashoffset .25s var(--ease)}
+.sons .opts input:checked+span{background:var(--card);color:var(--txt);box-shadow:var(--ombre)}
+.sons .opts input:checked+span svg{color:var(--orange)}.sons .opts input:checked+span .barre{stroke-dashoffset:23;opacity:0}
+.sons .opts input:active+span{transform:scale(.95)}
+.sons .opts input:focus-visible+span{outline:2px solid var(--orange);outline-offset:1px}
+html:not([data-ui="light"]) .sons .opts input:checked+span{background:#2c2c31}
+.sons .voixRow{display:flex;flex-wrap:nowrap;gap:0;align-items:center;margin:2px 0 0;padding-left:6px}
+.sons .voixRow select{flex:1;min-width:0;max-width:none;height:42px;border:0;background-color:transparent;border-radius:14px;padding:0 4px;font:600 13px Figtree,sans-serif}
+.sons .voixRow select option{background:var(--card);color:var(--txt)}
+.sons .voixRow button{flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--txt)}
+.sons .voixRow button:active{background:var(--card)}
 /* 1.21.0 : programmes */
 .pFig line{stroke:currentColor;stroke-width:6;stroke-linecap:round}.pFig .bk{opacity:.38}.pFig circle{fill:currentColor}
 .pAnn{position:relative;display:block;aspect-ratio:1;width:100%}
@@ -997,13 +1016,15 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
       <button id="next" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
     </div>
     <button id="stopBtn" class="stopSeance"><span aria-hidden="true"></span>Arrêter la séance</button>
-    <div class="opts">
-      <label><input type="checkbox" id="optSound" checked> Bips</label>
-      <label><input type="checkbox" id="optVib" checked> Vibration</label>
-      <label><input type="checkbox" id="optVoice" checked> Voix</label>
-      <label title="Rappels de respiration pendant le Pilates"><input type="checkbox" id="optBreath" checked> Souffle</label>
+    <div class="sons">
+    <div class="opts" role="group" aria-label="Sons et vibration">
+      <label><input type="checkbox" id="optSound" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path class="barre" d="M4 4l16 16"/></svg>Bips</span></label>
+      <label><input type="checkbox" id="optVib" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6"/><path class="barre" d="M4 4l16 16"/></svg>Vibration</span></label>
+      <label><input type="checkbox" id="optVoice" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5a8 7 0 1 1 4 6L4.5 19l1-3.4A6.5 6.5 0 0 1 4 11.5z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/><path class="barre" d="M4 4l16 16"/></svg>Voix</span></label>
+      <label id="souffleOpt" title="Rappels de respiration pendant le Pilates"><input type="checkbox" id="optBreath" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10a2.8 2.8 0 1 0-2.7-3.5M3 13h15a2.8 2.8 0 1 1-2.7 3.5M3 17h7"/><path class="barre" d="M4 4l16 16"/></svg>Souffle</span></label>
     </div>
-    <div class="voixRow"><select id="voixSel" aria-label="Voix de guidage"></select><button id="voixAide" class="aide" type="button" aria-label="Aide sur les voix" aria-expanded="false" aria-controls="voixNote">?</button><button id="voixTest" type="button">Tester la voix</button></div>
+    <div class="voixRow"><select id="voixSel" aria-label="Voix de guidage"></select><button id="voixTest" type="button" aria-label="Tester la voix" title="Tester la voix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button><button id="voixAide" class="aide" type="button" aria-label="Aide sur les voix" aria-expanded="false" aria-controls="voixNote">?</button></div>
+    </div>
     <p class="voixNote hidden" id="voixNote">« Voix de l'appli », Léa et Pierre sont enregistrées dans l'appli : elles marchent sur tous les téléphones, même hors connexion. Les autres voix viennent de ton téléphone ou de ton navigateur ; si la liste est vide, ouvre l'appli dans Chrome, ou installe des voix dans Paramètres › Synthèse vocale. <small style="display:block;margin-top:6px;opacity:.7">Léa et Pierre : voix Piper, d'après les corpus SIWIS (CC BY 4.0) et UPMC (CC BY-SA 4.0).</small></p>
     <div class="card" id="nextCard"><div class="next"><span>Ensuite</span><b id="nextName"></b></div></div>
     <div class="sheetBg" id="sheet"><div class="sheet" id="howCard">
@@ -1087,28 +1108,28 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.30.0"></script>
-<script src="js/exercices.js?v=1.30.0"></script>
-<script src="js/pilates.js?v=1.30.0"></script>
-<script src="js/themes.js?v=1.30.0"></script>
-<script src="js/animations.js?v=1.30.0"></script>
-<script src="js/etat.js?v=1.30.0"></script>
-<script src="js/choix.js?v=1.30.0"></script>
-<script src="js/app.js?v=1.30.0"></script>
-<script src="js/etirements.js?v=1.30.0"></script>
-<script src="js/fin.js?v=1.30.0"></script>
-<script src="js/compte.js?v=1.30.0"></script>
-<script src="js/historique.js?v=1.30.0"></script>
-<script src="js/statistiques.js?v=1.30.0"></script>
-<script src="js/saison.js?v=1.30.0"></script>
-<script src="js/installation.js?v=1.30.0"></script>
-<script src="js/partage.js?v=1.30.0"></script>
-<script src="js/rappels.js?v=1.30.0"></script>
-<script src="js/programmes.js?v=1.30.0"></script>
-<script src="js/trophees.js?v=1.30.0"></script>
-<script src="js/glisser.js?v=1.30.0"></script>
-<script src="js/main.js?v=1.30.0"></script>
-<script src="js/surprise.js?v=1.30.0"></script>
-<script src="js/retour.js?v=1.30.0"></script>
+<script src="js/journal.js?v=1.31.0"></script>
+<script src="js/exercices.js?v=1.31.0"></script>
+<script src="js/pilates.js?v=1.31.0"></script>
+<script src="js/themes.js?v=1.31.0"></script>
+<script src="js/animations.js?v=1.31.0"></script>
+<script src="js/etat.js?v=1.31.0"></script>
+<script src="js/choix.js?v=1.31.0"></script>
+<script src="js/app.js?v=1.31.0"></script>
+<script src="js/etirements.js?v=1.31.0"></script>
+<script src="js/fin.js?v=1.31.0"></script>
+<script src="js/compte.js?v=1.31.0"></script>
+<script src="js/historique.js?v=1.31.0"></script>
+<script src="js/statistiques.js?v=1.31.0"></script>
+<script src="js/saison.js?v=1.31.0"></script>
+<script src="js/installation.js?v=1.31.0"></script>
+<script src="js/partage.js?v=1.31.0"></script>
+<script src="js/rappels.js?v=1.31.0"></script>
+<script src="js/programmes.js?v=1.31.0"></script>
+<script src="js/trophees.js?v=1.31.0"></script>
+<script src="js/glisser.js?v=1.31.0"></script>
+<script src="js/main.js?v=1.31.0"></script>
+<script src="js/surprise.js?v=1.31.0"></script>
+<script src="js/retour.js?v=1.31.0"></script>
 </body>
 </html>

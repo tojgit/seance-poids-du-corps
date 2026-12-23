@@ -128,8 +128,7 @@ function accBlock(){
 }
 const ACC_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
 function openPriv(){
-  ["vChoose","vTimer","vPlan","vStats","vHist","vProg"].forEach(id=>$(id).classList.add("hidden"));
-  $("vPriv").classList.remove("hidden");renderPriv();window.scrollTo(0,0);
+  pageEntiere("vPriv","priv");renderPriv();window.scrollTo(0,0);
 }
 function getUI(){try{return localStorage.getItem("pdc-ui")||"auto"}catch(e){return "auto"}}
 function applyUI(){
@@ -210,6 +209,6 @@ function bindAcc(){
     }catch(e){el.querySelector(".note").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
   };
   const hb=$("accHist");if(hb)hb.onclick=openHist;
-  const st=$("accStats");if(st)st.onclick=()=>{voletCompte(false);openStats();};
+  const st=$("accStats");if(st)st.onclick=openStats;
   const pv=$("accPriv");if(pv)pv.onclick=openPriv;
 }
