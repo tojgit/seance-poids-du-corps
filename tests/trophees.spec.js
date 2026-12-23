@@ -24,19 +24,40 @@ const finir = page => page.evaluate(() => { launch(); show('timer'); finish(); d
 test('un trophée arrive au bon nombre de séances, pas à chaque séance', async ({ page }) => {
   await ouvrir(page, { 'pdc-hist': seances(3) });
   await finir(page);
-  await expect(page.locator('#finSuite .tGain')).toHaveCount(0);
   await expect(page.locator('#finSuite')).toContainText('Encore 1 séance');
+  await page.waitForTimeout(900);
+  await expect(page.locator('.tPop')).toHaveCount(0);
   await finir(page);
-  await expect(page.locator('#finSuite .tGain')).toHaveCount(1);
-  await expect(page.locator('#finSuite')).toContainText('5 séances enregistrées');
+  await expect(page.locator('.tPop')).toContainText('5 séances enregistrées');
+  // En haut de l'écran, un appui ouvre le trophée
+  await expect.poll(async () => Math.round((await page.locator('.tPop').boundingBox()).y)).toBe(10);
+  await page.locator('.tPop button').click();
+  await expect(page.locator('.tFiche')).toContainText('Gagné le');
+  await expect(page.locator('.tPop')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fermer' }).click();
   await finir(page);
-  await expect(page.locator('#finSuite .tGain')).toHaveCount(0);
+  await page.waitForTimeout(900);
+  await expect(page.locator('.tPop')).toHaveCount(0);
+});
+
+test('plusieurs trophées passent l\'un après l\'autre, puis disparaissent seuls', async ({ page }) => {
+  await page.clock.install();
+  await ouvrir(page);
+  await page.evaluate(() => tropheesPopup(['s5', 'r2']));
+  await page.clock.runFor(100);
+  await expect(page.locator('.tPop')).toHaveCount(1);
+  await expect(page.locator('.tPop')).toContainText('5 séances');
+  await page.clock.runFor(6500);
+  await expect(page.locator('.tPop')).toContainText('2 semaines');
+  await page.clock.runFor(6500);
+  await expect(page.locator('.tPop')).toHaveCount(0);
 });
 
 test('les séances déjà faites comptent, sans être fêtées comme nouvelles', async ({ page }) => {
   await ouvrir(page, { 'pdc-hist': seances(16) });
   await finir(page);
-  await expect(page.locator('#finSuite .tGain')).toHaveCount(0);
+  await page.waitForTimeout(900);
+  await expect(page.locator('.tPop')).toHaveCount(0);
   expect(await gagnes(page)).toEqual(['s15', 's5']);
   expect(await page.evaluate(() => TRO.s5 === histLocal().sort((a, b) => a.date.localeCompare(b.date))[4].date)).toBe(true);
 });
@@ -75,7 +96,8 @@ test('fin de programme : carte à partager en trois styles, sans donnée de sant
   const fait = Array.from({ length: 11 }, (_, i) => new Date(Date.now() - (26 - i * 2) * JOUR).toISOString());
   await ouvrir(page, { 'pdc-prog': { id: 'ventre', fait, dur: Array(11).fill(1500), adj: 0, finis: [] } });
   await page.evaluate(() => { progLancerEtape(); finish(); });
-  await expect(page.locator('#finProg')).toContainText('Les 12 étapes du programme sont faites');
+  await expect(page.locator('#finProg')).toContainText('Programme terminé');
+  await expect(page.locator('.tPop')).toContainText('Les 12 étapes du programme sont faites');
   await expect(page.locator('#finProg')).toContainText(/4\s*semaines/);
   await page.locator('#finProg').getByRole('button', { name: 'Partager ma carte' }).click();
   await expect(page.locator('.pSlide img')).toHaveCount(3);

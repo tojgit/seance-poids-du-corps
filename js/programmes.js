@@ -135,13 +135,13 @@ function progValider(part){
   if(part<.75){progFin={p,i:s.i,nb,rate:true};return;}
   tropheesMaj();const plan=progPlan(p);
   PROG.dur[PROG.fait.length]=Math.round(part*TOTAL);PROG.fait.push(new Date().toISOString());PROG.adj=0;
-  const fini=PROG.fait.length>=nb,refait=!!TRO[p.id];
+  const fini=PROG.fait.length>=nb;
   if(fini){
     const sec=plan.reduce((t,e,i)=>t+(PROG.dur[i]||e.min*60),0);
     PROG.finis=PROG.finis.filter(x=>x.id!==p.id).concat({id:p.id,date:new Date().toISOString(),debut:PROG.fait[0],sec});PROG.id=null;PROG.fait=[];PROG.dur=[];
-    troFile=tropheesMaj().filter(id=>id!==p.id);
+    tropheesPopup(tropheesMaj(),3200);
   }
-  progFin={p,i:s.i,nb,fini,refait,neuf:true};progSauver();
+  progFin={p,i:s.i,nb,fini,neuf:true};progSauver();
 }
 // Bilan : « Très dur » ou une gêne forte allège l'étape suivante, « Très facile » la renforce
 function progRessenti(effort,gene){
@@ -285,7 +285,7 @@ function progClic(ev){
 function progFinRendre(){
   const el=$("finProg"),F=progFin;el.classList.toggle("hidden",!F);$("doneBox").classList.toggle("progFini",!!(F&&F.fini));if(!F)return;
   el.classList.toggle("fini",!!F.fini);
-  if(F.fini){el.innerHTML=tropheesFiniHtml(F.p,F.refait);return;}
+  if(F.fini){el.innerHTML=tropheesFiniHtml(F);F.neuf=F.neuf&&!F.vu;F.vu=true;progAnimer();return;}
   const f=F.rate?F.i:F.i+1,reste=F.nb-f;
   let t;
   if(F.rate)t=`<b>${F.p.nom}</b><p>L'étape ${F.i+1} n'est pas validée : elle t'attend pour la prochaine fois.</p>`;

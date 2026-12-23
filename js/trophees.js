@@ -115,23 +115,34 @@ function tropheesDetail(id){
 }
 
 // ---------- Fin de séance et de programme ----------
-// Trophées gagnés avec la dernière étape d'un programme, montrés après le bilan
-let troFile=[];
-const troGagne=(t,refait)=>`<div class="tHero">${medaille(t,"tPop")}</div><p class="tGain">${refait?"Programme refait":"Trophée gagné"}</p><h3 class="tNom"><span>${t.nom}</span></h3><p class="tPour">${t.gagne}.</p>`;
-function tropheesFin(neufs,enregistree){
-  const L=trophees(),l=[...new Set(troFile.concat(neufs))].map(id=>L.find(t=>t.id===id)).filter(Boolean),p=progFin&&progFin.fini?progDe(progFin.p.suite):null;
-  // Le prochain trophée ne s'affiche que s'il n'y a rien d'autre à fêter ou à choisir
-  const t=enregistree&&!l.length&&!p&&tropheeProchain();
-  troFile=[];
-  $("finSuite").innerHTML=l.map(t=>troGagne(t)).join("")
-    +(p?`<div class="tEt"><h3>Et maintenant ?</h3><div class="tChoix"><button data-id="${p.id}">${progFig(p.f)}<b>${p.nom}</b><small>Le programme suivant</small></button><button data-p="accueil">${progFig("squatSaute")}<b>Séance libre</b><small>Le thème que tu veux</small></button></div></div>`:"")
-    +(t?`<button class="tProch" data-p="trophees">${medaille(t)}<span><small>${troReste(t)} avant le trophée «&nbsp;${t.nom}&nbsp;»</small>${troBarre(t)}</span></button>`:"");
-  progAnimer();
+// Trophée gagné : un popup descend du haut de l'écran puis repart seul. Plusieurs trophées passent l'un après l'autre.
+let troFile=[],troMontre=false;
+function tropheesPopup(ids,delai){troFile.push(...ids);setTimeout(troSuivant,delai||0);}
+function troSuivant(){
+  if(troMontre||!troFile.length)return;
+  const id=troFile.shift(),t=trophees().find(x=>x.id===id);if(!t){troSuivant();return;}
+  troMontre=true;
+  const el=document.createElement("div");el.className="tPop";el.setAttribute("role","status");
+  el.innerHTML=`<button>${medaille(t)}<span><small>Trophée gagné</small><b>${t.nom}</b><em>${t.gagne}</em></span></button>`;
+  let fini=false;
+  const partir=()=>{if(fini)return;fini=true;clearTimeout(minuteur);el.classList.remove("on");setTimeout(()=>{el.remove();troMontre=false;troSuivant();},400);};
+  const minuteur=setTimeout(partir,6000);
+  let y0=null;
+  el.addEventListener("pointerdown",e=>{y0=e.clientY;});
+  // Un geste vers le haut le range ; un appui ouvre le trophée
+  el.addEventListener("pointermove",e=>{if(y0!==null&&y0-e.clientY>12){y0=null;partir();}});
+  el.querySelector("button").onclick=()=>{if(fini)return;partir();tropheesDetail(t.id);};
+  document.body.appendChild(el);void el.offsetWidth;el.classList.add("on");vib([60,60,120]);
 }
-function tropheesFiniHtml(p,refait){
-  const t=trophees().find(x=>x.id===p.id),r=resumeProgramme(p.id);
-  return troGagne({...t,ok:true},refait)+`<div class="pChif">${r.chiffres.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>`
-    +`<button class="finGo" data-carte="${p.id}">Partager ma carte</button>`;
+function tropheesFin(neufs,enregistree){
+  const p=progFin&&progFin.fini?progDe(progFin.p.suite):null,t=enregistree&&!p&&tropheeProchain();
+  $("finSuite").innerHTML=(p?`<div class="tEt"><h3>Et maintenant ?</h3><div class="tChoix"><button data-id="${p.id}">${progFig(p.f)}<b>${p.nom}</b><small>Le programme suivant</small></button><button data-p="accueil">${progFig("squatSaute")}<b>Séance libre</b><small>Le thème que tu veux</small></button></div></div>`:"")
+    +(t?`<button class="tProch" data-p="trophees">${medaille(t)}<span><small>${troReste(t)} avant le trophée «&nbsp;${t.nom}&nbsp;»</small>${troBarre(t)}</span></button>`:"");
+  progAnimer();tropheesPopup(neufs,500);
+}
+function tropheesFiniHtml(F){
+  const r=resumeProgramme(F.p.id);
+  return `<div class="tHero">${progAnneau(F.p,F.nb,F.neuf)}</div><p class="tGain">Programme terminé</p><h3 class="tNom"><span>${F.p.nom}</span></h3><div class="pChif">${r.chiffres.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div><button class="finGo" data-carte="${F.p.id}">Partager ma carte</button>`;
 }
 
 // ---------- Carte de fin de programme (image PNG, mêmes styles que la carte de séance) ----------

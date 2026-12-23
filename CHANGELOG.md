@@ -3,7 +3,7 @@
 ## 1.24.0
 
 - Trophées : 21 trophées, chacun pour une étape précise écrite sous son nom (finir un programme, faire 5, 15, 30, 50, 100 ou 200 séances, tenir des semaines d'affilée, essayer tous les thèmes…). Ils se trouvent dans « Mes stats ». Les séances déjà faites comptent, et un trophée gagné ne se perd jamais.
-- Fin de séance : le trophée gagné s'affiche avec ce qui l'a débloqué, puis le prochain à décrocher.
+- Trophée gagné : un popup descend du haut de l'écran, dit ce qui l'a débloqué, puis disparaît seul. Le toucher ouvre le trophée. La fin de séance montre le prochain à décrocher.
 - Écran de fin allégé : une seule action principale à la fois. Une fois le bilan enregistré, il reste le partage et « Mes stats » ; les étirements en plus se proposent avant le bilan.
 - Fin de programme : une carte spéciale à partager, en trois styles, avec le nombre de séances, le temps de sport et l'exercice du début face à celui de la fin. Après le bilan, l'appli propose le programme suivant ou une séance libre.
 

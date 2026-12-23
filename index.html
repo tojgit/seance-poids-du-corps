@@ -818,12 +818,15 @@ p.pAdj{color:var(--txt);font-weight:700}
 .tMed{--tn:#303036;display:block;width:100%;overflow:visible}html[data-ui="light"] .tMed{--tn:#121212}
 .done .finProg.fini{display:block;text-align:center}
 .tHero{width:min(62%,210px);margin:6px auto 14px}
-.tPop{animation:tPop .9s .9s cubic-bezier(.2,1.3,.4,1) both}
-@keyframes tPop{from{transform:scale(.35) rotate(-50deg);opacity:0}}
+.tPop{position:fixed;z-index:120;top:calc(10px + env(safe-area-inset-top));left:50%;width:min(calc(100vw - 20px),420px);transform:translate(-50%,-160%);transition:transform .55s cubic-bezier(.2,1.25,.4,1);touch-action:none}
+.tPop.on{transform:translate(-50%,0)}
+.tPop button{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:12px 18px 12px 12px;border:0;border-radius:24px;background:#121212;color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
+html:not([data-ui="light"]) .tPop button{background:#2a2a2f}
+.tPop .tMed{--tn:#3a3a42!important}
+.tPop small{display:block;font:700 13px Figtree,sans-serif;color:#ffd84d}.tPop b{display:block;font:900 19px/1.15 var(--fd);text-transform:uppercase;margin:1px 0 3px}.tPop em{display:block;font:500 13.5px/1.3 Figtree,sans-serif;color:#d0d0d4}
 .finCarte .tGain{font:800 14px var(--fd);text-transform:uppercase;color:var(--orange);margin:0 0 6px;text-align:center}
-.tNom{font:900 25px/1.2 var(--fd);font-stretch:108%;text-transform:uppercase;text-align:center;margin:0 0 6px}
+.tNom{font:900 25px/1.2 var(--fd);font-stretch:108%;text-transform:uppercase;text-align:center;margin:0 0 14px}
 .tNom span{background:var(--mark);color:var(--onmark);padding:1px 8px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.finCarte .tPour{text-align:center;color:var(--mut);font-size:15px;margin:0 0 16px}
 .finProg .pChif{text-align:left}.done .pChif b{margin:0;font:900 clamp(18px,5.6vw,23px)/1.1 var(--fd);text-transform:none}
 #finSuite{text-align:left}#finSuite:empty{display:none}
 .tEt h3{font:900 16px var(--fd);text-transform:uppercase;margin:22px 0 10px}
@@ -850,7 +853,7 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
 .tFiche p{color:var(--mut);margin:0 0 4px}.tFiche p b{color:var(--txt)}.tFiche .go{text-align:left;width:100%;margin-top:16px}.tFiche .reroll{margin:10px 0 0;width:100%}
 #troLien button{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:20px;box-shadow:var(--ombre);padding:10px 16px 10px 12px;margin:0 0 12px;min-height:64px}
 #troLien .tMed{width:44px;flex:none}#troLien span{flex:1;min-width:0}#troLien b{display:block;font:800 15px var(--fd);text-transform:uppercase}#troLien small{font-size:13.5px;color:var(--mut)}#troLien i{font:900 22px var(--fd);color:var(--mut)}
-@media (prefers-reduced-motion:reduce){.tPop{animation:none}}
+@media (prefers-reduced-motion:reduce){.tPop{transition:none}}
 @media (prefers-reduced-motion:reduce){.pAnn path.neuf{animation:none}}
 </style>
 </head>
