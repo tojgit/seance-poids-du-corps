@@ -1,6 +1,6 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE="seances-1.20.2-e53a7bf7da";
-const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/etirements.js","js/exercices.js","js/fin.js","js/historique.js","js/installation.js","js/journal.js","js/main.js","js/partage.js","js/pilates.js","js/rappels.js","js/saison.js","js/statistiques.js","js/surprise.js","js/themes.js"];
+const CACHE="seances-1.20.3-10ae1a9737";
+const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","badge-96.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/etirements.js","js/exercices.js","js/fin.js","js/historique.js","js/installation.js","js/journal.js","js/main.js","js/partage.js","js/pilates.js","js/rappels.js","js/saison.js","js/statistiques.js","js/surprise.js","js/themes.js"];
 
 // Installation : on prépare le cache, sans prendre le contrôle tout de suite.
 // La nouvelle version attend que la page demande l'activation (bannière « Mettre à jour »).
@@ -27,11 +27,27 @@ self.addEventListener("fetch",e=>{
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{const copy=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});return resp;})));
 });
 
+// Image d'une notification, lue dans le cache et transmise dans la notification elle-même (data:).
+// Avec une simple adresse, le navigateur la télécharge au moment d'afficher : appli fermée, cela peut
+// échouer, et Android met alors un rond gris avec l'initiale du site à la place du logo.
+async function imageNotif(nom){
+  try{
+    const r=await caches.match(nom)||await fetch(nom);
+    if(!r.ok)return nom;
+    const octets=new Uint8Array(await r.arrayBuffer());
+    let s="";for(const o of octets)s+=String.fromCharCode(o);
+    return "data:image/png;base64,"+btoa(s);
+  }catch(err){return nom;}
+}
+async function afficherRappel(d){
+  const [icon,badge]=await Promise.all([imageNotif("icon-192.png"),imageNotif("badge-96.png")]);
+  return self.registration.showNotification(d.titre||"Séances poids du corps",{
+    body:d.corps||"C'est l'heure de ta séance.",icon,badge,tag:"rappel-seance",renotify:true,data:{url:"./"}});
+}
 // 1.20.0 : rappels de séance envoyés par Supabase (fonction envoi-rappels)
 self.addEventListener("push",e=>{
   let d={};try{d=e.data?e.data.json():{};}catch(err){d={corps:e.data&&e.data.text()};}
-  e.waitUntil(self.registration.showNotification(d.titre||"Séances poids du corps",{
-    body:d.corps||"C'est l'heure de ta séance.",icon:"icon-192.png",badge:"badge-96.png",tag:"rappel-seance",renotify:true,data:{url:"./"}}));
+  e.waitUntil(afficherRappel(d));
 });
 self.addEventListener("notificationclick",e=>{
   e.notification.close();
