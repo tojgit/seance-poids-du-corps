@@ -3,6 +3,7 @@
 ## 1.22.0
 
 - Rappels : quand un programme est en cours, la notification dit où on en est (« Ventre solide : étape 5 sur 12 »), avec la séance au menu et sa durée. La toucher ouvre la fiche du programme. L'avancée reste sur le téléphone : elle n'est pas transmise au service d'envoi des rappels.
+- Accueil : sous « Suivre un programme », le texte devient « Progresse étape par étape ».
 
 ## 1.21.0
 

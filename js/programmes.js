@@ -163,7 +163,7 @@ function progAccueil(){
   const s=progProchaine();
   el.innerHTML=s
     ?`<div class="pCarte"><button class="pVoir" data-p="fiche" aria-label="Voir le programme ${s.p.nom}">${progAnneau(s.p,s.i)}<span><b>${s.p.nom}</b><small>Étape ${s.i+1} sur ${progEtapes(s.p).length}</small><small>${THEMES[s.t].name}, ${s.min} min</small></span></button><button class="pFl" data-p="etape" aria-label="Faire l'étape ${s.i+1}">→</button></div>`
-    :`<button class="pInvite" data-p="liste">${progFig("pompes")}<span><b>Suivre un programme</b><small>Des séances déjà choisies</small></span><i aria-hidden="true">→</i></button>`;
+    :`<button class="pInvite" data-p="liste">${progFig("pompes")}<span><b>Suivre un programme</b><small>Progresse étape par étape</small></span><i aria-hidden="true">→</i></button>`;
   el.insertAdjacentHTML("beforeend",`<p class="lbl">Ou une séance libre</p>`);
   progAnimer();
 }
