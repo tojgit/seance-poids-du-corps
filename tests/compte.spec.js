@@ -84,3 +84,17 @@ test('le bouton Compte ramène à l\'accueil depuis le minuteur', async ({ page 
   await expect(page.locator('#vChoose')).toBeVisible();
   await expect(page.locator('#acc')).toBeVisible();
 });
+
+test('Options : changer l\'apparence, ouvrir le diagnostic, revenir à la connexion', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+  await page.goto('/');
+  await page.click('#accBtn');
+  await page.click('#accPriv');
+  await page.getByRole('button', { name: 'Sombre' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-ui', 'dark');
+  await expect(page.getByRole('button', { name: 'Sombre' })).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.diag summary').click();
+  await expect(page.locator('#logCopy')).toBeVisible();
+  await page.locator('#privCo').click();
+  await expect(page.locator('#accMail')).toBeVisible();
+});

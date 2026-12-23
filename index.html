@@ -758,6 +758,28 @@ html.enCours #hTitle{min-height:0}
 .rapNote:empty{display:none}
 .rapTest{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:13px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--txt);font:700 15px Figtree,sans-serif;cursor:pointer}
 .rapTest:disabled{opacity:.5}
+/* 1.33.0 : page Options */
+#vPriv .stTitre{margin-bottom:22px}
+#privBody .regTitre{font:800 11px var(--fd);letter-spacing:.16em;margin:0 0 10px}
+.uiSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--seg);border-radius:24px;padding:5px;margin-bottom:26px}
+.uiSeg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:54px;border:0;border-radius:18px;background:none;color:var(--mut);font:600 13px/1 Figtree,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s}
+.uiSeg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.uiSeg button[aria-pressed=true]{background:var(--card);color:var(--txt);box-shadow:var(--ombre)}.uiSeg button[aria-pressed=true] svg{color:var(--orange)}
+html:not([data-ui="light"]) .uiSeg button[aria-pressed=true]{background:#2c2c31}
+.optG{margin-bottom:26px}
+.regCarte .optL{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:13px 18px;border:0;background:none;color:var(--txt);text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button.optL,a.optL{cursor:pointer}button.optL:active,a.optL:active{background:var(--hov)}
+.optL .regTxt b{font-size:14px}.optL .regTxt small{white-space:normal}
+.optL>.regChev{transform:rotate(-45deg)}.diag .optL>.regChev{transform:rotate(45deg) translate(-2px,-2px)}.diag[open] .optL>.regChev{transform:rotate(225deg) translate(-2px,-2px)}
+.optL.danger .regTxt b,.optL.danger .regIco{color:var(--orange)}
+/* Le Carnet : un encart en feuille de carnet, pas une ligne de réglage */
+.optCarnet{position:relative;display:block;margin:34px 0 22px;padding:30px 20px 18px 58px;border-radius:6px 6px 20px 20px;color:#1f2a44;text-decoration:none;transform:rotate(-1deg);transition:transform .35s var(--ease);-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(90deg,transparent 42px,#e08a7d 42px,#e08a7d 43.5px,transparent 43.5px),repeating-linear-gradient(transparent 0 25px,#cfd6e0 25px 26px) 0 -1px,#fbf6ea;box-shadow:0 14px 28px -16px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.12)}
+.optCarnet::before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:20px;background:radial-gradient(circle at 50% 14px,#1f2a44 0 3px,transparent 3.6px) 0 0/22px 20px round no-repeat,linear-gradient(90deg,transparent 9.5px,#8f98a8 9.5px 12.5px,transparent 12.5px) 0 0/22px 14px round no-repeat}
+.optCarnet:active{transform:rotate(0) scale(.985)}
+.optCarnet b{display:block;font:900 24px/26px var(--fd);text-transform:uppercase}
+.optCarnet span{display:block;font:500 15px/26px Figtree,sans-serif;margin-top:0}
+.optCarnet em{display:block;font:700 15px/26px Figtree,sans-serif;color:#c43e2c}
 /* 1.32.0 : Mon compte, dans le style des cartes du dessous */
 .voletIn .acc{padding-bottom:0;border-bottom:0;margin-bottom:26px}
 .accTete{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
@@ -1091,8 +1113,8 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
 
   <section id="vPriv" class="hidden">
     <button class="reroll" id="privBack">← Retour</button>
-    <div class="lbl">Compte et confidentialité</div>
-    <div class="card" id="privBody"></div>
+    <h2 class="stTitre"><span>Options</span></h2>
+    <div id="privBody"></div>
   </section>
 
   <section id="vHist" class="hidden">
@@ -1124,28 +1146,28 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.32.0"></script>
-<script src="js/exercices.js?v=1.32.0"></script>
-<script src="js/pilates.js?v=1.32.0"></script>
-<script src="js/themes.js?v=1.32.0"></script>
-<script src="js/animations.js?v=1.32.0"></script>
-<script src="js/etat.js?v=1.32.0"></script>
-<script src="js/choix.js?v=1.32.0"></script>
-<script src="js/app.js?v=1.32.0"></script>
-<script src="js/etirements.js?v=1.32.0"></script>
-<script src="js/fin.js?v=1.32.0"></script>
-<script src="js/compte.js?v=1.32.0"></script>
-<script src="js/historique.js?v=1.32.0"></script>
-<script src="js/statistiques.js?v=1.32.0"></script>
-<script src="js/saison.js?v=1.32.0"></script>
-<script src="js/installation.js?v=1.32.0"></script>
-<script src="js/partage.js?v=1.32.0"></script>
-<script src="js/rappels.js?v=1.32.0"></script>
-<script src="js/programmes.js?v=1.32.0"></script>
-<script src="js/trophees.js?v=1.32.0"></script>
-<script src="js/glisser.js?v=1.32.0"></script>
-<script src="js/main.js?v=1.32.0"></script>
-<script src="js/surprise.js?v=1.32.0"></script>
-<script src="js/retour.js?v=1.32.0"></script>
+<script src="js/journal.js?v=1.33.0"></script>
+<script src="js/exercices.js?v=1.33.0"></script>
+<script src="js/pilates.js?v=1.33.0"></script>
+<script src="js/themes.js?v=1.33.0"></script>
+<script src="js/animations.js?v=1.33.0"></script>
+<script src="js/etat.js?v=1.33.0"></script>
+<script src="js/choix.js?v=1.33.0"></script>
+<script src="js/app.js?v=1.33.0"></script>
+<script src="js/etirements.js?v=1.33.0"></script>
+<script src="js/fin.js?v=1.33.0"></script>
+<script src="js/compte.js?v=1.33.0"></script>
+<script src="js/historique.js?v=1.33.0"></script>
+<script src="js/statistiques.js?v=1.33.0"></script>
+<script src="js/saison.js?v=1.33.0"></script>
+<script src="js/installation.js?v=1.33.0"></script>
+<script src="js/partage.js?v=1.33.0"></script>
+<script src="js/rappels.js?v=1.33.0"></script>
+<script src="js/programmes.js?v=1.33.0"></script>
+<script src="js/trophees.js?v=1.33.0"></script>
+<script src="js/glisser.js?v=1.33.0"></script>
+<script src="js/main.js?v=1.33.0"></script>
+<script src="js/surprise.js?v=1.33.0"></script>
+<script src="js/retour.js?v=1.33.0"></script>
 </body>
 </html>
