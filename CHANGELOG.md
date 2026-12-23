@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.31.1
+
+- Compte : l'objectif de minutes par semaine (« Mes stats ») suit maintenant le compte, comme les programmes, les trophées et l'historique.
+
 ## 1.31.0
 
 - Séance : bips, vibration et voix deviennent des boutons à icône, allumés ou barrés, réunis dans un seul bloc avec le choix de la voix. « Souffle » n'apparaît que pour les séances qui s'en servent (Pilates).

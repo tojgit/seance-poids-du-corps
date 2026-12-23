@@ -6,7 +6,7 @@ async function getSB(){
   if(!sb){const m=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");sb=m.createClient(SB_URL,SB_KEY);}
   return sb;
 }
-function snapshot(){return {mat:MAT,excl:[...EXCL],eq,theme,level,prog:PROG,tro:TRO,ts:{...TS}};}
+function snapshot(){return {mat:MAT,excl:[...EXCL],eq,theme,level,prog:PROG,tro:TRO,but:objectif(),ts:{...TS}};}
 function cloudSave(){
   if(!sbUser||applying)return;
   clearTimeout(syncT);
@@ -33,6 +33,8 @@ function applyData(d){
     // Un programme sans horodatage n'a jamais été lancé : il n'efface pas celui commencé sans compte
     if(rts.prog&&newer("prog")&&d.prog&&typeof d.prog==="object"){TS.prog=rts.prog||TS.prog||"";progAppliquer(d.prog);}
     tropheesFusion(d.tro);
+    // Objectif de minutes par semaine (Mes stats)
+    if(rts.but&&newer("but")&&+d.but>0){TS.but=rts.but;try{localStorage.setItem("pdc-objectif",+d.but)}catch(e){logErr("stockage",e)}}
     try{localStorage.setItem("pdc-ts",JSON.stringify(TS))}catch(e){logErr("stockage",e)}
     pending=draw(theme,eq,recent);
   }finally{applying=false;}
@@ -42,7 +44,7 @@ function claimLocal(uid){
   let owner=null;try{owner=localStorage.getItem("pdc-owner")}catch(e){logErr("stockage",e)}
   if(owner===uid)return;
   if(owner){
-    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl");localStorage.removeItem("pdc-ts");localStorage.removeItem("pdc-synced");localStorage.removeItem("pdc-prog");localStorage.removeItem("pdc-tro")}catch(e){logErr("stockage",e)}
+    try{localStorage.removeItem("pdc-hist");localStorage.removeItem("pdc-mat");localStorage.removeItem("pdc-excl");localStorage.removeItem("pdc-ts");localStorage.removeItem("pdc-synced");localStorage.removeItem("pdc-prog");localStorage.removeItem("pdc-tro");localStorage.removeItem("pdc-objectif")}catch(e){logErr("stockage",e)}
     MAT={};EXCL=new Set();TS={};PROG=progLire(null);TRO={};
   }
   try{localStorage.setItem("pdc-owner",uid)}catch(e){logErr("stockage",e)}
