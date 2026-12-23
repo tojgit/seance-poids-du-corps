@@ -1,5 +1,5 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE="seances-1.21.0-1dbb3fe698";
+const CACHE="seances-1.22.0-652c4f8eb6";
 const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","badge-96.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/etirements.js","js/exercices.js","js/fin.js","js/historique.js","js/installation.js","js/journal.js","js/main.js","js/partage.js","js/pilates.js","js/programmes.js","js/rappels.js","js/saison.js","js/statistiques.js","js/surprise.js","js/themes.js"];
 
 // Installation : on prépare le cache, sans prendre le contrôle tout de suite.
@@ -7,7 +7,7 @@ const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener("message",e=>{if(e.data==="SKIP_WAITING")self.skipWaiting();});
 self.addEventListener("activate",e=>e.waitUntil(
-  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!=="seances-etat").map(k=>caches.delete(k))))
     .then(()=>self.clients.claim())));
 
 self.addEventListener("fetch",e=>{
@@ -39,10 +39,18 @@ async function imageNotif(nom){
     return "data:image/png;base64,"+btoa(s);
   }catch(err){return nom;}
 }
+// Programme en cours : son texte, préparé par l'appli (progNoter dans js/programmes.js), remplace le message habituel
+async function etapeProgramme(){
+  try{
+    const r=await (await caches.open("seances-etat")).match("etape-programme");if(!r)return null;
+    const m=await r.json();return {titre:m.titre,corps:m.corps[Math.floor(Date.now()/864e5)%m.corps.length]};
+  }catch(err){return null;}
+}
 async function afficherRappel(d){
+  const prog=await etapeProgramme();if(prog)d=prog;
   const [icon,badge]=await Promise.all([imageNotif("icon-192.png"),imageNotif("badge-96.png")]);
   return self.registration.showNotification(d.titre||"Séances poids du corps",{
-    body:d.corps||"C'est l'heure de ta séance.",icon,badge,tag:"rappel-seance",renotify:true,data:{url:"./"}});
+    body:d.corps||"C'est l'heure de ta séance.",icon,badge,tag:"rappel-seance",renotify:true,data:{url:prog?"./?programme":"./",programme:!!prog}});
 }
 // 1.20.0 : rappels de séance envoyés par Supabase (fonction envoi-rappels)
 self.addEventListener("push",e=>{
@@ -53,6 +61,7 @@ self.addEventListener("notificationclick",e=>{
   e.notification.close();
   e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(ws=>{
     const w=ws.find(x=>x.url.startsWith(self.registration.scope));
+    if(w&&e.notification.data&&e.notification.data.programme)w.postMessage("PROGRAMME");
     return w?w.focus():clients.openWindow(e.notification.data&&e.notification.data.url||"./");
   }));
 });

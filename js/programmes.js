@@ -37,9 +37,32 @@ function progLire(d){
 }
 let PROG=progLire(null);
 try{PROG=progLire(JSON.parse(localStorage.getItem("pdc-prog")||"null"));}catch(e){logErr("stockage",e)}
-function progSauver(){touch("prog");try{localStorage.setItem("pdc-prog",JSON.stringify(PROG))}catch(e){logErr("stockage",e)}cloudSave();}
+function progSauver(){touch("prog");try{localStorage.setItem("pdc-prog",JSON.stringify(PROG))}catch(e){logErr("stockage",e)}progNoter();cloudSave();}
 // Réglage reçu du compte (voir applyData)
 function progAppliquer(d){PROG=progLire(d);try{localStorage.setItem("pdc-prog",JSON.stringify(PROG))}catch(e){logErr("stockage",e)}if(document.documentElement.dataset.vue==="prog")progRendre(true);}
+
+// Rappels : le texte de la prochaine étape est rangé sur le téléphone, et le service worker le met à la place
+// du message habituel quand un rappel arrive (afficherRappel dans sw.js). Rien de l'avancée ne part au serveur des rappels.
+const PROG_NOTIF_CACHE="seances-etat",PROG_NOTIF_CLE="etape-programme";
+function progMessage(){
+  const p=progDe(PROG.id);if(!p)return null;
+  const E=progEtapes(p),i=PROG.fait.length,n=E.length,quoi=`${THEMES[E[i].t].name}, environ ${progDuree(E[i].t,progPalier(p,i))} min.`;
+  return {titre:`${p.nom} : étape ${i+1} sur ${n}`,corps:
+    i===0?[`Ta première séance t'attend : ${quoi}`]
+    :i===n-1?[`C'est la dernière étape ! ${quoi}`]
+    :i===n/2?[`Tu es à la moitié du programme. Au menu : ${quoi}`]
+    :[`Au menu : ${quoi} ${i>1?`Déjà ${i} séances faites.`:"Une séance déjà faite."}`,`On reprend où tu en étais : ${quoi} Encore ${n-i} séances.`]};
+}
+let progNote=null,progNoteFile=Promise.resolve();
+function progNoter(){
+  const t=JSON.stringify(progMessage());
+  if(t===progNote||!("caches" in window))return;
+  progNote=t;
+  progNoteFile=progNoteFile.then(()=>caches.open(PROG_NOTIF_CACHE)).then(c=>t==="null"?c.delete(PROG_NOTIF_CLE):c.put(PROG_NOTIF_CLE,new Response(t))).catch(e=>logErr("rappels",e));
+}
+// Rappel touché : on arrive sur la fiche du programme, sauf si une séance est en cours ou attend son bilan
+function progDepuisRappel(){if(PROG.id&&!(lancee&&!finished)&&!pendingSess)openProg("fiche",PROG.id);}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="PROGRAMME")progDepuisRappel();});
 
 // Palier de l'étape i, avec le réglage du dernier ressenti s'il s'agit de la prochaine
 function progPalier(p,i){
@@ -134,6 +157,7 @@ function progAnneau(p,fait,neuf){
 
 // ---------- Accueil ----------
 function progAccueil(){
+  progNoter();
   const el=$("progAccueil"),vue=document.documentElement.dataset.vue||"choose",on=vue==="choose"&&!$("vChoose").classList.contains("hidden")&&!(lancee&&!finished);
   el.classList.toggle("hidden",!on);if(!on)return;
   const s=progProchaine();

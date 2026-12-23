@@ -2,6 +2,7 @@
 const seanceReprise=restaurerEnCours();
 choose();header();plan();render();
 if(seanceReprise){show("timer");setTimeout(()=>showToast("Séance retrouvée, là où tu en étais"),300);}
+if(new URLSearchParams(location.search).has("programme")){history.replaceState(null,"",location.pathname);progDepuisRappel();}
 initAuth().catch(()=>{});
 if("serviceWorker" in navigator){window.addEventListener("load",async()=>{
   try{

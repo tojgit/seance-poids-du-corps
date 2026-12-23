@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.0
+
+- Rappels : quand un programme est en cours, la notification dit où on en est (« Ventre solide : étape 5 sur 12 »), avec la séance au menu et sa durée. La toucher ouvre la fiche du programme. L'avancée reste sur le téléphone : elle n'est pas transmise au service d'envoi des rappels.
+
 ## 1.21.0
 
 - Programmes : six suites de séances déjà choisies (La reprise, Ventre solide, Bras et dos, Jambes fortes, Du souffle, Pilates pas à pas), de 12 à 18 séances. On lance un programme en une touche, chaque séance est une étape, et l'anneau du logo se referme au fil des séances.
