@@ -816,7 +816,10 @@ p.pAdj{color:var(--txt);font-weight:700}
 .finProg .reroll{grid-column:1/-1;margin:0;width:100%}
 /* 1.24.0 : trophées */
 .tMed{display:block;width:100%;overflow:visible}
-.tNuit{display:block;background:#161618;color:#f5f5f2;border-radius:20px}html:not([data-ui="light"]) .tNuit{background:var(--card)}
+/* Néon : couleurs des tubes sur fond sombre, puis sur fond clair */
+:root,.tPop{--n-rose-0:#b9323f;--n-rose-1:#f0606a;--n-rose-2:#ffc0bb;--n-rose-3:#e8336f;--n-jaune-0:#c47a22;--n-jaune-1:#f5b14c;--n-jaune-2:#ffe9b8;--n-jaune-3:#f3962a;--n-cyan-0:#2487a6;--n-cyan-1:#55cbe2;--n-cyan-2:#d2fcff;--n-cyan-3:#2b8cf0;--n-blanc-0:#a8a7a2;--n-blanc-1:#f4f3ef;--n-blanc-2:#ffffff;--n-blanc-3:#c9c4b8;--n-vert-0:#21906a;--n-vert-1:#4fdba1;--n-vert-2:#d3ffea;--n-vert-3:#1fbd86;--n-violet-0:#6d42c6;--n-violet-1:#ab86fa;--n-violet-2:#e8dcff;--n-violet-3:#7d3cf5;--n-eteint-0:#39393e;--n-eteint-1:#5f5f66;--n-eteint-2:#8a8a91;--n-eteint-3:#000;--n-halo:.95;--n-verre:.24;--n-ombre:rgba(0,0,0,.55)}
+html[data-ui="light"]{--n-rose-0:#b01f3a;--n-rose-1:#ee4463;--n-rose-2:#ffd3d6;--n-rose-3:#ff7d9b;--n-jaune-0:#b56a00;--n-jaune-1:#f7a61c;--n-jaune-2:#fff1c4;--n-jaune-3:#ffc455;--n-cyan-0:#0d6f8d;--n-cyan-1:#1caed3;--n-cyan-2:#d4f8ff;--n-cyan-3:#62c9ff;--n-blanc-0:#121212;--n-blanc-1:#37373d;--n-blanc-2:#a2a2aa;--n-blanc-3:#d9d6cf;--n-vert-0:#0d7550;--n-vert-1:#1dba81;--n-vert-2:#d2ffea;--n-vert-3:#66e2b5;--n-violet-0:#5226b4;--n-violet-1:#8751ee;--n-violet-2:#e7dbff;--n-violet-3:#b08dff;--n-eteint-0:#bfbbb1;--n-eteint-1:#d6d2c8;--n-eteint-2:#f3f1eb;--n-eteint-3:#fff;--n-halo:.6;--n-verre:.2;--n-ombre:rgba(70,50,20,.18)}
+.tNuit{display:block;background:var(--card);border-radius:20px;box-shadow:var(--ombre)}
 .tAllume{animation:tAllume 1.3s .25s both}@keyframes tAllume{0%,14%,22%{opacity:.18}16%,20%,34%{opacity:1}38%{opacity:.35}44%,100%{opacity:1}}
 .done .finProg.fini{display:block;text-align:center}
 .tHero{width:min(62%,210px);margin:6px auto 14px}
@@ -842,14 +845,14 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
 .tBar{display:block;height:7px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.tBar i{display:block;height:100%;border-radius:9px;background:var(--orange)}
 .tUne{background:var(--orange);color:#fff;border-radius:24px;padding:18px;margin:0 0 6px}
 .tUne>div{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:12px;align-items:center;margin-bottom:14px}
-.tUne .tNuit{padding:9px;background:#161618!important}.tFiche .tNuit,#troLien .tNuit,.tProch .tNuit{background:#161618!important}.tUne p{margin:0;font-size:15px}.tUne h3{font:900 23px/1.08 var(--fd);text-transform:uppercase;margin:4px 0 8px}
+.tUne .tNuit{padding:9px;box-shadow:none}.tFiche .tNuit,#troLien .tNuit,.tProch .tNuit{box-shadow:none}.tFiche .tNuit,#troLien .tNuit{background:var(--bg)}.tUne p{margin:0;font-size:15px}.tUne h3{font:900 23px/1.08 var(--fd);text-transform:uppercase;margin:4px 0 8px}
 .tUne .tBar{background:rgba(255,255,255,.32)}.tUne .tBar i{background:#fff}
 .tUne .go{background:#fff;color:#121212;margin:0;width:100%}
 .tFam{display:flex;justify-content:space-between;align-items:baseline}.tFam small{font:600 14px Figtree,sans-serif;color:var(--mut);text-transform:none}
 .tGr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;padding:18px 10px 20px;border-radius:24px}
 #vProg .tGr button{text-align:center;font:700 14px/1.2 Figtree,sans-serif;padding:0;display:block;align-self:start}
 .tGr .tMed{width:84%;margin:0 auto 8px;transition:transform .25s var(--ease)}.tGr button:active .tMed{transform:scale(.94)}
-.tGr small{display:block;font:500 13px/1.25 Figtree,sans-serif;color:#a3a3a9;margin-top:3px}
+.tGr small{display:block;font:500 13px/1.25 Figtree,sans-serif;color:var(--mut);margin-top:3px}
 .tFiche{text-align:center}.tFiche .tNuit{padding:20px 0 16px;margin:4px 0 16px}.tFiche .tMed{width:min(62%,210px);margin:0 auto}.tFiche h3{font:900 22px/1.1 var(--fd);text-transform:uppercase;margin:0 0 6px}
 .tFiche p{color:var(--mut);margin:0 0 4px}.tFiche p b{color:var(--txt)}.tFiche .go{text-align:left;width:100%;margin-top:16px}.tFiche .reroll{margin:10px 0 0;width:100%}
 #troLien button{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:20px;box-shadow:var(--ombre);padding:10px 16px 10px 12px;margin:0 0 12px;min-height:64px}

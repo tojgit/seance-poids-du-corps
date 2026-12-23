@@ -63,8 +63,9 @@ const troBarre=t=>`<span class="tBar"><i style="width:${Math.round(t.fait/t.sur*
 
 // ---------- Dessins : des trophées en tubes de néon (d'après la photo choisie par Thomas) ----------
 // Programmes : coupe ; séances : étoile ; régularité : flamme et lauriers ; curiosité : boussole, lotus, couronne.
-// Couleur : [bord du tube, tube, reflet, halo]. Un trophée à gagner est une enseigne éteinte.
-const NEON={rose:["#b9323f","#f0606a","#ffc0bb","#e8336f"],jaune:["#c47a22","#f5b14c","#ffe9b8","#f3962a"],cyan:["#2487a6","#55cbe2","#d2fcff","#2b8cf0"],blanc:["#a8a7a2","#f4f3ef","#ffffff","#c9c4b8"],vert:["#21906a","#4fdba1","#d3ffea","#1fbd86"],violet:["#6d42c6","#ab86fa","#e8dcff","#7d3cf5"],eteint:["#39393e","#5f5f66","#8a8a91",""]};
+// Couleurs [bord du tube, tube, reflet, halo] dans index.html (--n-…), une série par thème : sur fond clair, les tubes
+// sont plus soutenus et le blanc devient encre. Un trophée à gagner est une enseigne éteinte.
+const NEON=Object.fromEntries(["rose","jaune","cyan","blanc","vert","violet","eteint"].map(n=>[n,[0,1,2,3].map(i=>`var(--n-${n}-${i})`)]));
 // Chiffres en un seul trait, comme un tube plié, dans une case de 16 sur 28
 const NEON_CHIFFRES={0:"M8 0C2 0 0 5 0 14S2 28 8 28 16 23 16 14 14 0 8 0Z",1:"M3 5L10 0V28",2:"M1 7C1 2 4 0 8 0S15 3 15 8C15 15 4 19 1 28H16",3:"M1 4C4 -1 15 -1 15 7C15 12 11 13 7 13C12 13 16 15 16 20.5C16 30 3 30 0 23",4:"M12 28V0L0 20H16",5:"M15 0H3L1 12C6 8 16 10 16 19C16 30 3 30 0 23",6:"M13 0C4 4 0 12 0 19C0 25 3 28 8 28S16 24 16 19 13 11 8 11 1 14 0 19",8:"M8 13C3 13 1 10 1 6.5S4 0 8 0 15 3 15 6.5 13 13 8 13C3 13 0 16 0 20.5S3 28 8 28 16 25 16 20.5 13 13 8 13Z"};
 document.body.insertAdjacentHTML("beforeend",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="tHalo" filterUnits="userSpaceOnUse" x="-30" y="-30" width="260" height="290"><feGaussianBlur stdDeviation="8"/></filter></defs></svg>`);
@@ -77,9 +78,9 @@ function neonDessin(l,allume){
   const couche=(f,dx,dy)=>`<g${dx||dy?` transform="translate(${dx} ${dy})"`:""}>${l.map(p=>{const a=f(p,NEON[allume?p.c:"eteint"]);return a?`<path d="${p.d}"${p.t?` transform="${p.t}"`:""} ${a}/>`:"";}).join("")}</g>`;
   const trait=(c,w)=>`fill="none" stroke="${c}" stroke-width="${+w.toFixed(2)}"`;
   return `<g stroke-linecap="round" stroke-linejoin="round">`
-    +(allume?`<g filter="url(#tHalo)" opacity=".95">${couche((p,c)=>`fill="${p.fond?c[3]:"none"}" fill-opacity=".35" stroke="${c[3]}" stroke-width="${+(p.w*2.6).toFixed(2)}"`)}</g>`:"")
-    +couche((p,c)=>p.fond&&`fill="${c[1]}" fill-opacity="${allume?.24:.1}"`)
-    +couche(p=>trait("rgba(0,0,0,.55)",p.w*1.05),1.6,2.2)
+    +(allume?`<g filter="url(#tHalo)" style="opacity:var(--n-halo)">${couche((p,c)=>`fill="${p.fond?c[3]:"none"}" fill-opacity=".35" stroke="${c[3]}" stroke-width="${+(p.w*2.6).toFixed(2)}"`)}</g>`:"")
+    +couche((p,c)=>p.fond&&`fill="${c[1]}" style="fill-opacity:${allume?"var(--n-verre)":.1}"`)
+    +couche(p=>trait("var(--n-ombre)",p.w*1.05),1.6,2.2)
     +couche((p,c)=>trait(c[0],p.w))
     +couche((p,c)=>trait(c[1],p.w*.76),-.3,-.5)
     +couche((p,c)=>trait(c[2],p.w*.3),-.6,-1)
