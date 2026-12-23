@@ -766,6 +766,9 @@ html.enCours #hTitle{min-height:0}
 .modeBar button[aria-pressed=true]{color:var(--txt)}.modeBar button[aria-pressed=true]::after{transform:none}
 html.modeProg #hTitle,html.modeProg #vChoose>:not(.tiroir){display:none}
 .tabs button:disabled{opacity:.35}
+html.modeGlisse,html.modeGlisse body{overflow-x:clip}
+/* Sur l'accueil, le glissement de côté est à nous : le navigateur ne recule pas d'une page */
+html{overscroll-behavior-x:none}html:has(#modeBar:not(.hidden)) body{touch-action:pan-y pinch-zoom}
 #progAccueil{margin-bottom:26px}
 #progAccueil button:not(.go),#vProg button:not(.go,.reroll){border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pVoir>span:nth-child(2){flex:1;min-width:0}
@@ -1049,26 +1052,26 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.25.0"></script>
-<script src="js/exercices.js?v=1.25.0"></script>
-<script src="js/pilates.js?v=1.25.0"></script>
-<script src="js/themes.js?v=1.25.0"></script>
-<script src="js/animations.js?v=1.25.0"></script>
-<script src="js/etat.js?v=1.25.0"></script>
-<script src="js/choix.js?v=1.25.0"></script>
-<script src="js/app.js?v=1.25.0"></script>
-<script src="js/etirements.js?v=1.25.0"></script>
-<script src="js/fin.js?v=1.25.0"></script>
-<script src="js/compte.js?v=1.25.0"></script>
-<script src="js/historique.js?v=1.25.0"></script>
-<script src="js/statistiques.js?v=1.25.0"></script>
-<script src="js/saison.js?v=1.25.0"></script>
-<script src="js/installation.js?v=1.25.0"></script>
-<script src="js/partage.js?v=1.25.0"></script>
-<script src="js/rappels.js?v=1.25.0"></script>
-<script src="js/programmes.js?v=1.25.0"></script>
-<script src="js/trophees.js?v=1.25.0"></script>
-<script src="js/main.js?v=1.25.0"></script>
-<script src="js/surprise.js?v=1.25.0"></script>
+<script src="js/journal.js?v=1.26.0"></script>
+<script src="js/exercices.js?v=1.26.0"></script>
+<script src="js/pilates.js?v=1.26.0"></script>
+<script src="js/themes.js?v=1.26.0"></script>
+<script src="js/animations.js?v=1.26.0"></script>
+<script src="js/etat.js?v=1.26.0"></script>
+<script src="js/choix.js?v=1.26.0"></script>
+<script src="js/app.js?v=1.26.0"></script>
+<script src="js/etirements.js?v=1.26.0"></script>
+<script src="js/fin.js?v=1.26.0"></script>
+<script src="js/compte.js?v=1.26.0"></script>
+<script src="js/historique.js?v=1.26.0"></script>
+<script src="js/statistiques.js?v=1.26.0"></script>
+<script src="js/saison.js?v=1.26.0"></script>
+<script src="js/installation.js?v=1.26.0"></script>
+<script src="js/partage.js?v=1.26.0"></script>
+<script src="js/rappels.js?v=1.26.0"></script>
+<script src="js/programmes.js?v=1.26.0"></script>
+<script src="js/trophees.js?v=1.26.0"></script>
+<script src="js/main.js?v=1.26.0"></script>
+<script src="js/surprise.js?v=1.26.0"></script>
 </body>
 </html>
