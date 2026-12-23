@@ -141,3 +141,23 @@ test('plus de 1000 séances sur le compte : aucune n\'est prise pour supprimée 
   const db = await fakeDb(page);
   expect(db.seances.filter(r => r.data.deleted)).toHaveLength(0);
 });
+
+test('nouveau téléphone : programme, objectif, trophées, but de la semaine et séances reviennent du compte', async ({ page }) => {
+  await seed(page, { db: { seances: [{ id: SEANCE.id, user_id: USER.id, data: SEANCE }] }, local: { 'pdc-owner': USER.id } });
+  await page.waitForFunction(() => sbUser && !syncing);
+  // Premier appareil : tout passe par les vraies fonctions d'enregistrement
+  const avant = await page.evaluate(() => {
+    PROG = progLire({ id: PROGRAMMES[0].id, obj: 'stable', niv: 'doux', fait: ['2026-12-20T10:00:00.000Z'], dur: [900], finis: [{ id: PROGRAMMES[1].id, date: '2026-12-10T10:00:00.000Z' }] });
+    progSauver(); tropheesMaj();
+    openStats(); const o = document.getElementById('stObjectif'); o.selectedIndex = o.options.length - 1; o.dispatchEvent(new Event('change'));
+    return { prog: PROG, tro: TRO, but: objectif() };
+  });
+  expect(Object.keys(avant.tro).length).toBeGreaterThan(0);
+  expect(avant.but).not.toBe(90);
+  await expect.poll(async () => ((await fakeDb(page)).profiles || [])[0]?.data.but).toBe(avant.but);
+  // Second appareil : il ne connaît que le compte
+  await page.evaluate(() => { const sb = localStorage.getItem('fake-sb'); localStorage.clear(); localStorage.setItem('fake-sb', sb); localStorage.setItem('pdc-acc', '1'); });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => ({ prog: PROG, tro: TRO, but: objectif() }))).toEqual(avant);
+  await expect.poll(() => page.evaluate(() => histLocal().length)).toBe(1);
+});
