@@ -133,3 +133,39 @@ test('compte : l\'avancée la plus récente l\'emporte, dans les deux sens', asy
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('fake-sb')).profiles[0].data.prog.id)).toBe('bas');
   await expect(page.locator('.pCarte')).toContainText('Étape 2 sur 12');
 });
+
+test('les repères se durcissent de semaine en semaine et le reste varie', async ({ page }) => {
+  await ouvrir(page);
+  const r = await page.evaluate(() => {
+    eq = {}; EXCL = new Set();
+    const l = progPlan(progDe('haut')), pompes = l.filter(s => s.t === 'haut').map(s => s.d.circuit[0]);
+    delete progPlans.haut;
+    const encore = progPlan(progDe('haut')).map(s => s.d.circuit);
+    EXCL = new Set(['pompesArcher']);
+    const sansArcher = progPlan(progDe('haut')).map(s => s.d.circuit);
+    return {
+      pompes: [...new Set(pompes)], stable: JSON.stringify(encore) === JSON.stringify(l.map(s => s.d.circuit)),
+      doublons: PROGRAMMES.flatMap(p => progPlan(p)).filter(s => new Set(s.d.circuit).size !== s.d.circuit.length || s.d.circuit.length !== THEMES[s.t].slots.length).length,
+      differents: new Set(l.flatMap(s => s.d.circuit)).size, max: Math.max(...Object.values(l.flatMap(s => s.d.circuit).reduce((a, k) => (a[k] = (a[k] || 0) + 1, a), {}))),
+      sansArcher: sansArcher[17][0], reste: sansArcher.flat().includes('pompesArcher'), hasardRendu: hasard === Math.random,
+    };
+  });
+  expect(r.pompes).toEqual(['pompesGenoux', 'pompes', 'pompesLentes', 'pompesArcher']);
+  expect(r.stable).toBe(true);
+  expect(r.doublons).toBe(0);
+  expect(r.differents).toBeGreaterThanOrEqual(26);
+  expect(r.max).toBeLessThanOrEqual(9);
+  expect(r.sansArcher).toBe('pompesLentes');
+  expect(r.reste).toBe(false);
+  expect(r.hasardRendu).toBe(true);
+});
+
+test('la fiche montre les repères et les exercices de chaque étape', async ({ page }) => {
+  await ouvrir(page);
+  await page.evaluate(() => openProg('fiche', 'haut'));
+  await expect(page.locator('.pRep')).toContainText('Pompes sur les genoux→Pompes archer');
+  await page.locator('.pEt button').last().click();
+  await expect(page.locator('.pEt p b').first()).toHaveText('Pompes archer');
+  // Tous les exercices ont une figurine et une zone
+  expect(await page.evaluate(() => Object.keys(EX).filter(k => !ANIM[k] || zoneOf(k) === 'Autre'))).toEqual([]);
+});

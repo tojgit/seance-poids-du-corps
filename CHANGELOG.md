@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.23.0
+
+- Programmes : des exercices repères reviennent chaque semaine et se durcissent (par exemple des pompes sur les genoux aux pompes archer). Ils sont présentés sur la fiche du programme et en gras dans chaque étape. Pilates pas à pas garde son enchaînement et progresse par le temps de tenue.
+- Programmes : les autres exercices changent d'une séance à l'autre (le moins vu passe en premier), et la liste de chaque étape est visible d'avance.
+- 16 nouveaux exercices sans matériel, surtout pour le haut du corps et le cardio, avec leur figurine et leur voix. Treize s'ajoutent aussi aux séances libres.
+
 ## 1.22.0
 
 - Rappels : quand un programme est en cours, la notification dit où on en est (« Ventre solide : étape 5 sur 12 »), avec la séance au menu et sa durée. La toucher ouvre la fiche du programme. L'avancée reste sur le téléphone : elle n'est pas transmise au service d'envoi des rappels.

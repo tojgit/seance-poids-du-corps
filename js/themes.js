@@ -5,24 +5,24 @@
 const THEMES={
   full:{name:"Full body",desc:"Tout le corps, équilibré",slots:[
     ["squat","squatSumo","soulevePDT","gobletSquat","thruster"],
-    ["pompes","pompesDiamant","upDown","floorPress","dips","pressKb"],
+    ["pompes","pompesDiamant","pompesLarges","upDown","floorPress","dips","pressKb"],
     ["fentes","fentesArriere","fentesMarchees","fentesLat","fentesHalteres","bulgare","stepUp"],
     ["pont","pontUneJambe","hipThrust","swing","sdtKb"],
-    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse"],
-    ["mountain","burpees","jacks","inchworm","corde","skaters"],
-    ["crunch","planche","deadBug","hollow","planteLat","velo","russianTwist"]],
+    ["superman","tirageSol","angesSol","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse"],
+    ["mountain","burpees","jacks","inchworm","corde","skaters","boxe","talonsFesses"],
+    ["crunch","planche","ours","deadBug","hollow","planteLat","velo","russianTwist"]],
     cool:[["stQuad","stIschio"],["stFessier","stIschio"],["stPec","stEpaule"],["stDos"]]},
   haut:{name:"Haut du corps",desc:"Pecs, épaules, bras, dos",slots:[
-    ["pompes","pompesPieds","pompesRotation","upDown","floorPress"],
-    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse"],
-    ["pike","pressKb","developpeEpaules","extTriceps","elevLat","pullApart"],
-    ["pompesDiamant","dips","dipsSol"],
-    ["superman","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse","pullApart"],
-    ["taps","inchworm","curl","curlMarteau","curlElastique"],
-    ["planche","planteLat","planchePlusBras","hollow","taps"]],
+    ["pompes","pompesLarges","pompesPieds","pompesRotation","upDown","floorPress"],
+    ["superman","tirageSol","angesSol","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse"],
+    ["pike","planchePike","pompesHindou","pressKb","developpeEpaules","extTriceps","elevLat","pullApart"],
+    ["pompesDiamant","sphinx","dips","dipsSol"],
+    ["superY","superman","tirageSol","angesSol","rowingKb","rowingHaltere","tirageElastique","tractions","rowingInverse","pullApart"],
+    ["taps","inchworm","ours","curl","curlMarteau","curlElastique"],
+    ["planche","planteLat","planchePlusBras","planchePike","ours","hollow","taps"]],
     cool:[["stPec"],["stEpaule"],["stDos"],["stIschio","stQuad"]]},
   bas:{name:"Bas du corps",desc:"Cuisses, fessiers, mollets",slots:[
-    ["squat","squatSumo","soulevePDT","gobletSquat"],
+    ["squat","squatDemi","squatSumo","soulevePDT","gobletSquat"],
     ["fentes","fentesArriere","fentesMarchees","fentesHalteres","bulgare"],
     ["pont","pontUneJambe","hipThrust","swing","sdtKb"],
     ["fentesLat","marcheLat","stepUp","fentesArriere"],
@@ -31,11 +31,11 @@ const THEMES={
     cool:[["stQuad"],["stIschio"],["stFessier"],["stDos"]]},
   abdos:{name:"Abdos & gainage",desc:"Sangle abdominale, lombaires",slots:[
     ["crunch","velo","russianTwist"],
-    ["planche","hollow","upDown"],
+    ["planche","hollow","upDown","planchePike"],
     ["planteLat","russianTwist","velo"],
     ["releves","genouxSuspendu","deadBug"],
-    ["superman","pont"],
-    ["mountain","inchworm","upDown"],
+    ["superman","superY","angesSol","pont"],
+    ["mountain","plancheJacks","inchworm","upDown"],
     ["hollow","deadBug","crunch","planche"]],
     cool:[["stDos"],["stIschio"],["stFessier","stPec"],["stQuad"]]},
   stretch:{name:"Étirements & gainage doux",desc:"Mobilité, souplesse, gainage tranquille",flow:true,
@@ -54,12 +54,12 @@ const THEMES={
     // La séance se termine toujours par quelques respirations allongées
     fin:["respiration"]},
   cardio:{name:"Cardio",desc:"Ça monte dans les tours",slots:[
-    ["jacks","corde","talons"],
+    ["jacks","boxe","talonsFesses","corde","talons"],
     ["squatSaute","fentesSautees","swing","thruster"],
-    ["mountain","upDown","inchworm"],
-    ["talons","skaters","stepUp","corde"],
-    ["burpees","thruster","squatSaute"],
-    ["skaters","jacks","fentesSautees","mountain"]],
+    ["mountain","plancheJacks","upDown","inchworm"],
+    ["talons","talonsFesses","boxe","skaters","stepUp","corde"],
+    ["burpees","demiBurpees","thruster","squatSaute"],
+    ["skaters","jacks","plancheJacks","fentesSautees","mountain"]],
     cool:[["stQuad"],["stIschio"],["stFessier","stPec"],["stDos"]]}
 };
 const LEVELS={
@@ -86,6 +86,9 @@ const ETIRE_QUOTA={Cuisses:2};
 // Durée maximale de la fin de séance (en secondes) : on ne dépasse pas 4 minutes
 const ETIRE_MAX_S=240;
 
+// Source de hasard : remplacée le temps de préparer un programme, pour qu'il reste le même d'une ouverture à l'autre
+let hasard=Math.random;
+
 // Choisit les étirements qui couvrent le plus de zones travaillées, en priorisant ceux qui en couvrent plusieurs
 function choisirEtirements(circuit,ex=EXCL,eq={}){
   const exclues=new Set(["Cardio","Mobilité & étirements","Autre"]);
@@ -98,7 +101,7 @@ function choisirEtirements(circuit,ex=EXCL,eq={}){
     cands.forEach(k=>{
       if(choisis.includes(k))return;
       const n=ETIRE_ZONES[k].filter(z=>quota[z]>0).length;
-      if(n>bestN||(n===bestN&&n>0&&Math.random()<.5)){best=k;bestN=n;}
+      if(n>bestN||(n===bestN&&n>0&&hasard()<.5)){best=k;bestN=n;}
     });
     if(!best)break;
     const d=EX[best].cd||30;
@@ -114,14 +117,15 @@ function pick(cands,used,eq,recent,ex=EXCL){
   const ok=cands.filter(k=>EX[k]&&!used.has(k)&&!ex.has(k)&&(!EX[k].eq||eq[EX[k].eq]));
   if(!ok.length)return null;
   const w=ok.map(k=>(EX[k].eq?2.2:1)*(recent.has(k)?.35:1));
-  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  let r=hasard()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<ok.length;i++){r-=w[i];if(r<=0)return ok[i];}
   return ok[ok.length-1];
 }
-function draw(th,eq,recent,ex=EXCL){
+// « choix » (programmes) : choisit l'exercice d'un créneau à la place du tirage au sort
+function draw(th,eq,recent,ex=EXCL,choix=null){
   recent=recent||new Set();
   const used=new Set(),circuit=[],warm=[],cool=[];
-  THEMES[th].slots.forEach(s=>{const k=pick(s,used,eq,recent,ex);if(k){used.add(k);circuit.push(k);}});
+  THEMES[th].slots.forEach((s,i)=>{const k=choix?choix(s,i,used):pick(s,used,eq,recent,ex);if(k){used.add(k);circuit.push(k);}});
   const wu=new Set();(THEMES[th].warm||WARM_SLOTS).forEach(s=>{const k=pick(s,wu,eq,new Set(),ex);if(k){wu.add(k);warm.push(k);}});
   const cu=new Set();
   choisirEtirements(circuit,ex,eq).forEach(k=>{cu.add(k);cool.push(k);});

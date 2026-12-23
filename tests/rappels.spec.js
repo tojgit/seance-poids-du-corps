@@ -57,7 +57,7 @@ test('programme en cours : le rappel dit à quelle étape on en est, puis redevi
   await page.evaluate(() => { PROG = { ...PROG, id: 'ventre', fait: Array(4).fill(new Date().toISOString()) }; progSauver(); return progNoteFile; });
   await context.setOffline(true);
   await expect.poll(async () => (n = await envoyer())?.titre, { timeout: 10000 }).toBe('Ventre solide : étape 5 sur 12');
-  expect(n.corps).toMatch(/Pilates, environ \d+ min\. (Déjà 4 séances faites|Encore 8 séances)\./);
+  expect(n.corps).toMatch(/Pilates, \d+ min\. (Déjà 4 séances faites|Encore 8 séances)\./);
   expect(n.url).toBe('./?programme');
   // Une étape de plus : le texte suit
   await page.evaluate(() => { progLancerEtape(); finish(); return progNoteFile; });

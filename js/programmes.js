@@ -12,15 +12,29 @@ const PALIERS=[
   {niv:"intense",rounds:4,work:45,rest:15,rr:60}
 ];
 const PALIERS_TENUE={stretch:[45,50,55,60,60],pilates:[35,50,65,75,90]};
-// sem : thèmes d'une semaine, dans l'ordre ; pal : palier de chaque semaine ; f : figurine ; suite : programme proposé ensuite
+// sem : thèmes d'une semaine, dans l'ordre ; pal : palier de chaque semaine ; f : figurine ;
+// reperes : pour un thème, le créneau (son rang dans THEMES) tenu par chaque repère ; suite : programme proposé ensuite
 const PROGRAMMES=[
-  {id:"reprise",nom:"La reprise",f:"squat",desc:"Se remettre en mouvement, sans se cramer dès la première semaine.",sem:["full","stretch","full"],pal:[0,0,1,2],suite:"ventre"},
-  {id:"ventre",nom:"Ventre solide",f:"velo",desc:"Une sangle abdominale qui tient, du gainage court au gainage long.",sem:["abdos","pilates","abdos"],pal:[0,1,2,3],suite:"haut"},
-  {id:"haut",nom:"Bras et dos",f:"pompes",desc:"Pompes, tirages et gainage pour renforcer tout le haut du corps.",sem:["haut","abdos","haut"],pal:[0,1,1,2,3,4],suite:"bas"},
-  {id:"bas",nom:"Jambes fortes",f:"fentes",desc:"Cuisses, fessiers et mollets, avec une séance complète au milieu.",sem:["bas","full","bas"],pal:[1,2,3,4],suite:"cardio"},
-  {id:"cardio",nom:"Du souffle",f:"squatSaute",desc:"Tenir plus longtemps quand ça monte dans les tours.",sem:["cardio","stretch","cardio"],pal:[0,1,2,3],suite:"reprise"},
+  {id:"reprise",nom:"La reprise",f:"squat",desc:"Se remettre en mouvement, sans se cramer dès la première semaine.",sem:["full","stretch","full"],pal:[0,0,1,2],reperes:{full:{0:"squat",1:"pousser",6:"gainage"}},suite:"ventre"},
+  {id:"ventre",nom:"Ventre solide",f:"velo",desc:"Une sangle abdominale qui tient, du gainage court au gainage long.",sem:["abdos","pilates","abdos"],pal:[0,1,2,3],reperes:{abdos:{1:"gainage",3:"ventre"}},suite:"haut"},
+  {id:"haut",nom:"Bras et dos",f:"pompes",desc:"Pompes, tirages et gainage pour renforcer tout le haut du corps.",sem:["haut","abdos","haut"],pal:[0,1,1,2,3,4],reperes:{haut:{0:"pousser",1:"tirer",2:"epaules"}},suite:"bas"},
+  {id:"bas",nom:"Jambes fortes",f:"fentes",desc:"Cuisses, fessiers et mollets, avec une séance complète au milieu.",sem:["bas","full","bas"],pal:[1,2,3,4],reperes:{bas:{0:"squat",1:"fente",2:"pont"}},suite:"cardio"},
+  {id:"cardio",nom:"Du souffle",f:"squatSaute",desc:"Tenir plus longtemps quand ça monte dans les tours.",sem:["cardio","stretch","cardio"],pal:[0,1,2,3],reperes:{cardio:{1:"saut",4:"burpee"}},suite:"reprise"},
   {id:"pilates",nom:"Pilates pas à pas",f:"birdDog",desc:"Apprendre le souffle, puis tenir chaque position plus longtemps.",sem:["pilates","pilates"],pal:[0,0,1,1,2,2,3,3],suite:"ventre"}
 ];
+// Repères : des mouvements qui reviennent chaque semaine et se durcissent, une variante par palier, sans matériel.
+const REPERES={
+  pousser:{nom:"Pompes",ech:["pompesGenoux","pompes","pompes","pompesLentes","pompesArcher"]},
+  epaules:{nom:"Épaules",ech:["ours","planchePike","pike","pike","pompesHindou"]},
+  tirer:{nom:"Dos",ech:["superY","superman","superman","tirageSol","angesSol"]},
+  squat:{nom:"Squats",ech:["squat","squat","squatLent","squatDemi","squatSaute"]},
+  fente:{nom:"Fentes",ech:["fentesArriere","fentesArriere","fentes","fentesMarchees","fentesSautees"]},
+  pont:{nom:"Fessiers",ech:["pont","pont","pontUneJambe","pontUneJambe","pontUneJambe"]},
+  gainage:{nom:"Gainage",ech:["planche","planche","planchePlusBras","legPullFront","upDown"]},
+  ventre:{nom:"Bas du ventre",ech:["deadBug","deadBug","releves","hollow","hollow"]},
+  burpee:{nom:"Burpees",ech:["demiBurpees","demiBurpees","burpees","burpees","burpees"]},
+  saut:{nom:"Sauts",ech:["squat","squatSaute","squatSaute","fentesSautees","fentesSautees"]}
+};
 const progDe=id=>PROGRAMMES.find(p=>p.id===id)||null;
 const progEtapes=p=>p.pal.flatMap((n,s)=>p.sem.map(t=>({t,n,s})));
 const calme=t=>!!PALIERS_TENUE[t];
@@ -46,7 +60,7 @@ function progAppliquer(d){PROG=progLire(d);try{localStorage.setItem("pdc-prog",J
 const PROG_NOTIF_CACHE="seances-etat",PROG_NOTIF_CLE="etape-programme";
 function progMessage(){
   const p=progDe(PROG.id);if(!p)return null;
-  const E=progEtapes(p),i=PROG.fait.length,n=E.length,quoi=`${THEMES[E[i].t].name}, environ ${progDuree(E[i].t,progPalier(p,i))} min.`;
+  const E=progEtapes(p),i=PROG.fait.length,n=E.length,quoi=`${THEMES[E[i].t].name}, ${progPlan(p)[i].min} min.`;
   return {titre:`${p.nom} : étape ${i+1} sur ${n}`,corps:
     i===0?[`Ta première séance t'attend : ${quoi}`]
     :i===n-1?[`C'est la dernière étape ! ${quoi}`]
@@ -70,26 +84,42 @@ function progPalier(p,i){
   return PROG.id===p.id&&i===PROG.fait.length?Math.max(0,Math.min(PALIERS.length-1,n+PROG.adj)):n;
 }
 function progPreparer(d,t,n){const P=PALIERS[n];return calme(t)?{...d,tenue:PALIERS_TENUE[t][n]}:{...d,regle:{rounds:P.rounds,work:P.work,rest:P.rest,rr:P.rr}};}
-// Tirage de la prochaine étape : gardé tant que rien ne change, pour que les exercices affichés soient ceux de la séance
-let progTirage=null;
-function progProchaine(){
-  const p=progDe(PROG.id);if(!p)return null;
-  const i=PROG.fait.length,e=progEtapes(p)[i],n=progPalier(p,i),cle=JSON.stringify([p.id,i,n,eq,[...EXCL]]);
-  if(!progTirage||progTirage.cle!==cle){
-    const d={...progPreparer(draw(e.t,eq,recent),e.t,n),prog:{id:p.id,i}};
-    progTirage={cle,d,p,i,t:e.t,n,niv:PALIERS[n].niv,min:Math.round(totalOf(build(d,PALIERS[n].niv))/60)};
-  }
-  return progTirage;
+// ---------- Contenu des étapes ----------
+// Toutes les étapes sont préparées d'avance, toujours de la même façon pour un même matériel et les mêmes exclusions :
+// les repères suivent le palier, et chaque autre créneau prend l'exercice le moins vu depuis le début du programme.
+const progFois=id=>{const f=PROG.finis.find(x=>x.id===id);return f?f.date:"";};
+// Petit générateur (mulberry32) lancé avec un texte : même texte, même suite de nombres
+function progGraine(t){let h=1779033703;for(const c of t)h=Math.imul(h^c.charCodeAt(0),3432918353)>>>0;return ()=>{h=(h+0x6D2B79F5)>>>0;let x=Math.imul(h^h>>>15,1|h);x=x+Math.imul(x^x>>>7,61|x)^x;return ((x^x>>>14)>>>0)/4294967296;};}
+// Variante du repère pour ce palier ; si elle est exclue, la plus proche en dessous, puis au-dessus
+function progRepere(r,n){const e=REPERES[r].ech,ok=k=>!EXCL.has(k)&&(!EX[k].eq||eq[EX[k].eq]);return e.slice(0,n+1).reverse().concat(e.slice(n+1)).find(ok)||null;}
+const progPlans={};
+function progPlan(p){
+  const cle=JSON.stringify([eq,[...EXCL],progFois(p.id),PROG.id===p.id&&PROG.adj?[PROG.fait.length,PROG.adj]:0]);
+  if(progPlans[p.id]&&progPlans[p.id].cle===cle)return progPlans[p.id].l;
+  const vus={},avant={},libre=hasard;hasard=progGraine(p.id+progFois(p.id));
+  try{
+    const l=progEtapes(p).map((e,i)=>{
+      const n=progPalier(p,i),R=(p.reperes||{})[e.t]||{},fixes={};
+      Object.keys(R).forEach(c=>{const k=progRepere(R[c],n);if(k)fixes[c]=k;});
+      const pris=new Set(Object.values(fixes)),deja=avant[e.t]||[];
+      const d=draw(e.t,eq,new Set(),EXCL,(creneau,c,mis)=>{
+        if(fixes[c]&&!mis.has(fixes[c]))return fixes[c];
+        const ok=creneau.filter(k=>EX[k]&&!mis.has(k)&&!pris.has(k)&&!EXCL.has(k)&&(!EX[k].eq||eq[EX[k].eq]));
+        let mieux=null,note=Infinity;
+        ok.forEach(k=>{const s=(vus[k]||0)+(deja.includes(k)?1.5:0)-(EX[k].eq?.6:0)+hasard()*.5;if(s<note){note=s;mieux=k;}});
+        return mieux;
+      });
+      d.circuit.forEach(k=>vus[k]=(vus[k]||0)+1);avant[e.t]=d.circuit;
+      const s=progPreparer(d,e.t,n),niv=PALIERS[n].niv;
+      return {d:{...s,prog:{id:p.id,i}},p,i,t:e.t,n,niv,reperes:Object.values(fixes).filter(k=>d.circuit.includes(k)),min:Math.round(totalOf(build(s,niv))/60)};
+    });
+    progPlans[p.id]={cle,l};return l;
+  }finally{hasard=libre;}
 }
-// Durée prévue d'une étape pas encore tirée : mêmes calculs que build(), avec un retour au calme moyen.
-// Le haut du corps n'a que six exercices par tirage, malgré ses sept emplacements
-function progDuree(t,n){
-  const T=THEMES[t],nb=t==="haut"?6:T.slots.length,ech=(T.warm||WARM_SLOTS).length*60+10;
-  if(calme(t))return Math.round((ech+nb*(PALIERS_TENUE[t][n]+10)+10+(t==="pilates"?170:110))/60);
-  const P=PALIERS[n];return Math.round((ech+20+P.rounds*(nb*P.work+(nb-1)*P.rest)+(P.rounds-1)*P.rr+20+(t==="full"?120:60))/60);
-}
+function progProchaine(){const p=progDe(PROG.id);return p?progPlan(p)[PROG.fait.length]:null;}
+const progExos=s=>s.d.circuit.map(k=>s.reperes.includes(k)?`<b>${EX[k].name}</b>`:EX[k].name).join(", ");
 const progDetail=(t,n)=>calme(t)?`${THEMES[t].slots.length} positions, ${PALIERS_TENUE[t][n]} s chacune`:`${PALIERS[n].rounds} tours, ${PALIERS[n].work} s d'effort, ${PALIERS[n].rest} s de récup`;
-function progBornes(p){const d=progEtapes(p).map(e=>progDuree(e.t,e.n));return [Math.min(...d),Math.max(...d)];}
+function progBornes(p){const d=progPlan(p).map(s=>s.min);return [Math.min(...d),Math.max(...d)];}
 
 function progLancerEtape(){
   const s=progProchaine();if(!s)return;
@@ -106,7 +136,7 @@ function progValider(part){
   PROG.fait.push(new Date().toISOString());PROG.adj=0;
   const fini=PROG.fait.length>=nb;
   if(fini){PROG.finis=PROG.finis.filter(x=>x.id!==p.id).concat({id:p.id,date:new Date().toISOString()});PROG.id=null;PROG.fait=[];}
-  progTirage=null;progFin={p,i:s.i,nb,fini,neuf:true};progSauver();
+  progFin={p,i:s.i,nb,fini,neuf:true};progSauver();
 }
 // Bilan : « Très dur » ou une gêne forte allège l'étape suivante, « Très facile » la renforce
 function progRessenti(effort,gene){
@@ -187,19 +217,25 @@ function progListe(){
       return `<button class="pProg" data-id="${p.id}"><span><b>${p.nom}</b><small>${p.desc}</small><em>${p.id===PROG.id?`En cours, ${PROG.fait.length} sur ${n}`:`${n} séances de ${a} à ${b} min`}</em>${f&&p.id!==PROG.id?`<em class="ok">✓ Terminé le ${new Date(f.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</em>`:""}</span>${progFig(p.f)}</button>`;
     }).join("");
 }
+// Repères du programme : de la variante de la première semaine à celle de la dernière
+function progReperes(p){
+  const ids=[...new Set(Object.values(p.reperes||{}).flatMap(o=>Object.values(o)))];if(!ids.length)return "";
+  const nom=(r,n)=>{const k=progRepere(r,n);return k?EX[k].name:"";},l=ids.map(r=>[REPERES[r].nom,nom(r,p.pal[0]),nom(r,p.pal[p.pal.length-1])]).filter(x=>x[1]);
+  return l.length?`<h3 class="pH3">Tes repères, de plus en plus durs</h3><dl class="pRep">${l.map(([t,a,b])=>`<div><dt>${t}</dt><dd>${a}${a!==b?`<i aria-label="puis">→</i>${b}`:""}</dd></div>`).join("")}</dl>`:"";
+}
 function progFiche(p){
-  const E=progEtapes(p),act=PROG.id===p.id,f=act?PROG.fait.length:-1,[a,b]=progBornes(p),dense=p.pal.length>5;
+  const E=progEtapes(p),P=progPlan(p),act=PROG.id===p.id,f=act?PROG.fait.length:-1,[a,b]=progBornes(p),dense=p.pal.length>5;
   let h=`<button class="reroll" data-p="${act?"accueil":"liste"}">← Retour</button><div class="pHero">${progAnneau(p,f)}</div><h2 class="pTitre"><span>${p.nom}</span></h2>
     <p class="pSous">${act?(f?`${pluriel(f,"séance")} faite${f>1?"s":""}, encore ${E.length-f}.`:"C'est lancé. Ta première séance t'attend."):p.desc}</p>`;
   if(act){
     const s=progProchaine(),ecart=s.n-E[f].n;
-    h+=`<div class="pNow"><h3>Étape ${f+1} : ${THEMES[s.t].name}</h3><p>${s.min} min. ${progDetail(s.t,s.n)}.</p>${ecart?`<p class="pAdj">${ecart<0?"Allégée":"Renforcée"} d'après ton dernier bilan</p>`:""}<p>${s.d.circuit.map(k=>EX[k].name).join(", ")}</p><button class="go" data-p="etape">Commencer</button></div>`;
+    h+=`<div class="pNow"><h3>Étape ${f+1} : ${THEMES[s.t].name}</h3><p>${s.min} min. ${progDetail(s.t,s.n)}.</p>${ecart?`<p class="pAdj">${ecart<0?"Allégée":"Renforcée"} d'après ton dernier bilan</p>`:""}<p>${progExos(s)}</p><button class="go" data-p="etape">Commencer</button></div>`;
     if(!RAP.actif)h+=`<div class="pRap"><span><b>Un petit rappel ?</b>${p.sem.length===2?"Mardi et vendredi":"Lundi, mercredi, vendredi"} à ${rapHH(RAP.min)}</span><button data-p="rappel">Activer</button></div>`;
   }else h+=`<div class="pChif"><div><b>${E.length}</b><span>séances</span></div><div><b>${p.pal.length}</b><span>semaines</span></div><div><b>${a} à ${b}</b><span>minutes</span></div></div>`;
-  h+=`<h3 class="pH3">L'effort monte doucement</h3><div class="pHaut${dense?" dense":""}" aria-hidden="true">${p.pal.map((n,s)=>`<div><span>${p.sem.map((t,j)=>{const i=s*p.sem.length+j;return `<i class="${act&&i<f?"f":act&&i===f?"c":""}" style="height:${Math.round(progDuree(t,n)/b*100)}%"></i>`;}).join("")}</span><small>${dense?"S":"Sem. "}${s+1}</small></div>`).join("")}</div><p class="pCap">Une barre par séance, plus haute quand elle dure plus longtemps.</p><h3 class="pH3">Les ${E.length} étapes</h3>`;
+  h+=`<h3 class="pH3">L'effort monte doucement</h3><div class="pHaut${dense?" dense":""}" aria-hidden="true">${p.pal.map((n,s)=>`<div><span>${p.sem.map((t,j)=>{const i=s*p.sem.length+j;return `<i class="${act&&i<f?"f":act&&i===f?"c":""}" style="height:${Math.round(P[i].min/b*100)}%"></i>`;}).join("")}</span><small>${dense?"S":"Sem. "}${s+1}</small></div>`).join("")}</div><p class="pCap">Une barre par séance, plus haute quand elle dure plus longtemps.</p>${progReperes(p)}<h3 class="pH3">Les ${E.length} étapes</h3>`;
   h+=E.map((e,i)=>{
     const ok=act&&i<f,o=progOuv===i;
-    return (i%p.sem.length?"":`<p class="pSem">Semaine ${e.s+1}</p>`)+`<div class="pEt${ok?" ok":""}"><button data-o="${i}" aria-expanded="${o}"><i>${ok?"✓":i+1}</i><span><b>${THEMES[e.t].name}</b><small>${ok?"Faite "+progJour(PROG.fait[i]):act&&i===f?"C'est la prochaine":progDuree(e.t,e.n)+" min"}</small></span><em aria-hidden="true">›</em></button>${o?`<p>${progDetail(e.t,e.n)}. ${THEMES[e.t].desc}. Les exercices sont tirés au moment de la séance, selon ton matériel et tes exclusions.</p>`:""}</div>`;
+    return (i%p.sem.length?"":`<p class="pSem">Semaine ${e.s+1}</p>`)+`<div class="pEt${ok?" ok":""}"><button data-o="${i}" aria-expanded="${o}"><i>${ok?"✓":i+1}</i><span><b>${THEMES[e.t].name}</b><small>${ok?"Faite "+progJour(PROG.fait[i]):act&&i===f?"C'est la prochaine":P[i].min+" min"}</small></span><em aria-hidden="true">›</em></button>${o?`<p>${progDetail(e.t,P[i].n)}.<br>${progExos(P[i])}</p>`:""}</div>`;
   }).join("");
   return h+(act?`<button class="pStop" data-p="stop">Arrêter ce programme</button>`:`<div class="pBas"><button class="go" data-p="lancer">Lancer le programme</button></div>`);
 }
@@ -210,7 +246,7 @@ function progDemander(titre,texte,oui,fait){
   document.body.appendChild(fond);requestAnimationFrame(()=>fond.classList.add("open"));
 }
 function progLancer(id){
-  const go=()=>{PROG={...PROG,id,fait:[],adj:0};progTirage=null;progSauver();openProg("fiche",id);};
+  const go=()=>{PROG={...PROG,id,fait:[],adj:0};progSauver();openProg("fiche",id);};
   const p=progDe(PROG.id);
   if(p&&p.id!==id)progDemander("Changer de programme ?",`Un seul programme à la fois. ${p.nom} s'arrêtera à l'étape ${PROG.fait.length+1}. Tes séances enregistrées restent dans l'historique.`,"Changer de programme",go);
   else go();
@@ -224,7 +260,7 @@ async function progRappel(){
 const PROG_ACTIONS={
   accueil:()=>show("choose"),liste:()=>openProg("liste"),fiche:()=>openProg("fiche",PROG.id),etape:progLancerEtape,
   lancer:()=>progLancer(progVu),rappel:progRappel,
-  stop:()=>progDemander("Arrêter ce programme ?","Tes séances enregistrées restent dans l'historique. Pour le reprendre, il faudra repartir de l'étape 1.","Arrêter le programme",()=>{PROG={...PROG,id:null,fait:[],adj:0};progTirage=null;progSauver();show("choose");})
+  stop:()=>progDemander("Arrêter ce programme ?","Tes séances enregistrées restent dans l'historique. Pour le reprendre, il faudra repartir de l'étape 1.","Arrêter le programme",()=>{PROG={...PROG,id:null,fait:[],adj:0};progSauver();show("choose");})
 };
 function progClic(ev){
   const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
