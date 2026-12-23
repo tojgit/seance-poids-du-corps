@@ -122,7 +122,7 @@ function accBlock(){
   const tuiles=`<div class="accTuiles">${
     tuile("accHist",'<path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 1.8"/>',"Historique",n>1?n+" séances":n+" séance","Mon historique")
     }${tuile("accStats",'<path d="M5 20v-6M12 20V5M19 20v-10"/>',"Stats",t>1?t+" trophées":t+" trophée","Mes stats")
-    }${tuile("accPriv",'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',"Options","Thème, données","Compte et confidentialité")}</div>`;
+    }${tuile("accPriv",'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',"Options","Thème, données","Options")}</div>`;
   if(sbUser)return `<div class="accTete"><p class="lbl regTitre">Mon compte</p><span class="accMoi">${esc(sbUser.email)}</span></div>${tuiles}`;
   return `<p class="lbl regTitre">Mon compte</p>
     <div class="accCo"><p class="note"><b>Tu n'es pas connecté.</b> Avec un compte, tu retrouves tes séances et tes programmes sur tous tes appareils.</p>
@@ -141,19 +141,39 @@ function applyUI(){
 }
 function setUI(m){try{localStorage.setItem("pdc-ui",m)}catch(e){logErr("stockage",e)}applyUI();renderPriv();}
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyUI);
+// Page « Options » : une carte par rubrique, une ligne par réglage
+const OPT_ICO={
+  auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  light:'<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M18.4 5.6l-1.1 1.1M6.7 17.3l-1.1 1.1"/>',
+  dark:'<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
+  moi:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5"/>',
+  sortir:'<path d="M10 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H10M14.5 8l4 4-4 4M18.5 12H10"/>',
+  suppr:'<path d="M5 7h14M9.5 7V5h5v2M7 7l.8 12h8.4L17 7M10.5 11v4.5M13.5 11v4.5"/>',
+  installer:'<path d="M12 4v10M8 10.5l4 4 4-4M5 19h14"/>',
+  prive:'<rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  carnet:'<path d="M12 7c-2-1.6-4.5-2-7.5-2v13c3 0 5.5.4 7.5 2 2-1.6 4.5-2 7.5-2V5c-3 0-5.5.4-7.5 2zM12 7v13"/>',
+  tiroir:'<rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/>',
+  diag:'<path d="M3.5 12h4l2.5-6 4 12 2.5-6h4"/>'
+};
 function renderPriv(){
-  $("privBody").innerHTML=sbUser?`<p class="note">Connecté en tant que <b>${esc(sbUser.email)}</b>.</p>
-    <button class="reroll" id="privOut">Se déconnecter</button>
-    <button class="reroll" id="privDel">Supprimer mon compte et mes données</button>
-    <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`
-  :`<p class="note">Tu n'es pas connecté. Sans compte, tes réglages et ton historique restent sur cet appareil.</p>
-    <p class="note"><a href="confidentialite.html" style="color:var(--mut)">Politique de confidentialité</a></p>`;
+  const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${OPT_ICO[k]}</svg>`;
+  const corps=(k,nom,info)=>`<span class="regIco" aria-hidden="true">${ico(k)}</span><span class="regTxt"><b>${nom}</b><small>${info}</small></span>`;
+  const bouton=(id,k,nom,info,cl="")=>`<button class="optL ${cl}" id="${id}">${corps(k,nom,info)}<span class="regChev" aria-hidden="true"></span></button>`;
+  const lien=(url,k,nom,info,ext=' target="_blank" rel="noopener"')=>`<a class="optL" href="${url}"${ext}>${corps(k,nom,info)}<span class="regChev" aria-hidden="true"></span></a>`;
+  const groupe=(titre,h)=>`<p class="lbl regTitre">${titre}</p><div class="regCarte optG">${h}</div>`;
   const cur=getUI();
-  $("privBody").insertAdjacentHTML("afterbegin",`<p class="note">Apparence</p><div class="chips">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button class="${cur===k?"on":""}" data-ui="${k}">${l}</button>`).join("")}</div>`);
+  $("privBody").innerHTML=`<p class="lbl regTitre">Apparence</p><div class="uiSeg" role="group" aria-label="Apparence">${[["auto","Auto"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button data-ui="${k}" aria-pressed="${cur===k}">${ico(k)}${l}</button>`).join("")}</div>`
+    +groupe("Mon compte",sbUser
+      ?`<div class="optL">${corps("moi","Connecté",esc(sbUser.email))}</div>`+bouton("privOut","sortir","Se déconnecter","Tes données restent dans ton compte")+bouton("privDel","suppr","Supprimer mon compte","Avec toutes les données en ligne","danger")
+      :bouton("privCo","moi","Me connecter","Tu n'es pas connecté : tout reste sur cet appareil"))
+    +groupe("L'appli",(estInstallee()?"":bouton("privInstall","installer","Installer l'appli","Elle marche même hors connexion"))
+      +lien("https://tiroirdeshabitudes.com/carnet/?appli=seances","carnet","Le Carnet","Conseils pour s'échauffer et progresser")
+      +lien("https://tiroirdeshabitudes.com/","tiroir","Le Tiroir des Habitudes","Découvrir les autres applis")
+      +lien("confidentialite.html","prive","Confidentialité","Ce qui est enregistré, et où","")
+      +`<details class="diag"><summary class="optL">${corps("diag","Diagnostic","Version "+APP_VERSION)}<span class="regChev" aria-hidden="true"></span></summary><div class="regCorps"><div id="logList">${logHtml()}</div><div class="hiAct"><button class="reroll" id="logCopy">Copier le journal</button><button class="reroll" id="logClear">Effacer</button></div></div></details>`);
   $("privBody").querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>setUI(b.dataset.ui));
-  if(!estInstallee()){$("privBody").insertAdjacentHTML("beforeend",`<p class="note">Installe l'appli sur l'écran d'accueil : elle s'ouvre comme une application et marche hors connexion.</p><button class="reroll" id="privInstall">Installer l'appli</button>`);$("privInstall").onclick=()=>afficherInstall(true);}
-  $("privBody").insertAdjacentHTML("beforeend",`<p class="note"><a href="https://tiroirdeshabitudes.com/carnet/?appli=seances" target="_blank" rel="noopener" style="color:var(--txt);font-weight:700">Le Carnet ›</a> Conseils pour bien respirer, s'échauffer et progresser.</p>`);
-  $("privBody").insertAdjacentHTML("beforeend",`<a class="tiroir" href="https://tiroirdeshabitudes.com/" target="_blank" rel="noopener"><span class="tiroir-logo" aria-hidden="true"><i style="background:#1f2a44"></i><i style="background:#3d5a45"></i><i style="background:#c9962f"></i><i style="background:#b8863a"></i></span><span><b>Une appli du Tiroir des Habitudes</b><small>Découvrir les autres applis ›</small></span></a><details class="diag" style="margin-top:28px"><summary class="note" style="cursor:pointer;list-style:none">Diagnostic · version ${APP_VERSION} ▸</summary><div id="logList" style="margin-top:10px">${logHtml()}</div><div class="hiAct"><button class="reroll" id="logCopy">Copier le journal</button><button class="reroll" id="logClear">Effacer</button></div></details>`);
+  if($("privInstall"))$("privInstall").onclick=()=>afficherInstall(true);
+  if($("privCo"))$("privCo").onclick=()=>{show("choose");voletCompte(true);};
   $("logCopy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(logRead(),null,1));showToast("Journal copié");}catch(e){showToast("Copie impossible : sélectionne le texte à la main");}};
   $("logClear").onclick=()=>{try{localStorage.removeItem("pdc-log")}catch(e){}renderPriv();};
   const out=$("privOut");if(out)out.onclick=signOut;

@@ -23,7 +23,7 @@ test('une erreur de lecture est journalisée et visible dans la page Compte', as
   expect(log.some(e => e.w === 'stockage')).toBe(true);
   await page.evaluate(() => openPriv());
   await expect(page.locator('#logList')).toContainText('stockage');
-  await expect(page.locator('#privBody')).toContainText('Diagnostic · version');
+  await expect(page.locator('#privBody')).toContainText('Version ');
 });
 
 test('le bouton Effacer vide le journal', async ({ page }) => {

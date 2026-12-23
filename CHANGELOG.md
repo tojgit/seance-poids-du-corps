@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.33.0
+
+- Options : la page du thème, du compte et des données reprend le style des autres cartes, une ligne à icône par réglage, rangées en trois rubriques. « Me connecter » ramène à la connexion.
+
 ## 1.32.0
 
 - Compte : l'historique, les stats et les options deviennent trois tuiles à icône, dans le style des cartes « Mes rappels » et « Mon matériel », avec le nombre de séances et de trophées.
