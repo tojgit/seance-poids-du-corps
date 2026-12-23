@@ -133,12 +133,14 @@ function draw(th,eq,recent,ex=EXCL){
   if(!cool.length){cool.push("stQuad");warn=true;}
   return {circuit,warm,cool,flow:!!THEMES[th].flow,holds:THEMES[th].hold||null,souffle:!!THEMES[th].souffle,warn};
 }
+// Rythme d'une séance : celui de l'étape de programme (d.regle, voir programmes.js), sinon celui du niveau
+const regleDe=(d,lv)=>d&&d.regle?{...LEVELS[lv],...d.regle}:LEVELS[lv];
 function build(d,lv){
-  const L=LEVELS[lv],c=d.circuit,st=[];
+  const L=regleDe(d,lv),c=d.circuit,st=[];
   st.push({type:"prep",dur:10,ex:d.warm[0],label:"Prépare-toi"});
   d.warm.forEach(k=>st.push({type:"warm",dur:60,ex:k,label:"Échauffement"}));
   if(d.flow){
-    const F={hold:(d.holds&&d.holds[lv])||FLOW[lv].hold};
+    const F={hold:d.tenue||(d.holds&&d.holds[lv])||FLOW[lv].hold};
     c.forEach(k=>{st.push({type:"rest",dur:10,ex:k,label:"Mise en place"});st.push({type:"flow",dur:F.hold,ex:k,label:"Position"});});
     st.push({type:"rest",dur:10,ex:d.cool[0],label:"Place aux étirements"});
     d.cool.forEach(k=>st.push({type:"stretch",dur:EX[k].cd||30,ex:k,label:"Retour au calme"}));

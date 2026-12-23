@@ -61,6 +61,7 @@ $("bilanSave").onclick=()=>{
   if(!pendingSess)return;
   const e={id:uid(),date:new Date().toISOString(),updated_at:new Date().toISOString(),theme:pendingSess.theme,level:pendingSess.level,dur:pendingSess.dur,ex:pendingSess.ex,keys:pendingSess.keys,effort:+$("gEff").value,energie:+$("gEne").value,gene:+$("gGene").value,note:$("gNote").value.trim().slice(0,500)};
   const arr=histAll();arr.unshift(e);saveHistLocal(arr);cloudAddSession(e);
+  if(cur&&cur.prog)progRessenti(e.effort,e.gene);
   pendingSess=null;derniereSeance=e;$("partageFin").classList.remove("hidden");
   $("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");
 };
@@ -68,7 +69,7 @@ $("bilanSkip").onclick=()=>{pendingSess=null;derniereSeance=null;$("partageFin")
 $("bilanHist").onclick=openHist;
 $("histBack").onclick=()=>show("choose");
 function openHist(){
-  ["vChoose","vTimer","vPlan","vStats"].forEach(id=>$(id).classList.add("hidden"));
+  ["vChoose","vTimer","vPlan","vStats","vProg"].forEach(id=>$(id).classList.add("hidden"));
   document.documentElement.dataset.vue="hist";
   $("vHist").classList.remove("hidden");
   renderHist();window.scrollTo(0,0);
