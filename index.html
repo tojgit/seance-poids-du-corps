@@ -767,6 +767,8 @@ html.enCours #hTitle{min-height:0}
 html.modeProg #hTitle,html.modeProg #vChoose>:not(.tiroir){display:none}
 .tabs button:disabled{opacity:.35}
 html.modeGlisse,html.modeGlisse body{overflow-x:clip}
+/* Sur l'accueil, le glissement de côté est à nous : le navigateur ne recule pas d'une page */
+html{overscroll-behavior-x:none}html:has(#modeBar:not(.hidden)) body{touch-action:pan-y pinch-zoom}
 #progAccueil{margin-bottom:26px}
 #progAccueil button:not(.go),#vProg button:not(.go,.reroll){border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pVoir>span:nth-child(2){flex:1;min-width:0}

@@ -239,10 +239,10 @@ $("modeBar").addEventListener("click",ev=>{const b=ev.target.closest("button");i
     const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
     if(!g.pris){
       if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
-      if(Math.abs(dx)<Math.abs(dy)*1.3||!e.cancelable){g=null;return;}
+      if(Math.abs(dx)<Math.abs(dy)*1.3){g=null;return;}
       g.pris=true;document.documentElement.classList.add("modeGlisse");
     }
-    e.preventDefault();
+    if(e.cancelable)e.preventDefault();
     // Vers un côté sans onglet, la page résiste
     g.d=(progModeLu()==="prog"?dx<0:dx>0)?dx:dx*.18;g.brut=dx;modePlace(g.d);
   },{passive:false});
