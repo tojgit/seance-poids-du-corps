@@ -113,3 +113,62 @@ test("Options : changer l'apparence, ouvrir le diagnostic, revenir à la connexi
   await page.locator('#privCo').click();
   await expect(page.locator('#accMail')).toBeVisible();
 });
+
+test('Connexion par code : demande, code faux, appli rechargée entre-temps, puis bon code', async ({ page }) => {
+  await page.goto('/');
+  await page.click('#accBtn');
+  await page.fill('#accMail', 'c@test.fr');
+  await page.click('#accGo');
+  await expect(page.locator('#codeForm')).toContainText('c@test.fr');
+  await expect(page.locator('#accCode')).toBeFocused();
+
+  // Trop court : rien n'est envoyé
+  await page.fill('#accCode', '12');
+  await page.click('#codeGo');
+  await expect(page.locator('#codeNote')).toContainText('tous les chiffres');
+
+  await page.fill('#accCode', '000000');
+  await page.click('#codeGo');
+  await expect(page.locator('#codeNote')).toContainText("n'est pas le bon");
+
+  // Un redessin de l'accueil ne perd pas la saisie
+  await page.fill('#accCode', '123');
+  await page.evaluate(() => bindAcc());
+  await expect(page.locator('#accCode')).toHaveValue('123');
+
+  // Le téléphone a rechargé l'appli pendant la lecture de l'e-mail
+  await page.reload();
+  await expect(page.locator('#accCode')).toBeVisible();
+  await expect(page.locator('#welcome')).toBeHidden();
+  await page.fill('#accCode', '123 456');
+  await page.press('#accCode', 'Enter');
+  await expect(page.locator('#acc .accMoi')).toHaveText('c@test.fr');
+  await expect(page.locator('#toast')).toContainText('Connecté en tant que c@test.fr');
+  expect(await page.evaluate(() => localStorage.getItem('pdc-code'))).toBeNull();
+  await page.reload();
+  await expect(page.locator('#accBtn')).toHaveClass(/on/);
+});
+
+test("Connexion par code : depuis la fenêtre d'invitation, puis changer d'adresse", async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => showWelcome());
+  await page.fill('#wMail', 'faute@test.fr');
+  await page.click('#wGo');
+  await expect(page.locator('#welcome')).toBeHidden();
+  await expect(page.locator('#accCode')).toBeVisible();
+  await page.click('#codeRenvoi');
+  await expect(page.locator('#codeNote')).toContainText('Nouvel e-mail envoyé');
+  await page.click('#codeChanger');
+  await expect(page.locator('#accMail')).toHaveValue('faute@test.fr');
+});
+
+test("Connexion par code : une demande de plus d'une heure est oubliée", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('pdc-acc', '1');
+    localStorage.setItem('pdc-code', JSON.stringify({ mail: 'c@test.fr', t: Date.now() - 61 * 6e4 }));
+  });
+  await page.goto('/');
+  await page.click('#accBtn');
+  await expect(page.locator('#accMail')).toBeVisible();
+  await expect(page.locator('#accCode')).toHaveCount(0);
+});

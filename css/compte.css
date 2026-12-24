@@ -784,6 +784,48 @@ a.optL:active {
     sans-serif;
   cursor: pointer;
 }
+.accLien:disabled {
+  opacity: 0.5;
+}
+.acc .accCo .accCode {
+  text-align: center;
+  letter-spacing: 0.24em;
+  font: 800 22px var(--fd);
+}
+.acc .accCo .accCode::placeholder {
+  letter-spacing: 0;
+  font:
+    500 16px Figtree,
+    sans-serif;
+}
+.accCo #codeNote {
+  margin: 0 0 8px;
+  text-align: center;
+  color: var(--orangeT);
+}
+.accCo #codeNote:empty {
+  display: none;
+}
+.codeAutres {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin: 6px 0 -8px;
+}
+.codeAutres button {
+  background: none;
+  border: 0;
+  min-height: 44px;
+  padding: 0 7px;
+  white-space: nowrap;
+  color: var(--mut);
+  font:
+    600 14px Figtree,
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 .invite {
   position: fixed;
   left: 50%;

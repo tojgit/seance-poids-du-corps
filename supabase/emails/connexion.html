@@ -1,0 +1,18 @@
+{{ $app := "Séances" }}{{ $logo := "https://seances.tiroirdeshabitudes.com/icon-192.png" }}{{ $code := true }}
+{{ if eq .RedirectTo "https://flechettes.tiroirdeshabitudes.com/" "https://flechettes.tiroirdeshabitudes.com/index.html" }}{{ $app = "Fléchettes" }}{{ $logo = "https://flechettes.tiroirdeshabitudes.com/icons/icon-192.png" }}{{ $code = false }}{{ end }}
+{{ if eq .RedirectTo "https://scores.tiroirdeshabitudes.com/" "https://scores.tiroirdeshabitudes.com/index.html" }}{{ $app = "Score de jeux" }}{{ $logo = "https://scores.tiroirdeshabitudes.com/icons/icon-192.png" }}{{ $code = false }}{{ end }}
+<div style="background:#f4f4f1;padding:28px 14px;font-family:Figtree,Helvetica,Arial,sans-serif;color:#121212">
+<div style="max-width:440px;margin:0 auto;background:#ffffff;border-radius:24px;padding:30px 26px;text-align:center">
+<img src="{{ $logo }}" width="60" height="60" alt="" style="border-radius:16px">
+<h1 style="font-size:25px;line-height:1.2;font-weight:800;margin:18px 0 8px;color:#121212">C'est presque fait !</h1>
+<p style="font-size:16px;line-height:1.5;margin:0 0 22px;color:#55555c">Voici de quoi te connecter à {{ $app }}.</p>
+{{ if $code }}
+<p style="font-size:15px;margin:0 0 8px;color:#55555c">Recopie ce code dans l'appli :</p>
+<p style="font-size:34px;font-weight:800;letter-spacing:7px;margin:0 0 20px;padding:16px 0 16px 7px;background:#ffdc4d;border-radius:16px;color:#121212">{{ .Token }}</p>
+<p style="font-size:15px;margin:0 0 10px;color:#55555c">ou, si tu n'es pas sur iPhone :</p>
+{{ end }}
+<a href="{{ .ConfirmationURL }}" style="display:block;background:#121212;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;padding:16px;border-radius:999px">Me connecter</a>
+<p style="font-size:13px;line-height:1.5;margin:22px 0 0;color:#6b6b72">Cet e-mail ne sert qu'une fois et expire vite. Tu n'as rien demandé ? Ignore-le, personne ne pourra se connecter sans lui.</p>
+</div>
+<p style="text-align:center;font-size:13px;margin:18px 0 0;color:#6b6b72">Une appli du <a href="https://tiroirdeshabitudes.com/" style="color:#6b6b72">Tiroir des Habitudes</a></p>
+</div>

@@ -52,7 +52,14 @@ const auth = {
   async getSession(){ return { data: { session: load().session || null }, error: null }; },
   async signOut(){ const d = load(); d.session = null; save(d); return { error: null }; },
   onAuthStateChange(cb){ listeners.push(cb); return { data: { subscription: {} } }; },
-  async verifyOtp(){ return { error: null }; },
+  // Comme le vrai serveur : un code faux ou expiré donne la même erreur, le bon ouvre la session
+  async verifyOtp({ email, token }){
+    if (!email) return { error: null };
+    if (token !== "123456") return { error: { code: "otp_expired", message: "Token has expired or is invalid" } };
+    const d = load(); d.session = { user: { id: "user-code", email } }; save(d);
+    listeners.forEach(cb => cb("SIGNED_IN", d.session));
+    return { error: null };
+  },
   async signInWithOtp(){ return { error: null }; }
 };
 
