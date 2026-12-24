@@ -1,5 +1,7 @@
 // Écran de choix — découpé depuis index.html (ordre de chargement : voir index.html)
 // ================= CHOIX =================
+// Figurine de chaque tuile de thème ; sa couleur est dans index.html (.th-<thème>)
+const THEME_FIG={full:"jacks",haut:"pompes",bas:"fentes",abdos:"velo",stretch:"stIschio",pilates:"birdDog",cardio:"squatSaute"};
 let ETAPE2=false,ANIM_FLECHE=false;
 function montrerEtape2(anim){
   const e=$("etape2");
@@ -13,9 +15,9 @@ function choose(){
   // avec une flèche, et l'étape 2 (matériel, niveau, résumé, lancement) apparaît.
   $("themes").innerHTML=Object.entries(THEMES).map(([k,t])=>{
     const on=k===theme,ouv=on&&ETAPE2;
-    return `<button data-t="${k}" class="${on?"on":""}${ouv?" ouvert":""}${ouv&&ANIM_FLECHE?" anim":""}"${ouv?' aria-expanded="true"':""}><b>${t.name}</b><span>${t.desc}</span><i class="thGo" aria-hidden="true"><b>↓</b></i></button>`;
+    return `<button data-t="${k}" class="th-${k}${on?" on":""}${ouv?" ouvert":""}${ouv&&ANIM_FLECHE?" anim":""}"${ouv?' aria-expanded="true"':""}>${progFig(THEME_FIG[k])}<b>${t.name}</b><span>${t.desc}</span><i class="thGo" aria-hidden="true"><b>↓</b></i></button>`;
   }).join("");
-  ANIM_FLECHE=false;
+  ANIM_FLECHE=false;progAnimer();
   $("astuce").classList.toggle("hidden",ETAPE2);
   $("etape2").classList.toggle("hidden",!ETAPE2);
   $("levels").innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button data-l="${k}" class="${k===level?"on":""}"><div class="fl">${[1,2,3].map(n=>`<i class="${n<=l.f?"f":""}"></i>`).join("")}</div><b>${l.name}</b><span>${l.desc}</span></button>`).join("");

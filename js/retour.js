@@ -18,7 +18,7 @@
     const f=fenetres().pop();
     if(f){f.click();return;}
     if(visible("vStats"))$("statsBack").click();
-    else if(visible("vProg"))$("vProg").querySelector(".reroll").click();
+    else if(visible("vProg"))$("vProg").querySelector(".retour").click();
     else if(visible("vTimer")){
       // Séance en cours : elle se met en pause et « Reprendre » l'attend à l'accueil. Bilan pas encore validé : la séance est enregistrée.
       if(pendingSess){$("bilanSave").click();show("choose");showToast("Séance enregistrée");}

@@ -38,11 +38,11 @@ const THEMES={
     ["mountain","plancheJacks","inchworm","upDown"],
     ["hollow","deadBug","crunch","planche"]],
     cool:[["stDos"],["stIschio"],["stFessier","stPec"],["stQuad"]]},
-  stretch:{name:"Étirements & gainage doux",desc:"Mobilité, souplesse, gainage tranquille",flow:true,
+  stretch:{name:"Étirements & gainage doux",desc:"Mobilité et souplesse",flow:true,
     warm:[["bras"],["hanches"],["inclinaisonLat"]],
     slots:[["chatVache"],["birdDog"],["chienTeteBas"],["fenteBasse"],["planche","upDown"],["pigeon","stFessier"],["planteLat"],["cobra"],["deadBug","hollow","pont"],["torsion"],["squatProfond","papillon"],["aiguille","stEpaule"],["superman","birdDog","pontUneJambe"],["stIschio","papillon"]],
     cool:[["stDos"],["respiration"]]},
-  pilates:{name:"Pilates",desc:"Lent, contrôlé, centré sur le souffle",flow:true,souffle:true,
+  pilates:{name:"Pilates",desc:"Lent, centré sur le souffle",flow:true,souffle:true,
     // Tenue des positions par niveau : une séance dure environ 15 min (doux) à 30 min (intense)
     hold:{doux:35,normal:75,intense:100},
     // On commence par apprendre la respiration latérale et placer le bassin

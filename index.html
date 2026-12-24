@@ -836,7 +836,7 @@ html.modeGlisse,html.modeGlisse body{overflow-x:clip}
 /* Sur l'accueil, le glissement de côté est à nous : le navigateur ne recule pas d'une page */
 html{overscroll-behavior-x:none}html:has(#modeBar:not(.hidden)) body{touch-action:pan-y pinch-zoom}
 #progAccueil{margin-bottom:26px}
-#progAccueil button:not(.go),#vProg button:not(.go,.reroll){border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#progAccueil button:not(.go),#vProg button:not(.go,.reroll,.retour){border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pVoir>span:nth-child(2){flex:1;min-width:0}
 .pVoir b{display:block;font:900 20px/1.1 var(--fd);text-transform:uppercase;letter-spacing:.01em}
 .pCarte{background:var(--card);border-radius:24px;box-shadow:var(--ombre);padding:16px}.pCarte .go{margin:16px 0 0;width:100%}
@@ -851,13 +851,13 @@ html[data-vue="prog"] #hTitle{display:none}
 .pTitre span{background:var(--mark);color:var(--onmark);padding:1px 8px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pSous{color:var(--mut);margin:0 0 20px}
 /* 1.27.0 : une affiche par programme */
-#vProg button.pProg,#progAccueil button.pProg{--pf:#121212;--pt:#fff;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:10px;width:100%;overflow:hidden;background:var(--pf);color:var(--pt);border-radius:26px;padding:18px 16px 15px 18px;margin-bottom:12px;transition:transform .25s var(--ease)}
-#vProg button.pc-reprise,#progAccueil button.pc-reprise{--pf:#ffd84d;--pt:#121212}
-#vProg button.pc-ventre,#progAccueil button.pc-ventre{--pf:#ef4f3b;--pt:#fff}
-#vProg button.pc-haut,#progAccueil button.pc-haut{--pf:#23406b;--pt:#fff}
-#vProg button.pc-bas,#progAccueil button.pc-bas{--pf:#1f6b57;--pt:#fff}
-#vProg button.pc-cardio,#progAccueil button.pc-cardio{--pf:#7b2d4e;--pt:#fff}
-#vProg button.pc-pilates,#progAccueil button.pc-pilates{--pf:#bfe0e6;--pt:#121212}
+#vProg button.pProg,#progAccueil button.pProg{--pf:var(--card);--pt:var(--txt);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:10px;width:100%;overflow:hidden;background:var(--pf);color:var(--pt);border-radius:26px;padding:18px 16px 15px 18px;margin-bottom:12px;transition:transform .25s var(--ease)}
+#vProg button.pc-reprise,#progAccueil button.pc-reprise{--pf:var(--c-sable)}
+#vProg button.pc-ventre,#progAccueil button.pc-ventre{--pf:var(--c-argile)}
+#vProg button.pc-haut,#progAccueil button.pc-haut{--pf:var(--c-ardoise)}
+#vProg button.pc-bas,#progAccueil button.pc-bas{--pf:var(--c-sauge)}
+#vProg button.pc-cardio,#progAccueil button.pc-cardio{--pf:var(--c-prune)}
+#vProg button.pc-pilates,#progAccueil button.pc-pilates{--pf:var(--c-brume)}
 .pTxt{display:contents}.pProg b{grid-column:1/-1}
 .pProg b{display:block;font:900 clamp(20px,6.4vw,27px)/1 var(--fd);font-stretch:108%;text-transform:uppercase}
 .pProg small{display:block;font:500 14.5px/1.35 Figtree,sans-serif;margin-top:8px;opacity:.88}
@@ -959,6 +959,43 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
 #troLien .tNuit{flex:none;width:54px;padding:5px;border-radius:14px}#troLien span:not(.tNuit){flex:1;min-width:0}#troLien b{display:block;font:800 15px var(--fd);text-transform:uppercase}#troLien small{font-size:13.5px;color:var(--mut)}#troLien i{font:900 22px var(--fd);color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.tPop{transition:none}.tAllume{animation:none}}
 @media (prefers-reduced-motion:reduce){.pAnn path.neuf{animation:none}}
+/* 1.33.1 : bouton retour en haut des pages, rond à flèche comme les icônes des cartes */
+.retour{display:inline-flex;align-items:center;gap:11px;min-height:44px;margin:0 0 4px;padding:0 10px 0 0;border:0;border-radius:999px;background:none;color:var(--txt);font:800 13px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.retour span{width:42px;height:42px;flex:none;border-radius:50%;background:var(--card);box-shadow:var(--ombre);display:grid;place-items:center;color:var(--orange);transition:background .2s,color .2s}
+html[data-ui="dark"] .retour span{background:#2a2a2e}
+.retour svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease)}
+html .retour:active span{background:var(--orange)!important;color:#fff}.retour:active svg{transform:translateX(-3px)}
+@media (hover:hover){.retour:hover span{background:var(--orange)!important;color:#fff}.retour:hover svg{transform:translateX(-3px)}}
+.retour:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.retour span,.retour svg{transition:none}}
+/* 1.34.0 : affiches des programmes plus compactes, tuiles de thème teintées avec leur figurine */
+#vProg button.pProg,#progAccueil button.pProg{grid-template-columns:minmax(0,1fr) 78px;border-radius:22px;padding:14px 14px 12px 16px;margin-bottom:10px}
+.pProg b{font-size:clamp(18px,5.4vw,22px)}
+.pProg small{font-size:13.5px;margin-top:5px}
+.pProg .pFig{width:74px;height:74px;margin-top:-8px}
+.pMarches{height:18px;gap:3px;margin-top:6px}.pMarches i{border-radius:4px}
+.pMeta{margin-top:8px}.pMeta em{font-size:13px}
+/* Teintes communes aux programmes et aux thèmes, entre discret et coloré ; l'orange de l'appli marque le choix */
+:root{--c-sable:#5a4a20;--c-argile:#6a3729;--c-ardoise:#2a4160;--c-sauge:#27503f;--c-prune:#573046;--c-brume:#265059;--c-lilas:#443a66}
+html[data-ui="light"]{--c-sable:#f2dc9b;--c-argile:#f0bba7;--c-ardoise:#b9cbe0;--c-sauge:#b9d6c0;--c-prune:#e0bccb;--c-brume:#b9dcdf;--c-lilas:#d0c6e8}
+#themes .on .pFig{color:var(--orange)}
+#themes button{--tf:var(--c-sable);background:var(--tf);color:var(--txt);box-shadow:none}
+#themes .th-haut{--tf:var(--c-ardoise)}
+#themes .th-bas{--tf:var(--c-sauge)}
+#themes .th-abdos{--tf:var(--c-argile)}
+#themes .th-stretch{--tf:var(--c-lilas)}
+#themes .th-pilates{--tf:var(--c-brume)}
+#themes .th-cardio{--tf:var(--c-prune)}
+#themes button.on{background:var(--ink);color:var(--onink)}
+#themes button:before{content:none}
+#themes button>b{margin-top:auto}
+#themes button>span,#themes button.on>span{color:inherit;opacity:.72}
+#themes .pFig{position:absolute;top:8px;right:10px;width:56px;height:56px;transition:right .45s var(--ease)}
+#themes .ouvert .pFig{right:calc(28% + 8px)}#themes button:last-child:nth-child(odd).ouvert .pFig{right:calc(24% + 12px)}
+#themes .th-stretch .pFig{top:4px;right:8px;width:46px;height:46px}
+/* Téléphones étroits : les textes passent sur deux lignes, la figurine garde sa place au-dessus */
+@media (max-width:385px){#themes .pFig{top:6px;width:46px;height:46px}}
+@media (min-width:360px) and (max-width:385px){#themes button{height:134px}}
 </style>
 </head>
 <body>
@@ -1102,7 +1139,7 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
   <section id="vProg" class="hidden"></section>
 
   <section id="vStats" class="hidden">
-    <button class="reroll" id="statsBack">← Retour à l'historique</button>
+    <button class="retour" id="statsBack" aria-label="Retour à l'historique"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Historique</button>
     <h2 class="stTitre"><span>Mes stats</span></h2>
     <div class="stFiltres"><select id="stPeriod" aria-label="Période"></select><select id="stTheme" aria-label="Thème"></select></div>
     <div class="stKpi" id="stKpi"></div>
@@ -1112,13 +1149,13 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
   </section>
 
   <section id="vPriv" class="hidden">
-    <button class="reroll" id="privBack">← Retour</button>
+    <button class="retour" id="privBack"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Retour</button>
     <h2 class="stTitre"><span>Options</span></h2>
     <div id="privBody"></div>
   </section>
 
   <section id="vHist" class="hidden">
-    <button class="reroll" id="histBack">← Retour</button>
+    <button class="retour" id="histBack"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Retour</button>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <div class="lbl" style="margin:0">Mon historique</div>
       <button id="statsBtn" class="statsBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Mes stats</span></button>
@@ -1146,28 +1183,28 @@ html:not([data-ui="light"]) .tChoix button,html:not([data-ui="light"]) .tProch{b
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.33.0"></script>
-<script src="js/exercices.js?v=1.33.0"></script>
-<script src="js/pilates.js?v=1.33.0"></script>
-<script src="js/themes.js?v=1.33.0"></script>
-<script src="js/animations.js?v=1.33.0"></script>
-<script src="js/etat.js?v=1.33.0"></script>
-<script src="js/choix.js?v=1.33.0"></script>
-<script src="js/app.js?v=1.33.0"></script>
-<script src="js/etirements.js?v=1.33.0"></script>
-<script src="js/fin.js?v=1.33.0"></script>
-<script src="js/compte.js?v=1.33.0"></script>
-<script src="js/historique.js?v=1.33.0"></script>
-<script src="js/statistiques.js?v=1.33.0"></script>
-<script src="js/saison.js?v=1.33.0"></script>
-<script src="js/installation.js?v=1.33.0"></script>
-<script src="js/partage.js?v=1.33.0"></script>
-<script src="js/rappels.js?v=1.33.0"></script>
-<script src="js/programmes.js?v=1.33.0"></script>
-<script src="js/trophees.js?v=1.33.0"></script>
-<script src="js/glisser.js?v=1.33.0"></script>
-<script src="js/main.js?v=1.33.0"></script>
-<script src="js/surprise.js?v=1.33.0"></script>
-<script src="js/retour.js?v=1.33.0"></script>
+<script src="js/journal.js?v=1.34.0"></script>
+<script src="js/exercices.js?v=1.34.0"></script>
+<script src="js/pilates.js?v=1.34.0"></script>
+<script src="js/themes.js?v=1.34.0"></script>
+<script src="js/animations.js?v=1.34.0"></script>
+<script src="js/etat.js?v=1.34.0"></script>
+<script src="js/choix.js?v=1.34.0"></script>
+<script src="js/app.js?v=1.34.0"></script>
+<script src="js/etirements.js?v=1.34.0"></script>
+<script src="js/fin.js?v=1.34.0"></script>
+<script src="js/compte.js?v=1.34.0"></script>
+<script src="js/historique.js?v=1.34.0"></script>
+<script src="js/statistiques.js?v=1.34.0"></script>
+<script src="js/saison.js?v=1.34.0"></script>
+<script src="js/installation.js?v=1.34.0"></script>
+<script src="js/partage.js?v=1.34.0"></script>
+<script src="js/rappels.js?v=1.34.0"></script>
+<script src="js/programmes.js?v=1.34.0"></script>
+<script src="js/trophees.js?v=1.34.0"></script>
+<script src="js/glisser.js?v=1.34.0"></script>
+<script src="js/main.js?v=1.34.0"></script>
+<script src="js/surprise.js?v=1.34.0"></script>
+<script src="js/retour.js?v=1.34.0"></script>
 </body>
 </html>
