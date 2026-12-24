@@ -5,6 +5,7 @@
 - Compte : à la première ouverture, une simple ligne en bas de l'écran au lieu de la fenêtre. La fenêtre vient après la première séance enregistrée, comme la proposition d'installer l'appli.
 - En haut, « Choisir » et « Détail » deviennent « Accueil » et « Ma séance ».
 - « Ta séance » : le nom du thème tient sur une ligne, le niveau passe en dessous ; le vide sous le titre disparaît.
+- Tuiles de l'accueil et des programmes : cartes neutres, la couleur passe dans un rond derrière la figurine.
 - Conseil de prudence avant de commencer, en séance libre et dans les programmes.
 - Les polices et l'outil de connexion sont livrés avec l'appli : plus rien n'est chargé depuis Google ou jsDelivr. Page de confidentialité complétée (hébergement, rappels).
 - Installation : icône Android adaptable, description et captures d'écran.

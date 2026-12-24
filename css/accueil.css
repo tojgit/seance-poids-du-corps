@@ -671,10 +671,16 @@ html[data-vue="prog"] #hTitle {
 .th-full {
   --tf: var(--c-sable);
 }
+/* Carte neutre : la teinte du thème reste dans un rond derrière la figurine */
 #themes button {
-  background: var(--tf);
+  background: var(--card);
   color: var(--txt);
-  box-shadow: none;
+}
+#themes button:not(.on) .pFig {
+  background: var(--tf);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--tf);
+  overflow: visible;
 }
 .th-haut {
   --tf: var(--c-ardoise);
@@ -711,10 +717,10 @@ html[data-vue="prog"] #hTitle {
 }
 #themes .pFig {
   position: absolute;
-  top: 8px;
-  right: 10px;
-  width: 56px;
-  height: 56px;
+  top: 10px;
+  right: 12px;
+  width: 48px;
+  height: 48px;
   transition: right 0.45s var(--ease);
 }
 #themes .ouvert .pFig {
@@ -724,10 +730,10 @@ html[data-vue="prog"] #hTitle {
   right: calc(24% + 12px);
 }
 #themes .th-stretch .pFig {
-  top: 4px;
-  right: 8px;
-  width: 46px;
-  height: 46px;
+  top: 9px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
 }
 
 @media (max-width: 385px) {

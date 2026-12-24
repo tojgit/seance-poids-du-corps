@@ -135,7 +135,8 @@
   column-gap: 10px;
   width: 100%;
   overflow: hidden;
-  background: var(--pf);
+  background: var(--card);
+  box-shadow: var(--ombre);
   color: var(--pt);
   transition: transform 0.25s var(--ease);
 }
@@ -180,9 +181,14 @@
     sans-serif;
   opacity: 0.88;
 }
+/* Comme pour les thèmes : la teinte reste dans un rond derrière la figurine */
 .pProg .pFig {
   align-self: end;
   justify-self: end;
+  background: var(--pf);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--pf);
+  overflow: visible;
 }
 .pTitre + .pProg {
   margin-top: 18px;
@@ -568,9 +574,9 @@ p.pAdj {
   margin-top: 5px;
 }
 .pProg .pFig {
-  width: 74px;
-  height: 74px;
-  margin-top: -8px;
+  width: 68px;
+  height: 68px;
+  margin: -8px 2px 4px 0;
 }
 .pMarches {
   height: 18px;
