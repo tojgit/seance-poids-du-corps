@@ -440,6 +440,7 @@ const OPT_ICO = {
   suppr: '<path d="M5 7h14M9.5 7V5h5v2M7 7l.8 12h8.4L17 7M10.5 11v4.5M13.5 11v4.5"/>',
   installer: '<path d="M12 4v10M8 10.5l4 4 4-4M5 19h14"/>',
   prive: '<rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  feuille: '<path d="M7 4h7l4 4v12H7z"/><path d="M14 4v4h4M10 12.5h5M10 16h5"/>',
   diag: '<path d="M3.5 12h4l2.5-6 4 12 2.5-6h4"/>',
 };
 function renderPriv() {
@@ -474,6 +475,13 @@ function renderPriv() {
       "L'appli",
       (estInstallee() ? "" : bouton("privInstall", "installer", "Installer l'appli", "Elle marche même hors connexion")) +
         lien("confidentialite.html", "prive", "Confidentialité", "Ce qui est enregistré, et où", "") +
+        lien(
+          "https://tiroirdeshabitudes.com/applis/seances-poids-du-corps/",
+          "feuille",
+          "Présentation de l'appli",
+          "Une page à envoyer à tes proches",
+          "",
+        ) +
         `<details class="diag"><summary class="optL">${corps("diag", "Diagnostic", "Version " + APP_VERSION)}<span class="regChev" aria-hidden="true"></span></summary><div class="regCorps"><div id="logList">${logHtml()}</div><div class="hiAct"><button class="reroll" id="logCopy">Copier le journal</button><button class="reroll" id="logClear">Effacer</button></div></div></details>`,
     ) +
     // Ni l'un ni l'autre n'est un réglage : ils ont leur propre forme, après les rubriques

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.38.1
+
+- Référencement : titre de page plus parlant et image de partage de l'appli (au lieu de la seule icône).
+- Options : lien vers la page de présentation de l'appli, à envoyer à ses proches.
+
 ## 1.38.0
 
 - Connexion : l'e-mail contient aussi un code à recopier dans l'appli. Sur iPhone, l'appli installée peut enfin se connecter (le lien, lui, s'ouvre dans Safari).
