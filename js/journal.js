@@ -1,5 +1,5 @@
 // Journal d'erreurs et version (chargé en premier) — découpé depuis index.html (ordre de chargement : voir index.html)
-const APP_VERSION = "1.38.0";
+const APP_VERSION = "1.38.1";
 function logRead() {
   try {
     return JSON.parse(localStorage.getItem("pdc-log") || "[]");
