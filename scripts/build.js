@@ -33,6 +33,13 @@ const cache = `seances-${version}-${hash}`;
 let sw = read('sw.js');
 if (!/const CACHE="[^"]*";/.test(sw)) throw new Error('const CACHE absente de sw.js');
 sw = sw.replace(/const CACHE="[^"]*";/, `const CACHE="${cache}";`);
+// Cache des voix : son nom suit le contenu de sounds/
+const sons = crypto.createHash('sha256');
+const lister = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)
+  .forEach(f => { const c = d + '/' + f.name; if (f.isDirectory()) lister(c); else if (c.endsWith('.mp3')) sons.update(c).update(fs.readFileSync(path.join(root, c))); });
+lister('sounds');
+if (!/const SONS="[^"]*";/.test(sw)) throw new Error('const SONS absente de sw.js');
+sw = sw.replace(/const SONS="[^"]*";/, `const SONS="sons-${sons.digest('hex').slice(0, 10)}";`);
 const assets = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png', ...jsFiles.map(f => 'js/' + f)];
 if (!/const ASSETS=\[[^\]]*\];/.test(sw)) throw new Error('const ASSETS absente de sw.js');
 sw = sw.replace(/const ASSETS=\[[^\]]*\];/, `const ASSETS=${JSON.stringify(assets)};`);

@@ -45,8 +45,7 @@ test.describe('service worker', () => {
       await navigator.serviceWorker.register('sw.js');
       await navigator.serviceWorker.ready;
     });
-    // Le rechargement automatique de la page (prise de contrôle) peut interrompre cette navigation : on attend la page contrôlée
-    await page.goto('/').catch(() => {});
+    await page.goto('/');
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
     const cacheNames = await page.evaluate(() => caches.keys());
     expect(cacheNames.some(n => /^seances-\d+\.\d+\.\d+-[0-9a-f]+$/.test(n))).toBe(true);

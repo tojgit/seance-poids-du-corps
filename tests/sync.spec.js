@@ -47,6 +47,7 @@ test('une séance supprimée localement est renvoyée comme suppression', async 
   await page.evaluate(() => { window.confirm = () => true; });
   await page.click('#accBtn');
   await page.click('#accHist');
+  await page.locator('#histList summary').first().click();
   await page.click('[data-del="a1"]');
   await expect.poll(async () => {
     const rows = (await fakeDb(page)).seances || [];

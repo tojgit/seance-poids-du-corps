@@ -102,8 +102,10 @@ function beep(f=880,d=.12,v=.25){
 let sideDone=false,flashT=null,frVoice=null,pauseCote=0,sousTitreAvant="";
 // Choix de la voix de synthèse : on prend la plus naturelle disponible sur l'appareil
 // (voix « naturelles », « neuronales », « en ligne », « améliorées », ou voix Google), sauf si l'utilisateur en a choisi une.
-// « pdc-voix » vide = voix enregistrée de l'appli pour les noms d'exercices, et meilleure voix de l'appareil pour le reste.
-let VOIX_CHOIX="";try{VOIX_CHOIX=localStorage.getItem("pdc-voix")||""}catch(e){logErr("stockage",e)}
+// Sans choix (« pdc-voix » vide ou absent) : Léa, qui connaît toutes les phrases, donc une seule voix par séance.
+// « @origine » = premiers enregistrements de l'appli ; il leur manque des exercices, Léa les complète.
+const VOIX_DEFAUT="@lea";
+let VOIX_CHOIX=VOIX_DEFAUT;try{VOIX_CHOIX=localStorage.getItem("pdc-voix")||VOIX_DEFAUT}catch(e){logErr("stockage",e)}
 function noteVoix(v){
   let n=0;const nm=v.name||"";
   if(/^fr(-|_)FR/i.test(v.lang))n+=3;else if(/^fr/i.test(v.lang))n+=2;else return -1;
@@ -118,35 +120,59 @@ function voixFr(){try{return speechSynthesis.getVoices().filter(v=>noteVoix(v)>=
 // Voix enregistrées (fichiers audio intégrés, marchent sur tous les téléphones et hors connexion).
 // Chaque phrase a son fichier sounds/voix/<voix>/<clé>.mp3, la clé étant calculée à partir du texte (cleVoix).
 // Pour ajouter une phrase : la prononcer avec say()/playVoice(), puis relancer scripts/voix (voir generer.py).
-const VOIX_PACKS={"@lea":{nom:"lea",lib:"Léa (voix enregistrée)"},"@pierre":{nom:"pierre",lib:"Pierre (voix enregistrée)"}};
+const VOIX_PACKS={"@lea":{nom:"lea",lib:"Léa (conseillée)"},"@pierre":{nom:"pierre",lib:"Pierre (voix enregistrée)"}};
 const PHRASES_FIXES=["C'est parti","Change de côté","Avec changement de côté","On passe aux étirements","Étirements terminés, bravo","Séance terminée, bravo","Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre."];
 function cleVoix(t){let h=5381;t=String(t).trim();for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36);}
 const packBuf={};const packCharge={};
+// Voix enregistrée à utiliser : celle choisie, ou null si une voix du téléphone encore disponible est choisie
+const voixPack=()=>VOIX_PACKS[VOIX_CHOIX]?VOIX_CHOIX:VOIX_CHOIX!=="@origine"&&voixFr().some(v=>v.name===VOIX_CHOIX)?null:VOIX_DEFAUT;
+const adressePhrase=(id,t)=>`sounds/voix/${VOIX_PACKS[id].nom}/${cleVoix(t)}.mp3`;
 function phrasesConnues(){
   const s=new Set(PHRASES_FIXES);
   Object.keys(EX).forEach(k=>{s.add(spoken(k));if(EX[k].souffle)s.add(EX[k].souffle);});
   if(typeof RAPPELS_SOUFFLE!=="undefined")RAPPELS_SOUFFLE.forEach(t=>s.add(t));
   return [...s];
 }
-function chargerPack(id){
-  const P=VOIX_PACKS[id];if(!P||!actx||packCharge[id])return;packCharge[id]=true;packBuf[id]=packBuf[id]||{};
-  phrasesConnues().forEach(t=>{const k=cleVoix(t);
-    fetch(`sounds/voix/${P.nom}/${k}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(ab=>actx.decodeAudioData(ab,b=>{packBuf[id][k]=b},()=>{})).catch(()=>{});
-  });
+const packAttente={};
+// Une phrase, chargée une seule fois ; la promesse donne le son, ou null s'il est introuvable
+function chargerPhrase(id,t){
+  const k=cleVoix(t),c=id+k,B=packBuf[id]=packBuf[id]||{};
+  if(B[k])return Promise.resolve(B[k]);
+  return packAttente[c]=packAttente[c]||fetch(adressePhrase(id,t)).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))
+    .then(ab=>new Promise((ok,ko)=>actx.decodeAudioData(ab,ok,ko))).then(b=>B[k]=b).catch(()=>{delete packAttente[c];return null;});
 }
+function chargerPack(id){
+  if(!VOIX_PACKS[id]||!actx||packCharge[id])return;packCharge[id]=true;
+  phrasesConnues().forEach(t=>chargerPhrase(id,t));
+}
+function jouerSon(b){try{const src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start();return true;}catch(e){logErr("app",e);return false;}}
+// Joue la phrase enregistrée. Pas encore chargée (tout début de séance) : on l'attend un court instant
+// avant de se rabattre sur la voix du téléphone. Renvoie false si aucune voix enregistrée n'est à utiliser.
 function jouerPack(t){
-  const B=packBuf[VOIX_CHOIX],b=B&&B[cleVoix(t)];if(!b||!actx)return false;
-  try{const src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start();return true;}catch(e){logErr("app",e);return false;}
+  const id=voixPack();if(!id||!actx)return false;
+  const b=(packBuf[id]||{})[cleVoix(t)];if(b)return jouerSon(b);
+  let fini=false;const suite=x=>{if(fini)return;fini=true;if(!$("optVoice").checked)return;if(!x||!jouerSon(x))synthese(t);};
+  chargerPhrase(id,t).then(suite);setTimeout(()=>suite(null),1500);
+  return true;
+}
+// Appli installée : la voix choisie est gardée sur le téléphone à l'avance, pour marcher hors connexion
+// même avant la première séance (le service worker range chaque fichier, voir sw.js)
+async function garderVoix(){
+  const id=voixPack();
+  if(!id||!navigator.onLine||(navigator.connection&&navigator.connection.saveData))return;
+  for(const t of phrasesConnues()){
+    try{if(!await caches.match(adressePhrase(id,t)))await (await fetch(adressePhrase(id,t))).arrayBuffer();}catch(e){return;}
+  }
 }
 function pickVoice(){
-  try{const v=voixFr();frVoice=(VOIX_CHOIX&&v.find(x=>x.name===VOIX_CHOIX))||v[0]||null;remplirVoix();if(VOIX_PACKS[VOIX_CHOIX])chargerPack(VOIX_CHOIX);}catch(e){logErr("app",e)}
+  try{const v=voixFr();frVoice=(VOIX_CHOIX&&v.find(x=>x.name===VOIX_CHOIX))||v[0]||null;remplirVoix();if(voixPack())chargerPack(voixPack());}catch(e){logErr("app",e)}
 }
 function remplirVoix(){
   const sel=$("voixSel");if(!sel)return;
   const v=voixFr();
-  sel.innerHTML=`<option value="">Voix de l'appli (conseillée)</option>`+Object.entries(VOIX_PACKS).map(([id,P])=>`<option value="${id}">${P.lib}</option>`).join("")
+  sel.innerHTML=Object.entries(VOIX_PACKS).map(([id,P])=>`<option value="${id}">${P.lib}</option>`).join("")+`<option value="@origine">Voix d'origine</option>`
     +(v.length?`<optgroup label="Voix du téléphone">`+v.map(x=>`<option value="${x.name.replace(/"/g,"&quot;")}">${x.name.replace(/</g,"&lt;")}</option>`).join("")+`</optgroup>`:"");
-  sel.value=VOIX_PACKS[VOIX_CHOIX]||(VOIX_CHOIX&&v.some(x=>x.name===VOIX_CHOIX))?VOIX_CHOIX:"";
+  sel.value=VOIX_CHOIX==="@origine"?VOIX_CHOIX:voixPack()||VOIX_CHOIX;
 }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){logErr("app",e)}
 // Voix enregistrée (lue comme les bips, marche partout) + secours : synthèse vocale du navigateur
@@ -155,8 +181,8 @@ const vbuf={};let vLoaded=false;
 function ensureAudio(){
   if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){logErr("app",e)}}
   if(actx&&actx.state==="suspended")actx.resume().catch(()=>{});
-  if(actx&&VOIX_PACKS[VOIX_CHOIX])chargerPack(VOIX_CHOIX);
-  if(actx&&!vLoaded){vLoaded=true;
+  if(actx&&voixPack())chargerPack(voixPack());
+  if(actx&&!vLoaded&&VOIX_CHOIX==="@origine"){vLoaded=true;
     VOICE_KEYS.forEach(k=>{
       fetch("sounds/"+k+".mp3").then(r=>r.arrayBuffer()).then(ab=>actx.decodeAudioData(ab,b=>{vbuf[k]=b},()=>{})).catch(()=>{});
     });
@@ -164,13 +190,15 @@ function ensureAudio(){
 }
 function playVoice(key,text){
   if(!$("optVoice").checked)return;
-  if(VOIX_PACKS[VOIX_CHOIX]&&jouerPack(text))return;
-  if(!VOIX_CHOIX&&actx&&vbuf[key]){try{const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1;src.buffer=vbuf[key];src.connect(g).connect(actx.destination);src.start();return;}catch(e){logErr("app",e)}}
+  if(VOIX_CHOIX==="@origine"&&actx&&vbuf[key]){try{const src=actx.createBufferSource(),g=actx.createGain();g.gain.value=1;src.buffer=vbuf[key];src.connect(g).connect(actx.destination);src.start();return;}catch(e){logErr("app",e)}}
   say(text);
 }
 function say(t){
   if(!$("optVoice").checked)return;
-  if(VOIX_PACKS[VOIX_CHOIX]&&jouerPack(t))return;
+  if(jouerPack(t))return;
+  synthese(t);
+}
+function synthese(t){
   if(!("speechSynthesis" in window))return;
   try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=1;u.pitch=1;if(frVoice){u.voice=frVoice;u.lang=frVoice.lang;}speechSynthesis.speak(u);}catch(e){logErr("app",e)}
 }
@@ -181,7 +209,7 @@ function announceNext(){
 }
 // Nom de l'exercice, puis « Avec changement de côté » s'il se fait d'un côté puis de l'autre
 function dureeVoix(key,text){
-  const B=VOIX_PACKS[VOIX_CHOIX]&&packBuf[VOIX_CHOIX],b=B?B[cleVoix(text)]:(!VOIX_CHOIX&&vbuf[key]);
+  const id=voixPack(),b=(VOIX_CHOIX==="@origine"&&vbuf[key])||(id&&(packBuf[id]||{})[cleVoix(text)]);
   return b&&b.duration?b.duration:1.6;
 }
 function annonceExercice(s){
@@ -247,8 +275,14 @@ function restaurerEnCours(){
 }
 window.addEventListener("pagehide",()=>{if(lancee&&!finished)sauverEnCours();});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&lancee&&!finished)sauverEnCours();});
+// Au-delà de cette absence (en secondes) entre deux passages du chrono, l'appli était en veille
+const VEILLE_S=5;let enVeille=false;
+function direVeille(){if(enVeille&&!document.hidden){enVeille=false;showToast("L'appli était en veille : séance en pause. Touche ▶ pour reprendre.",6000);}}
+document.addEventListener("visibilitychange",direVeille);
 function loop(){
   const now=performance.now(),dt=(now-lastTick)/1000;lastTick=now;
+  // Le téléphone a endormi l'appli : la séance attend là où elle en était, au lieu d'avancer au hasard
+  if(dt>VEILLE_S){pause();enVeille=true;direVeille();return;}
   if(pauseCote>0){
     pauseCote-=dt;
     if(pauseCote<=0)finPauseCote();else $("sub").textContent="↔ Change de côté · "+Math.ceil(pauseCote);
@@ -274,12 +308,12 @@ function start(){
   ensureAudio();
   if(idx===0&&left>=steps[0].dur-.5)setTimeout(()=>playVoice("_go","C'est parti"),150);
   running=true;lastTick=performance.now();clearInterval(timer);timer=setInterval(loop,100);
-  $("icoPlay").classList.add("hidden");$("icoPause").classList.remove("hidden");
+  $("icoPlay").classList.add("hidden");$("icoPause").classList.remove("hidden");$("play").setAttribute("aria-label","Mettre en pause");
   lockScreen();
 }
 function pause(){
   running=false;clearInterval(timer);if(lancee&&!finished)sauverEnCours();try{speechSynthesis.cancel()}catch(e){logErr("app",e)}
-  $("icoPlay").classList.remove("hidden");$("icoPause").classList.add("hidden");
+  $("icoPlay").classList.remove("hidden");$("icoPause").classList.add("hidden");$("play").setAttribute("aria-label","Démarrer");
   try{wake&&wake.release();wake=null}catch(e){logErr("app",e)}
 }
 function finish(){
@@ -336,12 +370,8 @@ $("voixSel").onchange=()=>{VOIX_CHOIX=$("voixSel").value;try{localStorage.setIte
 const PHRASE_TEST="Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre.";
 $("voixTest").onclick=async()=>{
   ensureAudio();const was=$("optVoice").checked;$("optVoice").checked=true;try{speechSynthesis.cancel()}catch(e){}
-  const P=VOIX_PACKS[VOIX_CHOIX];
   // Voix enregistrée pas encore chargée : on charge la phrase de test tout de suite
-  if(P&&actx&&!(packBuf[VOIX_CHOIX]||{})[cleVoix(PHRASE_TEST)]){
-    try{const ab=await (await fetch(`sounds/voix/${P.nom}/${cleVoix(PHRASE_TEST)}.mp3`)).arrayBuffer();
-      const b=await new Promise((ok,ko)=>actx.decodeAudioData(ab,ok,ko));(packBuf[VOIX_CHOIX]=packBuf[VOIX_CHOIX]||{})[cleVoix(PHRASE_TEST)]=b;}catch(e){logErr("voix",e)}
-  }
+  if(voixPack()&&actx)await chargerPhrase(voixPack(),PHRASE_TEST);
   say(PHRASE_TEST);$("optVoice").checked=was;
 };
 $("voixAide").onclick=()=>{const n=$("voixNote"),ouvert=n.classList.toggle("hidden");$("voixAide").setAttribute("aria-expanded",String(!ouvert));};

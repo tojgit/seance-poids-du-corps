@@ -17,8 +17,8 @@ async function preparer(page, context) {
   await cdp.send('ServiceWorker.enable');
   await page.goto('/');
   const registrationId = await enregistrement;
-  // À la toute première visite, la page se recharge quand le service worker prend le contrôle : on attend la fin
-  await page.waitForFunction(() => navigator.serviceWorker.controller && performance.getEntriesByType('navigation')[0].type === 'reload' && document.readyState === 'complete');
+  // La première visite ne recharge plus la page : il suffit que le service worker ait pris le contrôle
+  await page.waitForFunction(() => navigator.serviceWorker.controller && document.readyState === 'complete');
 
   const envoyer = () => cdp.send('ServiceWorker.deliverPushMessage', {
     origin: 'http://127.0.0.1:8123',

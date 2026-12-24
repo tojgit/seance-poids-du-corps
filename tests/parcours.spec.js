@@ -151,7 +151,7 @@ test('voix enregistrées : Léa et Pierre sont proposées et chaque phrase a son
   await page.goto('/');
   await closeWelcome(page);
   const opts = await page.evaluate(() => [...document.querySelectorAll('#voixSel option')].map(o => o.value));
-  expect(opts).toEqual(expect.arrayContaining(['', '@lea', '@pierre']));
+  expect(opts).toEqual(expect.arrayContaining(['@lea', '@pierre', '@origine']));
   const manquants = await page.evaluate(async () => {
     const out = [];
     for (const v of ['lea', 'pierre']) for (const t of phrasesConnues()) {
@@ -452,6 +452,7 @@ test('1.19.0 : bouton « Mes stats » visible et image de partage à enregistrer
   await expect(page.locator('#vStats')).toBeVisible();
   // Partage : « Enregistrer l'image » télécharge la carte au lieu d'ouvrir le partage
   await page.evaluate(() => openHist());
+  await page.locator('#histList summary').first().click();
   await page.locator('[data-share]').first().click();
   await page.click('.sheet [data-p="tout"]');
   const dl = page.waitForEvent('download');

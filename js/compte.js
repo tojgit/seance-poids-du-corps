@@ -63,10 +63,14 @@ async function syncDown(){
   }finally{syncing=false;choose();}
 }
 let authBusy=false;
-function showToast(msg){
+// Un compte est relié à cet appareil, mais il ne répond pas (pas de réseau) : ce n'est pas « pas connecté »
+let compteInjoignable=false;
+const compteRelie=()=>{try{return !!(localStorage.getItem("pdc-acc")&&localStorage.getItem("pdc-owner"))}catch(e){return false}};
+let toastT=[];
+function showToast(msg,duree=2600){
+  toastT.forEach(clearTimeout);
   const t=$("toast");t.textContent=msg;t.classList.remove("hidden","fade");
-  setTimeout(()=>t.classList.add("fade"),2600);
-  setTimeout(()=>t.classList.add("hidden"),3100);
+  toastT=[setTimeout(()=>t.classList.add("fade"),duree),setTimeout(()=>t.classList.add("hidden"),duree+500)];
 }
 // Invitation à se connecter : « Plus tard », la croix ou un appui à côté la masquent pendant 7 jours,
 // comme dans les autres applis du Tiroir des Habitudes (Fléchettes, Score de jeux).
@@ -75,7 +79,7 @@ function welcomeReportee(){
   try{const t=+localStorage.getItem("pdc-welcome-reporte");return !!t&&Date.now()-t<WELCOME_DELAI_JOURS*864e5;}
   catch(e){return false;}
 }
-function showWelcome(){if(sbUser||welcomeReportee()||(typeof DEMANDE_INSTALL!=="undefined"&&DEMANDE_INSTALL))return;$("welcome").classList.remove("hidden");}
+function showWelcome(){if(sbUser||compteInjoignable||welcomeReportee()||(typeof DEMANDE_INSTALL!=="undefined"&&DEMANDE_INSTALL))return;$("welcome").classList.remove("hidden");}
 function hideWelcome(){$("welcome").classList.add("hidden");}
 function laterWelcome(){try{localStorage.setItem("pdc-welcome-reporte",String(Date.now()));}catch(e){}hideWelcome();}
 $("wClose").onclick=laterWelcome;
@@ -91,25 +95,30 @@ $("wGo").onclick=async()=>{
     $("wNote").textContent="Lien envoyé à "+mail+". Ouvre-le sur ce téléphone.";
   }catch(e){$("wNote").textContent="Impossible d'envoyer le lien : "+(e.message||e);}
 };
+// Retour du réseau : on retrouve le compte, ou on envoie ce qui a été fait entre-temps
+window.addEventListener("online",()=>{if(authBusy)return;if(sbUser)syncDown().catch(()=>{});else if(compteInjoignable)initAuth().catch(()=>{});});
+let authEcoute=false;
 async function initAuth(){
   const url=new URL(location.href);
   const fromLink=url.searchParams.has("token_hash")||/access_token=|type=magiclink/.test(location.hash+location.search);
   if(!localStorage.getItem("pdc-acc")&&!fromLink){setTimeout(showWelcome,600);return;}
-  authBusy=true;choose();
+  authBusy=true;compteInjoignable=false;choose();
+  let echec=false;
   try{
     const c=await getSB();
     const th=url.searchParams.get("token_hash"),ty=url.searchParams.get("type");
     if(th&&ty){await c.auth.verifyOtp({token_hash:th,type:ty});}
-    const {data}=await c.auth.getSession();
+    const {data,error}=await c.auth.getSession();echec=!!error;
     if(fromLink){history.replaceState(null,"",location.pathname);}
     if(data.session){sbUser=data.session.user;localStorage.setItem("pdc-acc","1");await syncDown();}
-    c.auth.onAuthStateChange((ev,sess)=>{
+    if(!authEcoute){authEcoute=true;c.auth.onAuthStateChange((ev,sess)=>{
       sbUser=sess?sess.user:null;
       if(ev==="SIGNED_IN"&&sbUser){localStorage.setItem("pdc-acc","1");syncDown();}
       if(ev==="SIGNED_OUT"){localStorage.removeItem("pdc-acc");choose();}
-    });
-  }catch(e){logErr("app",e)}
+    });}
+  }catch(e){echec=true;logErr("app",e)}
   finally{
+    compteInjoignable=!sbUser&&compteRelie()&&(echec||!navigator.onLine);
     authBusy=false;choose();
     if(sbUser)showToast("✓ Connecté en tant que "+sbUser.email);
     else setTimeout(showWelcome,600);
@@ -124,6 +133,7 @@ function accBlock(){
     }${tuile("accStats",'<path d="M5 20v-6M12 20V5M19 20v-10"/>',"Stats",t>1?t+" trophées":t+" trophée","Mes stats")
     }${tuile("accPriv",'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',"Options","Thème, données","Options")}</div>`;
   if(sbUser)return `<div class="accTete"><p class="lbl regTitre">Mon compte</p><span class="accMoi">${esc(sbUser.email)}</span></div>${tuiles}`;
+  if(compteInjoignable)return `<p class="lbl regTitre">Mon compte</p><div class="accCo"><p class="note"><b>Ton compte ne répond pas pour l'instant.</b> Tes séances sont gardées sur ce téléphone, et envoyées dès que la connexion revient.</p></div>${tuiles}`;
   return `<p class="lbl regTitre">Mon compte</p>
     <div class="accCo"><p class="note"><b>Tu n'es pas connecté.</b> Avec un compte, tu retrouves tes séances et tes programmes sur tous tes appareils.</p>
     <input id="accMail" type="email" placeholder="ton@email.fr" aria-label="Ton adresse e-mail" autocomplete="email">
@@ -163,6 +173,7 @@ function renderPriv(){
   $("privBody").innerHTML=`<p class="lbl regTitre">Apparence</p><div class="uiSeg" role="group" aria-label="Apparence">${[["auto","Auto"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button data-ui="${k}" aria-pressed="${cur===k}">${ico(k)}${l}</button>`).join("")}</div>`
     +groupe("Mon compte",sbUser
       ?`<div class="optL">${corps("moi","Connecté",esc(sbUser.email))}</div>`+bouton("privOut","sortir","Se déconnecter","Tes données restent dans ton compte")+bouton("privDel","suppr","Supprimer mon compte","Avec toutes les données en ligne","danger")
+      :compteInjoignable?`<div class="optL">${corps("moi","Hors connexion","Ton compte sera retrouvé au retour du réseau")}</div>`
       :bouton("privCo","moi","Me connecter","Tu n'es pas connecté : tout reste sur cet appareil"))
     +groupe("L'appli",(estInstallee()?"":bouton("privInstall","installer","Installer l'appli","Elle marche même hors connexion"))
       +lien("confidentialite.html","prive","Confidentialité","Ce qui est enregistré, et où","")
@@ -210,7 +221,7 @@ function bindAcc(){
   const btn=$("accBtn");
   if(btn){
     btn.classList.toggle("on",!!sbUser);
-    const lib=sbUser?"Compte connecté":"Compte : non connecté";btn.title=lib;btn.setAttribute("aria-label",lib);
+    const lib=sbUser?"Compte connecté":compteInjoignable?"Compte : hors connexion":"Compte : non connecté";btn.title=lib;btn.setAttribute("aria-label",lib);
     btn.innerHTML=sbUser?(sbUser.email||"?")[0].toUpperCase():ACC_ICON;
     btn.onclick=()=>{
       // Le Compte regroupe aussi « Mon matériel » et « Exercices à exclure »

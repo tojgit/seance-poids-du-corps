@@ -69,7 +69,7 @@ $("bilanSave").onclick=()=>{
 $("bilanSkip").onclick=()=>{tropheesFin([],false);pendingSess=null;derniereSeance=null;$("partageFin").classList.add("hidden");$("bilan").classList.add("hidden");$("bilanOk").classList.remove("hidden");$("doneBox").classList.add("bilanFait");};
 $("histBack").onclick=()=>show("choose");
 function openHist(){
-  pageEntiere("vHist","hist");
+  pageEntiere("vHist","hist");histVues=HIST_PAGE;
   renderHist();window.scrollTo(0,0);
 }
 function redoSession(e){
@@ -92,6 +92,7 @@ async function deleteSession(id){
   if(sbUser){const ok=await cloudUpsertSession(tomb);if(!ok)showToast("Séance supprimée sur cet appareil. Elle sera retirée du compte à la prochaine synchronisation.");}
 }
 $("histList").onclick=ev=>{
+  if(ev.target.closest("[data-plus]")){histVues+=HIST_PAGE;renderHist();return;}
   const d=ev.target.closest("[data-del]");
   if(d){deleteSession(d.dataset.del);return;}
   const p=ev.target.closest("[data-share]");

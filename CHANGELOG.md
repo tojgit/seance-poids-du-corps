@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.36.0
+
+- Au lancement, le logo se dessine en grand, puis son anneau s'ouvre comme un iris et laisse apparaître l'appli (1,6 s, une fois par ouverture, jamais si le téléphone demande moins d'animations).
+
+## 1.35.0
+
+- Voix : Léa devient la voix par défaut. Elle connaît tous les exercices, la voix ne change donc plus en pleine séance. L'ancienne voix reste disponible (« Voix d'origine »), Léa dit les exercices qui lui manquent.
+- Voix hors connexion : les sons sont gardés d'une version à l'autre, et l'appli installée les télécharge à l'avance.
+- Sans réseau, l'appli ne dit plus « Tu n'es pas connecté » à quelqu'un qui a un compte : les séances sont gardées et envoyées au retour du réseau.
+- Si le téléphone endort l'appli pendant une séance, elle se met en pause et le dit, au lieu de perdre le temps passé.
+- Historique : une ligne par séance, rangée par mois, avec sa figurine ; le détail et les actions s'ouvrent au toucher.
+- Lisibilité : étiquettes du minuteur en noir, petits textes orange plus soutenus.
+- La première visite ne recharge plus la page.
+- Le contour orange de la liste des voix ne passe plus sous les boutons Bips, Vibration et Voix.
+
 ## 1.34.0
 
 - Programmes : les affiches prennent plus d'un quart de hauteur en moins, on en voit plus d'un coup d'œil.

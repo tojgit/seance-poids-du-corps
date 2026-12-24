@@ -160,16 +160,27 @@ $("histStats").onclick=openStats;
 $("bilanStats").onclick=openStats;
 $("statsBack").onclick=()=>{$("vStats").classList.add("hidden");openHist();};
 
+// Historique : une ligne par séance, rangée par mois ; le détail et les actions s'ouvrent au toucher
+const HIST_PAGE=60;let histVues=HIST_PAGE;
+const histIcone=t=>THEME_FIG[t]?progFig(THEME_FIG[t]).replace('class="pFig"','class="hFig"'):"";
+function histLigne(e){
+  const niv=LEVELS[e.level]?LEVELS[e.level].name:e.level,d=new Date(e.date),id=esc(e.id);
+  const mesure=(nom,v)=>`<span><b>${esc(v==null?"–":v)}<i>/5</i></b>${nom}</span>`;
+  return `<details class="regCarte hi"><summary><span class="hIco th-${esc(e.theme)}" aria-hidden="true">${histIcone(e.theme)}</span><span class="regTxt"><b>${esc(THEMES[e.theme]?THEMES[e.theme].name:e.theme)}</b><small>${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})} · ${Math.round((e.dur||0)/60)} min · ${esc(niv)}</small></span><span class="regChev" aria-hidden="true"></span></summary>
+    <div class="regCorps"><div class="hMes">${mesure("Effort",e.effort)}${mesure("Énergie",e.energie)}${mesure("Gêne",e.gene)}</div>
+    ${e.note?`<p class="hNote">« ${esc(e.note)} »</p>`:""}
+    <p>${(e.ex||[]).map(esc).join(" · ")}</p>
+    <div class="hiAct"><button class="reroll" data-redo="${id}">Refaire</button><button class="reroll" data-share="${id}">Partager</button><button class="hSuppr" data-del="${id}">Supprimer</button></div></div></details>`;
+}
 function renderHist(){
   const a=histLocal().sort((x,y)=>y.date.localeCompare(x.date));
   const mins=Math.round(a.reduce((t,e)=>t+(e.dur||0),0)/60);
-  const avg=a.length?(a.reduce((t,e)=>t+(e.effort||0),0)/a.length).toFixed(1):"–";
-  $("histStats").innerHTML=`<b>${a.length}</b> séance${a.length>1?"s":""} · <b>${mins}</b> min au total · effort moyen <b>${avg}/5</b>`+(sbUser?"":"<p>Historique sur cet appareil. Connecte-toi pour le retrouver ailleurs.</p>");
-  $("histList").innerHTML=a.length?a.map(e=>`<div class="hi"><h3>${esc(THEMES[e.theme]?THEMES[e.theme].name:e.theme)} · ${esc(LEVELS[e.level]?LEVELS[e.level].name:e.level)}</h3>
-    <small>${new Date(e.date).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · ${Math.round((e.dur||0)/60)} min</small>
-    <p>Effort ${e.effort}/5 · Énergie ${e.energie}/5 · Gêne ${e.gene}/5</p>
-    ${e.note?`<p>« ${esc(e.note)} »</p>`:""}
-    <p>${(e.ex||[]).map(esc).join(" · ")}</p>
-    <div class="hiAct"><button class="reroll" data-share="${esc(e.id)}">Partager</button><button class="reroll" data-redo="${esc(e.id)}">Refaire cette séance</button><button class="reroll danger" data-del="${esc(e.id)}">Supprimer</button></div></div>`).join(""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
+  const avg=a.length?(a.reduce((t,e)=>t+(e.effort||0),0)/a.length).toFixed(1).replace(".",","):"–";
+  $("histStats").innerHTML=`<b>${a.length}</b> séance${a.length>1?"s":""} · <b>${mins}</b> min au total · effort moyen <b>${avg}/5</b>`+(sbUser?"":compteInjoignable?"<p>Hors connexion : tes séances seront envoyées à ton compte au retour du réseau.</p>":"<p>Historique sur cet appareil. Connecte-toi pour le retrouver ailleurs.</p>");
+  const mois=e=>new Date(e.date).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),parMois={};
+  a.forEach(e=>{const m=mois(e);parMois[m]=(parMois[m]||0)+1;});
+  let dernier="";
+  $("histList").innerHTML=a.length?a.slice(0,histVues).map(e=>{
+    const m=mois(e),t=m===dernier?"":`<p class="lbl regTitre hMois">${m}<span>${pluriel(parMois[m],"séance")}</span></p>`;dernier=m;return t+histLigne(e);
+  }).join("")+(a.length>histVues?`<button class="reroll hPlus" data-plus>Voir les séances plus anciennes</button>`:""):"<p class='note'>Aucune séance enregistrée pour l'instant.</p>";
 }
-

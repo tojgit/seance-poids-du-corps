@@ -810,8 +810,10 @@ button.optL,a.optL{cursor:pointer}button.optL:active,a.optL:active{background:va
 .sons .opts input:active+span{transform:scale(.95)}
 .sons .opts input:focus-visible+span{outline:2px solid var(--orange);outline-offset:1px}
 html:not([data-ui="light"]) .sons .opts input:checked+span{background:#2c2c31}
-.sons .voixRow{display:flex;flex-wrap:nowrap;gap:0;align-items:center;margin:2px 0 0;padding-left:6px}
-.sons .voixRow select{flex:1;min-width:0;max-width:none;height:42px;border:0;background-color:transparent;border-radius:14px;padding:0 4px;font:600 13px Figtree,sans-serif}
+.sons .voixRow{display:flex;flex-wrap:nowrap;gap:0;align-items:center;margin:4px 0 0}
+.sons .voixRow select{flex:1;min-width:0;max-width:none;height:42px;border:0;background-color:transparent;border-radius:14px;padding:0 10px;font:600 13px Figtree,sans-serif}
+/* Le contour de sélection reste dans la ligne, sans passer sous les boutons du dessus */
+.sons .voixRow select:focus-visible,.sons .voixRow button:focus-visible{outline-offset:-2px}
 .sons .voixRow select option{background:var(--card);color:var(--txt)}
 .sons .voixRow button{flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--txt)}
 .sons .voixRow button:active{background:var(--card)}
@@ -979,13 +981,14 @@ html .retour:active span{background:var(--orange)!important;color:#fff}.retour:a
 :root{--c-sable:#5a4a20;--c-argile:#6a3729;--c-ardoise:#2a4160;--c-sauge:#27503f;--c-prune:#573046;--c-brume:#265059;--c-lilas:#443a66}
 html[data-ui="light"]{--c-sable:#f2dc9b;--c-argile:#f0bba7;--c-ardoise:#b9cbe0;--c-sauge:#b9d6c0;--c-prune:#e0bccb;--c-brume:#b9dcdf;--c-lilas:#d0c6e8}
 #themes .on .pFig{color:var(--orange)}
-#themes button{--tf:var(--c-sable);background:var(--tf);color:var(--txt);box-shadow:none}
-#themes .th-haut{--tf:var(--c-ardoise)}
-#themes .th-bas{--tf:var(--c-sauge)}
-#themes .th-abdos{--tf:var(--c-argile)}
-#themes .th-stretch{--tf:var(--c-lilas)}
-#themes .th-pilates{--tf:var(--c-brume)}
-#themes .th-cardio{--tf:var(--c-prune)}
+.th-full{--tf:var(--c-sable)}
+#themes button{background:var(--tf);color:var(--txt);box-shadow:none}
+.th-haut{--tf:var(--c-ardoise)}
+.th-bas{--tf:var(--c-sauge)}
+.th-abdos{--tf:var(--c-argile)}
+.th-stretch{--tf:var(--c-lilas)}
+.th-pilates{--tf:var(--c-brume)}
+.th-cardio{--tf:var(--c-prune)}
 #themes button.on{background:var(--ink);color:var(--onink)}
 #themes button:before{content:none}
 #themes button>b{margin-top:auto}
@@ -996,9 +999,53 @@ html[data-ui="light"]{--c-sable:#f2dc9b;--c-argile:#f0bba7;--c-ardoise:#b9cbe0;-
 /* Téléphones étroits : les textes passent sur deux lignes, la figurine garde sa place au-dessus */
 @media (max-width:385px){#themes .pFig{top:6px;width:46px;height:46px}}
 @media (min-width:360px) and (max-width:385px){#themes button{height:134px}}
+/* 1.35.0 : lisibilité (texte encre sur les étiquettes du minuteur, orange plus soutenu pour les petits textes) */
+.phase{color:#121212}
+html[data-ui="light"]{--orangeT:#c23a26}html[data-ui="dark"]{--orangeT:#ff6f5b}
+.reroll.danger{color:var(--orangeT);border-color:currentColor}.regTxt small i,.stV .regTxt small i,.stK i.down{color:var(--orangeT)}
+html[data-ui="light"] .stK i.up{color:#1f7443}html[data-ui="dark"] .stK i.up{color:#4fc48a}
+html[data-ui="light"] .curVal{color:color-mix(in srgb,var(--c) 62%,#121212)}
+.tUne{background:#d13f2b}
+/* 1.35.0 : historique, une ligne par séance */
+.hTete{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 6px}
+.hTete button{flex:none;white-space:nowrap}
+@media(max-width:385px){.hTete .stTitre{font-size:21px}.hTete button{padding-left:12px;padding-right:12px;font-size:12px}}@media(max-width:340px){.hTete .stTitre{font-size:18px}}
+.hMois{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}.hMois span{font:500 13px Figtree,sans-serif;letter-spacing:0;text-transform:none}
+.hi.regCarte{background:var(--card);border:0;border-radius:20px;padding:0;margin:0 0 8px}.hi.regCarte summary{padding:11px 18px 11px 12px}
+.hIco{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;background:var(--tf,var(--seg))}
+.hFig{width:36px;height:36px}.hFig line{stroke:currentColor;stroke-width:7;stroke-linecap:round}.hFig .bk{opacity:.38}.hFig circle{fill:currentColor}
+.hMes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hMes span{background:var(--bg);border-radius:14px;padding:10px 12px;font:500 12.5px Figtree,sans-serif;color:var(--mut)}
+.hMes b{display:block;font:900 19px/1.1 var(--fd);color:var(--txt);margin-bottom:2px}.hMes i{font:600 12px Figtree,sans-serif;color:var(--mut)}
+.hi .hNote{color:var(--txt)}
+.hi .hiAct{justify-content:flex-start;margin-top:14px}.hi .hiAct .reroll{margin:0}
+.hSuppr{margin-left:auto;border:0;background:none;color:var(--orangeT);font:600 13px Figtree,sans-serif;min-height:40px;padding:0 4px;cursor:pointer}
+.hPlus{display:block;margin:16px auto 0}
+/* 1.36.0 : lancement. Le logo se dessine, puis son anneau s'ouvre comme un iris et laisse voir l'appli */
+@property --iris{syntax:"<length>";inherits:false;initial-value:0px}
+#intro{position:fixed;inset:0;z-index:200;pointer-events:none;display:none;place-items:center;background:var(--bg);-webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--iris),#000 calc(var(--iris) + 1px));mask:radial-gradient(circle at 50% 50%,transparent var(--iris),#000 calc(var(--iris) + 1px));animation:introIris .62s 1s cubic-bezier(.6,0,.75,.3) both}
+html.intro #intro{display:grid}
+#intro svg{width:132px;height:132px;overflow:visible;animation:introZoom .62s 1s cubic-bezier(.6,0,.75,.3) both}
+#intro path{fill:none;stroke:var(--orange);stroke-width:7;stroke-linecap:round;stroke-dasharray:90;animation:introTrace .6s .08s cubic-bezier(.5,0,.2,1) both}
+#intro circle{fill:var(--txt);transform-box:fill-box;transform-origin:center;animation:introPoint .42s .56s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes introTrace{from{stroke-dashoffset:90;opacity:0}8%{opacity:1}to{stroke-dashoffset:0}}
+@keyframes introPoint{from{transform:scale(0)}}
+@keyframes introZoom{to{transform:scale(var(--grand,14))}}
+@keyframes introIris{from{--iris:0px}12%{--iris:0px}to{--iris:calc(42.6px*var(--grand,14))}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5A19 19 0 1 1 5 24"/><circle cx="10.6" cy="10.6" r="4.6"/></svg></div>
+<script>
+// Animation de lancement : une fois par ouverture de l'appli, jamais au rechargement ni si le téléphone demande moins d'animations
+(function(){try{
+  if(sessionStorage.getItem("pdc-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  sessionStorage.setItem("pdc-intro","1");
+  var h=document.documentElement,i=document.getElementById("intro");
+  // L'anneau (rayon intérieur 42,6 px) doit dépasser les coins de l'écran
+  i.style.setProperty("--grand",Math.ceil(Math.hypot(innerWidth,innerHeight)/2/42.6)+1);
+  h.classList.add("intro");setTimeout(function(){h.classList.remove("intro");i.remove();},1680);
+}catch(e){}})();
+</script>
 <div class="wrap">
   <header>
     <div class="titre"><button id="logo" aria-label="Séances poids du corps : retour à l’accueil"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lgArc" d="M24 5A19 19 0 1 1 5 24" fill="none" stroke-width="7" stroke-linecap="round"/><circle class="lgPoint" cx="10.6" cy="10.6" r="4.6"/></svg></button>
@@ -1100,7 +1147,7 @@ html[data-ui="light"]{--c-sable:#f2dc9b;--c-argile:#f0bba7;--c-ardoise:#b9cbe0;-
     </div>
     <div class="voixRow"><select id="voixSel" aria-label="Voix de guidage"></select><button id="voixTest" type="button" aria-label="Tester la voix" title="Tester la voix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button><button id="voixAide" class="aide" type="button" aria-label="Aide sur les voix" aria-expanded="false" aria-controls="voixNote">?</button></div>
     </div>
-    <p class="voixNote hidden" id="voixNote">« Voix de l'appli », Léa et Pierre sont enregistrées dans l'appli : elles marchent sur tous les téléphones, même hors connexion. Les autres voix viennent de ton téléphone ou de ton navigateur ; si la liste est vide, ouvre l'appli dans Chrome, ou installe des voix dans Paramètres › Synthèse vocale. <small style="display:block;margin-top:6px;opacity:.7">Léa et Pierre : voix Piper, d'après les corpus SIWIS (CC BY 4.0) et UPMC (CC BY-SA 4.0).</small></p>
+    <p class="voixNote hidden" id="voixNote">Léa, Pierre et la voix d'origine sont enregistrées dans l'appli : elles marchent sur tous les téléphones, même hors connexion une fois l'appli installée. La voix d'origine ne connaît pas tous les exercices, Léa dit ceux qui manquent. Les autres voix viennent de ton téléphone ou de ton navigateur ; si la liste est vide, ouvre l'appli dans Chrome, ou installe des voix dans Paramètres › Synthèse vocale. <small style="display:block;margin-top:6px;opacity:.7">Léa et Pierre : voix Piper, d'après les corpus SIWIS (CC BY 4.0) et UPMC (CC BY-SA 4.0).</small></p>
     <div class="card" id="nextCard"><div class="next"><span>Ensuite</span><b id="nextName"></b></div></div>
     <div class="sheetBg" id="sheet"><div class="sheet" id="howCard">
       <div class="sheetHead"><h3 id="howTitle">Le mouvement</h3><button id="sheetClose" aria-label="Fermer">✕</button></div>
@@ -1156,8 +1203,8 @@ html[data-ui="light"]{--c-sable:#f2dc9b;--c-argile:#f0bba7;--c-ardoise:#b9cbe0;-
 
   <section id="vHist" class="hidden">
     <button class="retour" id="histBack"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Retour</button>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <div class="lbl" style="margin:0">Mon historique</div>
+    <div class="hTete">
+      <h2 class="stTitre" style="margin:0"><span>Historique</span></h2>
       <button id="statsBtn" class="statsBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Mes stats</span></button>
     </div>
     <div class="card" id="histStats"></div>
@@ -1183,28 +1230,28 @@ html[data-ui="light"]{--c-sable:#f2dc9b;--c-argile:#f0bba7;--c-ardoise:#b9cbe0;-
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.34.0"></script>
-<script src="js/exercices.js?v=1.34.0"></script>
-<script src="js/pilates.js?v=1.34.0"></script>
-<script src="js/themes.js?v=1.34.0"></script>
-<script src="js/animations.js?v=1.34.0"></script>
-<script src="js/etat.js?v=1.34.0"></script>
-<script src="js/choix.js?v=1.34.0"></script>
-<script src="js/app.js?v=1.34.0"></script>
-<script src="js/etirements.js?v=1.34.0"></script>
-<script src="js/fin.js?v=1.34.0"></script>
-<script src="js/compte.js?v=1.34.0"></script>
-<script src="js/historique.js?v=1.34.0"></script>
-<script src="js/statistiques.js?v=1.34.0"></script>
-<script src="js/saison.js?v=1.34.0"></script>
-<script src="js/installation.js?v=1.34.0"></script>
-<script src="js/partage.js?v=1.34.0"></script>
-<script src="js/rappels.js?v=1.34.0"></script>
-<script src="js/programmes.js?v=1.34.0"></script>
-<script src="js/trophees.js?v=1.34.0"></script>
-<script src="js/glisser.js?v=1.34.0"></script>
-<script src="js/main.js?v=1.34.0"></script>
-<script src="js/surprise.js?v=1.34.0"></script>
-<script src="js/retour.js?v=1.34.0"></script>
+<script src="js/journal.js?v=1.36.0"></script>
+<script src="js/exercices.js?v=1.36.0"></script>
+<script src="js/pilates.js?v=1.36.0"></script>
+<script src="js/themes.js?v=1.36.0"></script>
+<script src="js/animations.js?v=1.36.0"></script>
+<script src="js/etat.js?v=1.36.0"></script>
+<script src="js/choix.js?v=1.36.0"></script>
+<script src="js/app.js?v=1.36.0"></script>
+<script src="js/etirements.js?v=1.36.0"></script>
+<script src="js/fin.js?v=1.36.0"></script>
+<script src="js/compte.js?v=1.36.0"></script>
+<script src="js/historique.js?v=1.36.0"></script>
+<script src="js/statistiques.js?v=1.36.0"></script>
+<script src="js/saison.js?v=1.36.0"></script>
+<script src="js/installation.js?v=1.36.0"></script>
+<script src="js/partage.js?v=1.36.0"></script>
+<script src="js/rappels.js?v=1.36.0"></script>
+<script src="js/programmes.js?v=1.36.0"></script>
+<script src="js/trophees.js?v=1.36.0"></script>
+<script src="js/glisser.js?v=1.36.0"></script>
+<script src="js/main.js?v=1.36.0"></script>
+<script src="js/surprise.js?v=1.36.0"></script>
+<script src="js/retour.js?v=1.36.0"></script>
 </body>
 </html>

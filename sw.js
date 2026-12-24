@@ -1,5 +1,7 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE="seances-1.34.0-2195f3a12a";
+const CACHE="seances-1.36.0-8dfd3bc4f6";
+// Les voix ont leur propre cache, gardé d'une version à l'autre : son nom ne change que si un son change (build.js)
+const SONS="sons-320a0d0f31";
 const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","badge-96.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/etirements.js","js/exercices.js","js/fin.js","js/glisser.js","js/historique.js","js/installation.js","js/journal.js","js/main.js","js/partage.js","js/pilates.js","js/programmes.js","js/rappels.js","js/retour.js","js/saison.js","js/statistiques.js","js/surprise.js","js/themes.js","js/trophees.js"];
 
 // Installation : on prépare le cache, sans prendre le contrôle tout de suite.
@@ -7,7 +9,7 @@ const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener("message",e=>{if(e.data==="SKIP_WAITING")self.skipWaiting();});
 self.addEventListener("activate",e=>e.waitUntil(
-  caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!=="seances-etat").map(k=>caches.delete(k))))
+  caches.keys().then(ks=>Promise.all(ks.filter(k=>![CACHE,SONS,"seances-etat"].includes(k)).map(k=>caches.delete(k))))
     .then(()=>self.clients.claim())));
 
 self.addEventListener("fetch",e=>{
@@ -23,7 +25,11 @@ self.addEventListener("fetch",e=>{
       .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match("index.html"))));
     return;
   }
-  // Sons, icônes, manifest : cache d'abord (ils changent rarement)
+  if(url.includes("/sounds/")){
+    e.respondWith(caches.open(SONS).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(resp=>{if(resp.status===200)c.put(e.request,resp.clone()).catch(()=>{});return resp;}))));
+    return;
+  }
+  // Icônes, manifest : cache d'abord (ils changent rarement)
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{const copy=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});return resp;})));
 });
 

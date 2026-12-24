@@ -54,7 +54,7 @@ test('pilates : la case Souffle coupe les rappels', async ({ page }) => {
 });
 
 test('voix : le choix est enregistré', async ({ page }) => {
-  await expect(page.locator('#voixSel option').first()).toHaveText(/Voix de l'appli/);
+  await expect(page.locator('#voixSel option').first()).toHaveText(/Léa/);
   await page.evaluate(() => { const o = document.createElement('option'); o.value = 'Test'; document.getElementById('voixSel').appendChild(o); document.getElementById('voixSel').value = 'Test'; document.getElementById('voixSel').dispatchEvent(new Event('change')); });
   expect(await page.evaluate(() => localStorage.getItem('pdc-voix'))).toBe('Test');
 });
