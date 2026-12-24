@@ -192,7 +192,7 @@ function showWelcome() {
 }
 function proposerCompte() {
   const accueil = document.documentElement.dataset.vue === "choose" || !document.documentElement.dataset.vue;
-  const possible = accueil && !ETAPE2 && authPret && !authBusy && !sbUser && !compteInjoignable && !welcomeReportee();
+  const possible = accueil && !ETAPE2 && authPret && !authBusy && !sbUser && !compteInjoignable && !welcomeReportee() && !codeAttendu();
   $("invite").classList.toggle("hidden", !(possible && !seanceEnregistree() && !inviteFermee()));
   if (possible && seanceEnregistree()) showWelcome();
 }
@@ -231,17 +231,59 @@ $("wLater").onclick = laterWelcome;
 $("welcome").addEventListener("click", ev => {
   if (ev.target === $("welcome")) laterWelcome();
 });
+// Connexion par e-mail : il contient un lien et un code. Sur iPhone, le lien s'ouvre dans Safari et pas dans l'appli
+// installée : c'est le code, recopié ici, qui la connecte. La demande est gardée, car le téléphone peut recharger
+// l'appli pendant qu'on lit son e-mail.
+const CODE_DELAI_MIN = 60;
+function codeAttendu() {
+  try {
+    const d = JSON.parse(localStorage.getItem("pdc-code") || "null");
+    return d && d.mail && Date.now() - d.t < CODE_DELAI_MIN * 6e4 ? d.mail : null;
+  } catch (e) {
+    return null;
+  }
+}
+function oublierCode() {
+  try {
+    localStorage.removeItem("pdc-code");
+  } catch (e) {}
+}
+function erreurConnexion(e) {
+  const c = (e && e.code) || "";
+  if (c === "otp_expired") return "Ce code n'est pas le bon, ou il a expiré. Vérifie-le, ou demande un nouvel e-mail.";
+  if (c === "over_email_send_rate_limit" || c === "over_request_rate_limit" || (e && e.status === 429))
+    return "Trop de demandes à la suite. Attends une minute, puis réessaie.";
+  if (c === "email_address_invalid" || c === "validation_failed") return "Cette adresse e-mail n'est pas valide.";
+  if (!navigator.onLine) return "Pas de réseau pour l'instant. Réessaie une fois connecté à Internet.";
+  return "Connexion impossible : " + ((e && e.message) || e);
+}
+async function envoyerConnexion(mail) {
+  const c = await getSB();
+  const { error } = await c.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: location.origin + location.pathname } });
+  if (error) throw error;
+  localStorage.setItem("pdc-acc", "1");
+  localStorage.setItem("pdc-code", JSON.stringify({ mail, t: Date.now() }));
+}
+async function validerCode(mail, code) {
+  const c = await getSB();
+  const { error } = await c.auth.verifyOtp({ email: mail, token: code, type: "email" });
+  if (error) throw error;
+  oublierCode();
+  await initAuth();
+}
 $("wGo").onclick = async () => {
   const mail = $("wMail").value.trim();
   if (!mail) return;
+  $("wGo").disabled = true;
   try {
-    const c = await getSB();
-    const { error } = await c.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: location.origin + location.pathname } });
-    if (error) throw error;
-    localStorage.setItem("pdc-acc", "1");
-    $("wNote").textContent = "Lien envoyé à " + mail + ". Ouvre-le sur ce téléphone.";
+    await envoyerConnexion(mail);
+    // La suite (recopier le code) se passe dans le volet du compte
+    hideWelcome();
+    voletCompte(true);
   } catch (e) {
-    $("wNote").textContent = "Impossible d'envoyer le lien : " + (e.message || e);
+    $("wNote").textContent = erreurConnexion(e);
+  } finally {
+    $("wGo").disabled = false;
   }
 };
 // Retour du réseau : on retrouve le compte, ou on envoie ce qui a été fait entre-temps
@@ -306,8 +348,14 @@ async function initAuth() {
     compteInjoignable = !sbUser && compteRelie() && (echec || !navigator.onLine);
     authBusy = false;
     choose();
-    if (sbUser) showToast("✓ Connecté en tant que " + sbUser.email);
-    else compteVerifie();
+    if (sbUser) {
+      oublierCode();
+      showToast("✓ Connecté en tant que " + sbUser.email);
+    } else {
+      compteVerifie();
+      // De retour de sa boîte mail : le champ du code est déjà là
+      if (codeAttendu()) voletCompte(true);
+    }
   }
 }
 function accBlock() {
@@ -333,10 +381,22 @@ function accBlock() {
     return `<div class="accTete"><p class="lbl regTitre">Mon compte</p><span class="accMoi">${esc(sbUser.email)}</span></div>${tuiles}`;
   if (compteInjoignable)
     return `<p class="lbl regTitre">Mon compte</p><div class="accCo"><p class="note"><b>Ton compte ne répond pas pour l'instant.</b> Tes séances sont gardées sur ce téléphone, et envoyées dès que la connexion revient.</p></div>${tuiles}`;
+  const attendu = codeAttendu();
+  if (attendu)
+    return `<p class="lbl regTitre">Mon compte</p>
+    <form class="accCo" id="codeForm"><p class="note"><b>E-mail envoyé à ${esc(attendu)}.</b> ${
+      estIos() && estInstallee()
+        ? "Recopie ici le code qu'il contient. Son lien, lui, s'ouvrirait dans Safari."
+        : "Recopie ici le code qu'il contient, ou ouvre son lien sur cet appareil."
+    }</p>
+    <input id="accCode" class="accCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="Code reçu" aria-label="Code reçu par e-mail" aria-describedby="codeNote">
+    <p class="note" id="codeNote" role="alert"></p>
+    <button class="accLien" id="codeGo">Me connecter</button>
+    <div class="codeAutres"><button type="button" id="codeRenvoi">Renvoyer l'e-mail</button><button type="button" id="codeChanger">Changer d'adresse</button></div></form>${tuiles}`;
   return `<p class="lbl regTitre">Mon compte</p>
     <div class="accCo"><p class="note"><b>Tu n'es pas connecté.</b> Avec un compte, tu retrouves tes séances et tes programmes sur tous tes appareils.</p>
     <input id="accMail" type="email" placeholder="ton@email.fr" aria-label="Ton adresse e-mail" autocomplete="email">
-    <button class="accLien" id="accGo">Recevoir un lien de connexion</button></div>${tuiles}`;
+    <button class="accLien" id="accGo">Recevoir mon code de connexion</button></div>${tuiles}`;
 }
 const ACC_ICON =
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
@@ -513,26 +573,68 @@ function bindAcc() {
   }
   const el = $("acc");
   if (!el) return;
+  // L'écran peut se redessiner pendant la saisie : on garde ce qui est déjà tapé
+  const saisi = $("accCode") ? $("accCode").value : "";
   el.innerHTML = accBlock();
   const go = $("accGo");
   if (go)
     go.onclick = async () => {
       const mail = $("accMail").value.trim();
       if (!mail) return;
+      go.disabled = true;
       try {
-        const c = await getSB();
-        const { error } = await c.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: location.origin + location.pathname } });
-        if (error) throw error;
-        localStorage.setItem("pdc-acc", "1");
-        el.querySelector(".note").textContent = "Lien envoyé à " + mail + ". Ouvre-le sur ce téléphone pour te connecter.";
+        await envoyerConnexion(mail);
+        bindAcc();
+        $("accCode").focus();
       } catch (e) {
-        el.querySelector(".note").textContent = "Impossible d'envoyer le lien : " + (e.message || e);
+        el.querySelector(".note").textContent = erreurConnexion(e);
+        go.disabled = false;
       }
     };
+  if ($("codeForm")) brancherCode(saisi);
   const hb = $("accHist");
   if (hb) hb.onclick = openHist;
   const st = $("accStats");
   if (st) st.onclick = openStats;
   const pv = $("accPriv");
   if (pv) pv.onclick = openPriv;
+}
+function brancherCode(saisi) {
+  const mail = codeAttendu(),
+    champ = $("accCode"),
+    note = $("codeNote"),
+    go = $("codeGo");
+  champ.value = saisi;
+  $("codeForm").onsubmit = async ev => {
+    ev.preventDefault();
+    const code = champ.value.replace(/\D/g, "");
+    if (code.length < 6) {
+      note.textContent = "Recopie tous les chiffres du code.";
+      champ.focus();
+      return;
+    }
+    go.disabled = true;
+    note.textContent = "Vérification…";
+    try {
+      await validerCode(mail, code);
+    } catch (e) {
+      note.textContent = erreurConnexion(e);
+      go.disabled = false;
+    }
+  };
+  $("codeRenvoi").onclick = async () => {
+    try {
+      await envoyerConnexion(mail);
+      champ.value = "";
+      note.textContent = "Nouvel e-mail envoyé. Seul le dernier code fonctionne.";
+    } catch (e) {
+      note.textContent = erreurConnexion(e);
+    }
+  };
+  $("codeChanger").onclick = () => {
+    oublierCode();
+    bindAcc();
+    $("accMail").value = mail;
+    $("accMail").focus();
+  };
 }

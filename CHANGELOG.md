@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.38.0
+
+- Connexion : l'e-mail contient aussi un code à recopier dans l'appli. Sur iPhone, l'appli installée peut enfin se connecter (le lien, lui, s'ouvre dans Safari).
+- Le champ du code reste là si le téléphone recharge l'appli pendant qu'on lit son e-mail. On peut renvoyer l'e-mail ou changer d'adresse.
+- Les erreurs de connexion sont expliquées en français.
+
 ## 1.37.1
 
 - Tuiles : le rond de couleur est plus grand et coupé par le coin de la tuile, comme sur la proposition choisie.
