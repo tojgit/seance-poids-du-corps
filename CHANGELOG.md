@@ -3,7 +3,8 @@
 ## 1.34.0
 
 - Programmes : les affiches prennent plus d'un quart de hauteur en moins, on en voit plus d'un coup d'œil.
-- Séance libre : chaque thème a sa couleur et sa figurine animée, dans l'esprit des affiches des programmes. Le thème choisi est entouré.
+- Séance libre : chaque thème a sa teinte et sa figurine animée, comme les programmes.
+- Les deux menus partagent des teintes douces ; l'orange de l'appli est la seule couleur vive.
 
 ## 1.33.1
 

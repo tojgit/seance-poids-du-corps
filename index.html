@@ -851,13 +851,13 @@ html[data-vue="prog"] #hTitle{display:none}
 .pTitre span{background:var(--mark);color:var(--onmark);padding:1px 8px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pSous{color:var(--mut);margin:0 0 20px}
 /* 1.27.0 : une affiche par programme */
-#vProg button.pProg,#progAccueil button.pProg{--pf:#121212;--pt:#fff;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:10px;width:100%;overflow:hidden;background:var(--pf);color:var(--pt);border-radius:26px;padding:18px 16px 15px 18px;margin-bottom:12px;transition:transform .25s var(--ease)}
-#vProg button.pc-reprise,#progAccueil button.pc-reprise{--pf:#ffd84d;--pt:#121212}
-#vProg button.pc-ventre,#progAccueil button.pc-ventre{--pf:#ef4f3b;--pt:#fff}
-#vProg button.pc-haut,#progAccueil button.pc-haut{--pf:#23406b;--pt:#fff}
-#vProg button.pc-bas,#progAccueil button.pc-bas{--pf:#1f6b57;--pt:#fff}
-#vProg button.pc-cardio,#progAccueil button.pc-cardio{--pf:#7b2d4e;--pt:#fff}
-#vProg button.pc-pilates,#progAccueil button.pc-pilates{--pf:#bfe0e6;--pt:#121212}
+#vProg button.pProg,#progAccueil button.pProg{--pf:var(--card);--pt:var(--txt);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:10px;width:100%;overflow:hidden;background:var(--pf);color:var(--pt);border-radius:26px;padding:18px 16px 15px 18px;margin-bottom:12px;transition:transform .25s var(--ease)}
+#vProg button.pc-reprise,#progAccueil button.pc-reprise{--pf:var(--c-sable)}
+#vProg button.pc-ventre,#progAccueil button.pc-ventre{--pf:var(--c-argile)}
+#vProg button.pc-haut,#progAccueil button.pc-haut{--pf:var(--c-ardoise)}
+#vProg button.pc-bas,#progAccueil button.pc-bas{--pf:var(--c-sauge)}
+#vProg button.pc-cardio,#progAccueil button.pc-cardio{--pf:var(--c-prune)}
+#vProg button.pc-pilates,#progAccueil button.pc-pilates{--pf:var(--c-brume)}
 .pTxt{display:contents}.pProg b{grid-column:1/-1}
 .pProg b{display:block;font:900 clamp(20px,6.4vw,27px)/1 var(--fd);font-stretch:108%;text-transform:uppercase}
 .pProg small{display:block;font:500 14.5px/1.35 Figtree,sans-serif;margin-top:8px;opacity:.88}
@@ -968,31 +968,34 @@ html .retour:active span{background:var(--orange)!important;color:#fff}.retour:a
 @media (hover:hover){.retour:hover span{background:var(--orange)!important;color:#fff}.retour:hover svg{transform:translateX(-3px)}}
 .retour:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.retour span,.retour svg{transition:none}}
-/* 1.34.0 : affiches des programmes plus compactes, tuiles de thème en couleur avec leur figurine */
+/* 1.34.0 : affiches des programmes plus compactes, tuiles de thème teintées avec leur figurine */
 #vProg button.pProg,#progAccueil button.pProg{grid-template-columns:minmax(0,1fr) 78px;border-radius:22px;padding:14px 14px 12px 16px;margin-bottom:10px}
 .pProg b{font-size:clamp(18px,5.4vw,22px)}
 .pProg small{font-size:13.5px;margin-top:5px}
 .pProg .pFig{width:74px;height:74px;margin-top:-8px}
 .pMarches{height:18px;gap:3px;margin-top:6px}.pMarches i{border-radius:4px}
 .pMeta{margin-top:8px}.pMeta em{font-size:13px}
-#themes button{--tf:#ffd84d;--tt:#121212;background:var(--tf);color:var(--tt)}
-#themes .th-haut{--tf:#23406b;--tt:#fff}
-#themes .th-bas{--tf:#1f6b57;--tt:#fff}
-#themes .th-abdos{--tf:#ef4f3b;--tt:#fff}
-#themes .th-stretch{--tf:#cdbdf0;--tt:#121212}
-#themes .th-pilates{--tf:#bfe0e6;--tt:#121212}
-#themes .th-cardio{--tf:#7b2d4e;--tt:#fff}
+/* Teintes douces communes aux programmes et aux thèmes ; l'orange de l'appli reste la seule couleur vive */
+:root{--c-sable:#2b2820;--c-argile:#30241f;--c-ardoise:#1f262e;--c-sauge:#202a25;--c-prune:#2b2227;--c-brume:#1f292b;--c-lilas:#26242d}
+html[data-ui="light"]{--c-sable:#eee8da;--c-argile:#f0e3dc;--c-ardoise:#e2e6e9;--c-sauge:#e2e7de;--c-prune:#eae2e3;--c-brume:#e0e8e7;--c-lilas:#e6e3e9}
+.pProg .pFig,#themes .pFig{color:var(--orange)}.pMarches i.f{background:var(--orange)}
+#themes button{--tf:var(--c-sable);background:var(--tf);color:var(--txt);box-shadow:none}
+#themes .th-haut{--tf:var(--c-ardoise)}
+#themes .th-bas{--tf:var(--c-sauge)}
+#themes .th-abdos{--tf:var(--c-argile)}
+#themes .th-stretch{--tf:var(--c-lilas)}
+#themes .th-pilates{--tf:var(--c-brume)}
+#themes .th-cardio{--tf:var(--c-prune)}
+#themes button.on{background:var(--ink);color:var(--onink)}
 #themes button:before{content:none}
 #themes button>b{margin-top:auto}
-#themes button>span,#themes button.on>span{color:inherit;opacity:.88}
-#themes button.on{outline:3px solid var(--ink);outline-offset:2px}
+#themes button>span,#themes button.on>span{color:inherit;opacity:.72}
 #themes .pFig{position:absolute;top:8px;right:10px;width:56px;height:56px;transition:right .45s var(--ease)}
 #themes .ouvert .pFig{right:calc(28% + 8px)}#themes button:last-child:nth-child(odd).ouvert .pFig{right:calc(24% + 12px)}
 #themes .th-stretch .pFig{top:4px;right:8px;width:46px;height:46px}
 /* Téléphones étroits : les textes passent sur deux lignes, la figurine garde sa place au-dessus */
 @media (max-width:385px){#themes .pFig{top:6px;width:46px;height:46px}}
 @media (min-width:360px) and (max-width:385px){#themes button{height:134px}}
-#themes .thGo{background:var(--tt);color:var(--tf)}
 </style>
 </head>
 <body>
