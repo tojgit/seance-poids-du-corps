@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.34.0
+
+- Programmes : les affiches prennent plus d'un quart de hauteur en moins, on en voit plus d'un coup d'œil.
+- Séance libre : chaque thème a sa couleur et sa figurine animée, dans l'esprit des affiches des programmes. Le thème choisi est entouré.
+
 ## 1.33.1
 
 - Le bouton « Retour » en haut des pages (Historique, Stats, Options, programmes, trophées) suit le style de l'appli : une flèche orange dans un rond, comme les icônes des cartes, et le texte en capitales.

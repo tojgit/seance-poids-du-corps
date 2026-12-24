@@ -968,6 +968,31 @@ html .retour:active span{background:var(--orange)!important;color:#fff}.retour:a
 @media (hover:hover){.retour:hover span{background:var(--orange)!important;color:#fff}.retour:hover svg{transform:translateX(-3px)}}
 .retour:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.retour span,.retour svg{transition:none}}
+/* 1.34.0 : affiches des programmes plus compactes, tuiles de thème en couleur avec leur figurine */
+#vProg button.pProg,#progAccueil button.pProg{grid-template-columns:minmax(0,1fr) 78px;border-radius:22px;padding:14px 14px 12px 16px;margin-bottom:10px}
+.pProg b{font-size:clamp(18px,5.4vw,22px)}
+.pProg small{font-size:13.5px;margin-top:5px}
+.pProg .pFig{width:74px;height:74px;margin-top:-8px}
+.pMarches{height:18px;gap:3px;margin-top:6px}.pMarches i{border-radius:4px}
+.pMeta{margin-top:8px}.pMeta em{font-size:13px}
+#themes button{--tf:#ffd84d;--tt:#121212;background:var(--tf);color:var(--tt)}
+#themes .th-haut{--tf:#23406b;--tt:#fff}
+#themes .th-bas{--tf:#1f6b57;--tt:#fff}
+#themes .th-abdos{--tf:#ef4f3b;--tt:#fff}
+#themes .th-stretch{--tf:#cdbdf0;--tt:#121212}
+#themes .th-pilates{--tf:#bfe0e6;--tt:#121212}
+#themes .th-cardio{--tf:#7b2d4e;--tt:#fff}
+#themes button:before{content:none}
+#themes button>b{margin-top:auto}
+#themes button>span,#themes button.on>span{color:inherit;opacity:.88}
+#themes button.on{outline:3px solid var(--ink);outline-offset:2px}
+#themes .pFig{position:absolute;top:8px;right:10px;width:56px;height:56px;transition:right .45s var(--ease)}
+#themes .ouvert .pFig{right:calc(28% + 8px)}#themes button:last-child:nth-child(odd).ouvert .pFig{right:calc(24% + 12px)}
+#themes .th-stretch .pFig{top:4px;right:8px;width:46px;height:46px}
+/* Téléphones étroits : les textes passent sur deux lignes, la figurine garde sa place au-dessus */
+@media (max-width:385px){#themes .pFig{top:6px;width:46px;height:46px}}
+@media (min-width:360px) and (max-width:385px){#themes button{height:134px}}
+#themes .thGo{background:var(--tt);color:var(--tf)}
 </style>
 </head>
 <body>
@@ -1155,28 +1180,28 @@ html .retour:active span{background:var(--orange)!important;color:#fff}.retour:a
     <button class="wlater" id="wLater">Plus tard</button>
   </div>
 </div>
-<script src="js/journal.js?v=1.33.1"></script>
-<script src="js/exercices.js?v=1.33.1"></script>
-<script src="js/pilates.js?v=1.33.1"></script>
-<script src="js/themes.js?v=1.33.1"></script>
-<script src="js/animations.js?v=1.33.1"></script>
-<script src="js/etat.js?v=1.33.1"></script>
-<script src="js/choix.js?v=1.33.1"></script>
-<script src="js/app.js?v=1.33.1"></script>
-<script src="js/etirements.js?v=1.33.1"></script>
-<script src="js/fin.js?v=1.33.1"></script>
-<script src="js/compte.js?v=1.33.1"></script>
-<script src="js/historique.js?v=1.33.1"></script>
-<script src="js/statistiques.js?v=1.33.1"></script>
-<script src="js/saison.js?v=1.33.1"></script>
-<script src="js/installation.js?v=1.33.1"></script>
-<script src="js/partage.js?v=1.33.1"></script>
-<script src="js/rappels.js?v=1.33.1"></script>
-<script src="js/programmes.js?v=1.33.1"></script>
-<script src="js/trophees.js?v=1.33.1"></script>
-<script src="js/glisser.js?v=1.33.1"></script>
-<script src="js/main.js?v=1.33.1"></script>
-<script src="js/surprise.js?v=1.33.1"></script>
-<script src="js/retour.js?v=1.33.1"></script>
+<script src="js/journal.js?v=1.34.0"></script>
+<script src="js/exercices.js?v=1.34.0"></script>
+<script src="js/pilates.js?v=1.34.0"></script>
+<script src="js/themes.js?v=1.34.0"></script>
+<script src="js/animations.js?v=1.34.0"></script>
+<script src="js/etat.js?v=1.34.0"></script>
+<script src="js/choix.js?v=1.34.0"></script>
+<script src="js/app.js?v=1.34.0"></script>
+<script src="js/etirements.js?v=1.34.0"></script>
+<script src="js/fin.js?v=1.34.0"></script>
+<script src="js/compte.js?v=1.34.0"></script>
+<script src="js/historique.js?v=1.34.0"></script>
+<script src="js/statistiques.js?v=1.34.0"></script>
+<script src="js/saison.js?v=1.34.0"></script>
+<script src="js/installation.js?v=1.34.0"></script>
+<script src="js/partage.js?v=1.34.0"></script>
+<script src="js/rappels.js?v=1.34.0"></script>
+<script src="js/programmes.js?v=1.34.0"></script>
+<script src="js/trophees.js?v=1.34.0"></script>
+<script src="js/glisser.js?v=1.34.0"></script>
+<script src="js/main.js?v=1.34.0"></script>
+<script src="js/surprise.js?v=1.34.0"></script>
+<script src="js/retour.js?v=1.34.0"></script>
 </body>
 </html>
