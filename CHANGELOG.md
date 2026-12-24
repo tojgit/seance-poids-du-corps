@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.37.1
+
+- Tuiles : le rond de couleur est plus grand et coupé par le coin de la tuile, comme sur la proposition choisie.
+
 ## 1.37.0
 
 - Compte : à la première ouverture, une simple ligne en bas de l'écran au lieu de la fenêtre. La fenêtre vient après la première séance enregistrée, comme la proposition d'installer l'appli.
