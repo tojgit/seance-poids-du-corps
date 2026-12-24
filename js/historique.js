@@ -176,11 +176,13 @@ function openHist() {
 function redoSession(e) {
   const keys = (e.keys || (e.ex || []).map(n => Object.keys(EX).find(k => EX[k].name === n))).filter(k => k && EX[k]);
   if (!keys.length) return;
-  if (THEMES[e.theme]) theme = e.theme;
-  if (LEVELS[e.level]) level = e.level;
-  pending = { ...draw(theme, eq, recent), circuit: keys, warn: false };
-  launch();
-  show("timer");
+  siSeanceLibre(() => {
+    if (THEMES[e.theme]) theme = e.theme;
+    if (LEVELS[e.level]) level = e.level;
+    pending = { ...draw(theme, eq, recent), circuit: keys, warn: false };
+    launch();
+    show("timer");
+  });
 }
 async function deleteSession(id) {
   if (!confirm("Supprimer cette séance de l'historique ? Cette action est irréversible.")) return;

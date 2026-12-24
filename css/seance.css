@@ -795,12 +795,14 @@
   color: var(--mut);
   margin-top: 3px;
 }
-.stopSheet button[data-s="garder"] {
+.stopSheet button[data-s="garder"],
+.stopSheet button[data-s="reprendre"] {
   background: var(--ink);
   color: var(--onink);
   border-color: var(--ink);
 }
-.stopSheet button[data-s="garder"] small {
+.stopSheet button[data-s="garder"] small,
+.stopSheet button[data-s="reprendre"] small {
   color: inherit;
   opacity: 0.75;
 }

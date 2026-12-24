@@ -44,10 +44,14 @@ function plan(src = cur) {
     .forEach(
       r =>
         (r.onclick = () => {
-          etirQuitter();
-          if (src !== cur) launch();
-          go(+r.dataset.i);
-          show("timer");
+          const aller = () => {
+            etirQuitter();
+            if (src !== cur) launch();
+            go(+r.dataset.i);
+            show("timer");
+          };
+          if (src !== cur) siSeanceLibre(aller);
+          else aller();
         }),
     );
 }
