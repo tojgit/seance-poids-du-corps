@@ -18,7 +18,7 @@ test('une erreur de lecture est journalisée et visible dans la page Compte', as
     localStorage.setItem('pdc-mat', '{pas du json');
   });
   await page.reload();
-  await page.waitForFunction(() => (JSON.parse(localStorage.getItem('pdc-log') || '[]')).length > 0);
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('pdc-log') || '[]').length > 0);
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem('pdc-log')));
   expect(log.some(e => e.w === 'stockage')).toBe(true);
   await page.evaluate(() => openPriv());
@@ -28,7 +28,10 @@ test('une erreur de lecture est journalisée et visible dans la page Compte', as
 
 test('le bouton Effacer vide le journal', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('pdc-log', JSON.stringify([{ t: new Date().toISOString(), w: 'test', m: 'x', v: '1' }])); });
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('pdc-log', JSON.stringify([{ t: new Date().toISOString(), w: 'test', m: 'x', v: '1' }]));
+  });
   await page.reload();
   await page.evaluate(() => openPriv());
   await page.evaluate(() => document.getElementById('logClear').click());

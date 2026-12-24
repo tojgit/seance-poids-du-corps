@@ -1,0 +1,9 @@
+node_modules
+vendor
+sounds
+supabase
+test-results
+playwright-report
+*.html
+*.md
+package-lock.json

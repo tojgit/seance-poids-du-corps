@@ -1,730 +1,730 @@
 [
- {
-  "texte": "C'est parti",
-  "fichier": "iw9fj1"
- },
- {
-  "texte": "Change de côté",
-  "fichier": "asciiw"
- },
- {
-  "texte": "Avec changement de côté",
-  "fichier": "1b2o07f"
- },
- {
-  "texte": "On passe aux étirements",
-  "fichier": "1fdfnku"
- },
- {
-  "texte": "Étirements terminés, bravo",
-  "fichier": "pku2vk"
- },
- {
-  "texte": "Séance terminée, bravo",
-  "fichier": "vxij5j"
- },
- {
-  "texte": "Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre.",
-  "fichier": "1st3bq7"
- },
- {
-  "texte": "Montées de genoux",
-  "fichier": "atdadp"
- },
- {
-  "texte": "Jumping jacks",
-  "fichier": "xlnz13"
- },
- {
-  "texte": "Cercles de bras",
-  "fichier": "16tn8ej"
- },
- {
-  "texte": "Respire de façon régulière, sans bloquer.",
-  "fichier": "l8mvnn"
- },
- {
-  "texte": "Cercles de hanches",
-  "fichier": "1rivi6r"
- },
- {
-  "texte": "Squats lents",
-  "fichier": "qqx1uc"
- },
- {
-  "texte": "Squats",
-  "fichier": "1iyxa7o"
- },
- {
-  "texte": "Pompes",
-  "fichier": "1jykzxt"
- },
- {
-  "texte": "Fentes alternées",
-  "fichier": "epmz9x"
- },
- {
-  "texte": "Pont fessier",
-  "fichier": "u1i7a5"
- },
- {
-  "texte": "Expire en montant le bassin, inspire pour redescendre.",
-  "fichier": "1fvgy8d"
- },
- {
-  "texte": "Mountain climbers",
-  "fichier": "sddxpf"
- },
- {
-  "texte": "Crunchs",
-  "fichier": "1wipkdz"
- },
- {
-  "texte": "Gainage",
-  "fichier": "1bj142v"
- },
- {
-  "texte": "Respire dans les côtes, sans bloquer, le ventre reste rentré.",
-  "fichier": "1tpjk3j"
- },
- {
-  "texte": "Dips sur chaise",
-  "fichier": "ojwm5m"
- },
- {
-  "texte": "Superman",
-  "fichier": "164onja"
- },
- {
-  "texte": "Expire en décollant, inspire en redescendant.",
-  "fichier": "1uuh886"
- },
- {
-  "texte": "Planche toucher d'épaules",
-  "fichier": "1avaghq"
- },
- {
-  "texte": "Pompes piquées",
-  "fichier": "14yiyvn"
- },
- {
-  "texte": "La chaise",
-  "fichier": "1dm46f1"
- },
- {
-  "texte": "Fentes latérales",
-  "fichier": "1jef0k3"
- },
- {
-  "texte": "Montées sur pointes",
-  "fichier": "zzln7w"
- },
- {
-  "texte": "Gainage latéral",
-  "fichier": "pn5sg8"
- },
- {
-  "texte": "Relevés de jambes",
-  "fichier": "1rx104k"
- },
- {
-  "texte": "Crunch vélo",
-  "fichier": "1et3zi0"
- },
- {
-  "texte": "Burpees",
-  "fichier": "19coopv"
- },
- {
-  "texte": "Squats sautés",
-  "fichier": "kj41rx"
- },
- {
-  "texte": "Patineur",
-  "fichier": "1oj7qbp"
- },
- {
-  "texte": "Pompes serrées",
-  "fichier": "h3z5fc"
- },
- {
-  "texte": "Swing kettlebell",
-  "fichier": "dw2pup"
- },
- {
-  "texte": "Goblet squat",
-  "fichier": "1bvae9c"
- },
- {
-  "texte": "Rowing kettlebell",
-  "fichier": "fggjxr"
- },
- {
-  "texte": "Développé épaule kettlebell",
-  "fichier": "4a8ar9"
- },
- {
-  "texte": "Soulevé de terre kettlebell",
-  "fichier": "vvxl0v"
- },
- {
-  "texte": "Russian twist kettlebell",
-  "fichier": "afn2qx"
- },
- {
-  "texte": "Développé au sol",
-  "fichier": "1n6mtlh"
- },
- {
-  "texte": "Rowing haltère",
-  "fichier": "1np5ti9"
- },
- {
-  "texte": "Curl biceps",
-  "fichier": "2gp3kz"
- },
- {
-  "texte": "Élévations latérales",
-  "fichier": "cc5crs"
- },
- {
-  "texte": "Fentes haltères",
-  "fichier": "se52dz"
- },
- {
-  "texte": "Thrusters",
-  "fichier": "119525"
- },
- {
-  "texte": "Tirage élastique",
-  "fichier": "1rp7sde"
- },
- {
-  "texte": "Écarté élastique",
-  "fichier": "1pbk70q"
- },
- {
-  "texte": "Curl élastique",
-  "fichier": "10kqb8m"
- },
- {
-  "texte": "Marche latérale élastique",
-  "fichier": "1tle8s4"
- },
- {
-  "texte": "Tractions",
-  "fichier": "t5w7u6"
- },
- {
-  "texte": "Relevés de genoux suspendu",
-  "fichier": "cs7e93"
- },
- {
-  "texte": "Corde à sauter",
-  "fichier": "57n4ri"
- },
- {
-  "texte": "Montées sur chaise",
-  "fichier": "1695ao3"
- },
- {
-  "texte": "Fentes bulgares",
-  "fichier": "i3yxv7"
- },
- {
-  "texte": "Squat sumo",
-  "fichier": "1ck57dv"
- },
- {
-  "texte": "Fentes arrière",
-  "fichier": "ifh131"
- },
- {
-  "texte": "Fentes sautées",
-  "fichier": "y7lvye"
- },
- {
-  "texte": "Pont fessier une jambe",
-  "fichier": "1ga7r6q"
- },
- {
-  "texte": "Planche haute-basse",
-  "fichier": "ycsbb2"
- },
- {
-  "texte": "Inchworm",
-  "fichier": "1mq0f2m"
- },
- {
-  "texte": "Dead bug",
-  "fichier": "1iftn75"
- },
- {
-  "texte": "Expire en allongeant bras et jambe, inspire pour revenir.",
-  "fichier": "1nott0n"
- },
- {
-  "texte": "Hollow hold",
-  "fichier": "z5uiut"
- },
- {
-  "texte": "Respire calmement dans les côtes, sans relâcher le ventre.",
-  "fichier": "9q4ier"
- },
- {
-  "texte": "Étirement fessiers",
-  "fichier": "12px7ju"
- },
- {
-  "texte": "Relâche un peu plus à chaque expiration.",
-  "fichier": "1jgcd0d"
- },
- {
-  "texte": "Étirement épaules",
-  "fichier": "16z36kj"
- },
- {
-  "texte": "Chat-vache",
-  "fichier": "b43kof"
- },
- {
-  "texte": "Inspire en creusant le dos, expire en l'arrondissant.",
-  "fichier": "a7epwr"
- },
- {
-  "texte": "Bird dog",
-  "fichier": "axgo9g"
- },
- {
-  "texte": "Chien tête en bas",
-  "fichier": "1e9l75k"
- },
- {
-  "texte": "Fente basse",
-  "fichier": "1yfs28v"
- },
- {
-  "texte": "Pigeon",
-  "fichier": "1jx86nz"
- },
- {
-  "texte": "Torsion allongée",
-  "fichier": "1m6hhuk"
- },
- {
-  "texte": "Expire en laissant tomber les genoux, inspire pour revenir.",
-  "fichier": "xesrj8"
- },
- {
-  "texte": "Papillon",
-  "fichier": "1r4arbg"
- },
- {
-  "texte": "Cobra",
-  "fichier": "3ig920"
- },
- {
-  "texte": "Inspire en t'allongeant et en montant, expire pour redescendre.",
-  "fichier": "du0a1c"
- },
- {
-  "texte": "Fil de l'aiguille",
-  "fichier": "voazve"
- },
- {
-  "texte": "Inspire en ouvrant le bras, expire en le passant dessous.",
-  "fichier": "9uaasr"
- },
- {
-  "texte": "Squat profond",
-  "fichier": "vqfb8p"
- },
- {
-  "texte": "Inclinaison latérale",
-  "fichier": "2ggil6"
- },
- {
-  "texte": "Respiration allongée",
-  "fichier": "k0aabg"
- },
- {
-  "texte": "Inspire sur quatre temps, expire sur six temps.",
-  "fichier": "1qbg0y2"
- },
- {
-  "texte": "Étirement quadriceps",
-  "fichier": "1iozoqz"
- },
- {
-  "texte": "Étirement ischios",
-  "fichier": "b264k0"
- },
- {
-  "texte": "Étirement pectoraux",
-  "fichier": "1723ouf"
- },
- {
-  "texte": "Posture de l'enfant",
-  "fichier": "d05mo3"
- },
- {
-  "texte": "Respire lentement dans le dos, relâche à chaque expiration.",
-  "fichier": "ya8v93"
- },
- {
-  "texte": "Pompes pieds surélevés",
-  "fichier": "17ezy0y"
- },
- {
-  "texte": "Pompe avec rotation",
-  "fichier": "td918n"
- },
- {
-  "texte": "Dips au sol",
-  "fichier": "layc4v"
- },
- {
-  "texte": "Rowing inversé",
-  "fichier": "77m85v"
- },
- {
-  "texte": "Curl marteau",
-  "fichier": "7yk6fq"
- },
- {
-  "texte": "Extension triceps au-dessus de la tête",
-  "fichier": "ov55xn"
- },
- {
-  "texte": "Développé épaules haltères",
-  "fichier": "10c0g0r"
- },
- {
-  "texte": "Soulevé de terre roumain",
-  "fichier": "1vcwlnw"
- },
- {
-  "texte": "Hip thrust au sol",
-  "fichier": "1b8kx8"
- },
- {
-  "texte": "Fentes marchées",
-  "fichier": "2khl40"
- },
- {
-  "texte": "Planche avec élévation de bras",
-  "fichier": "180oc6l"
- },
- {
-  "texte": "Étirement mollets",
-  "fichier": "4hhzw4"
- },
- {
-  "texte": "Étirement triceps",
-  "fichier": "llf9ha"
- },
- {
-  "texte": "Étirement biceps",
-  "fichier": "1pqowwq"
- },
- {
-  "texte": "Étirement dorsaux",
-  "fichier": "4f87qq"
- },
- {
-  "texte": "Étirement abdos",
-  "fichier": "1b32y3z"
- },
- {
-  "texte": "Pompes sur les genoux",
-  "fichier": "t51fch"
- },
- {
-  "texte": "Pompes larges",
-  "fichier": "44ho9r"
- },
- {
-  "texte": "Pompes lentes",
-  "fichier": "41wuok"
- },
- {
-  "texte": "Pompes archer",
-  "fichier": "1vsd6ou"
- },
- {
-  "texte": "Pompes plongées",
-  "fichier": "1du3mac"
- },
- {
-  "texte": "Pompes sphinx",
-  "fichier": "1kqa9c5"
- },
- {
-  "texte": "Tirage au sol",
-  "fichier": "mr9mz1"
- },
- {
-  "texte": "Anges au sol",
-  "fichier": "1i7cgbj"
- },
- {
-  "texte": "Le Y au sol",
-  "fichier": "gmmgpd"
- },
- {
-  "texte": "Planche carpée",
-  "fichier": "psholw"
- },
- {
-  "texte": "Planche de l'ours",
-  "fichier": "dx1ru1"
- },
- {
-  "texte": "Squats un et demi",
-  "fichier": "11kh8wr"
- },
- {
-  "texte": "Talons-fesses",
-  "fichier": "1g8o9au"
- },
- {
-  "texte": "Boxe dans le vide",
-  "fichier": "enzp22"
- },
- {
-  "texte": "Demi-burpees",
-  "fichier": "e0htt7"
- },
- {
-  "texte": "Planche écartée-serrée",
-  "fichier": "x7joa6"
- },
- {
-  "texte": "Le cent",
-  "fichier": "p7aomo"
- },
- {
-  "texte": "Inspire sur cinq battements de bras, expire sur cinq battements.",
-  "fichier": "13r9ebx"
- },
- {
-  "texte": "Roulé",
-  "fichier": "3t472g"
- },
- {
-  "texte": "Inspire pour lever les bras, expire en t'enroulant vers l'avant, inspire puis expire pour redescendre.",
-  "fichier": "r3ym0z"
- },
- {
-  "texte": "Natation au sol",
-  "fichier": "cnswhz"
- },
- {
-  "texte": "Inspire sur cinq battements, expire sur cinq battements.",
-  "fichier": "12i38fi"
- },
- {
-  "texte": "Jambe latérale",
-  "fichier": "1oiogxa"
- },
- {
-  "texte": "Expire en levant la jambe, inspire en la redescendant.",
-  "fichier": "e0nhx5"
- },
- {
-  "texte": "Respiration latérale",
-  "fichier": "1f84ibh"
- },
- {
-  "texte": "Inspire par le nez, les côtes s'ouvrent sur les côtés. Expire par la bouche, le nombril rentre.",
-  "fichier": "jvabjc"
- },
- {
-  "texte": "Bascule du bassin",
-  "fichier": "1we9cm7"
- },
- {
-  "texte": "Expire pour plaquer le bas du dos, inspire pour revenir au neutre.",
-  "fichier": "9k605k"
- },
- {
-  "texte": "Enroulement du bassin",
-  "fichier": "1a6mzgo"
- },
- {
-  "texte": "Inspire pour préparer. Expire pour enrouler et monter, inspire en haut, expire pour dérouler.",
-  "fichier": "qts195"
- },
- {
-  "texte": "Enroulement du buste",
-  "fichier": "imixax"
- },
- {
-  "texte": "Inspire pour préparer, expire en enroulant le buste, inspire en haut, expire pour redescendre.",
-  "fichier": "7emyau"
- },
- {
-  "texte": "Toe taps",
-  "fichier": "1abhsel"
- },
- {
-  "texte": "Inspire en haut, expire en descendant la jambe, inspire pour la remonter.",
-  "fichier": "w12wc4"
- },
- {
-  "texte": "Cercles de jambe",
-  "fichier": "1rf5idk"
- },
- {
-  "texte": "Inspire sur la moitié du cercle, expire pour le finir.",
-  "fichier": "11set0s"
- },
- {
-  "texte": "Rouler comme une balle",
-  "fichier": "926h1j"
- },
- {
-  "texte": "Inspire pour rouler en arrière, expire pour revenir en équilibre.",
-  "fichier": "1hmz4of"
- },
- {
-  "texte": "Étirement d'une jambe",
-  "fichier": "15u7rns"
- },
- {
-  "texte": "Inspire sur deux changements de jambe, expire sur les deux suivants.",
-  "fichier": "1qqn0yq"
- },
- {
-  "texte": "Étirement des deux jambes",
-  "fichier": "t2drtk"
- },
- {
-  "texte": "Inspire en t'étirant, expire en ramenant les genoux.",
-  "fichier": "zcsziy"
- },
- {
-  "texte": "Ciseaux",
-  "fichier": "1v5jqtx"
- },
- {
-  "texte": "Inspire sur un changement, expire sur le suivant. Deux temps, deux temps.",
-  "fichier": "1r4s5k8"
- },
- {
-  "texte": "Criss-cross",
-  "fichier": "1tulqha"
- },
- {
-  "texte": "Expire en tournant, inspire en passant par le centre.",
-  "fichier": "cl6xl8"
- },
- {
-  "texte": "Étirement de la colonne",
-  "fichier": "npmzsi"
- },
- {
-  "texte": "Inspire pour te grandir, expire en t'enroulant vers l'avant, inspire pour te redresser.",
-  "fichier": "1dvtzdj"
- },
- {
-  "texte": "La scie",
-  "fichier": "mmfqhg"
- },
- {
-  "texte": "Inspire pour tourner, expire en te penchant, inspire pour te redresser.",
-  "fichier": "1xpos1a"
- },
- {
-  "texte": "Torsion assise",
-  "fichier": "1qdfe09"
- },
- {
-  "texte": "Inspire pour te grandir, expire en tournant, inspire pour revenir au centre.",
-  "fichier": "hiie2o"
- },
- {
-  "texte": "Le cygne",
-  "fichier": "1ect6ze"
- },
- {
-  "texte": "Battement d'une jambe",
-  "fichier": "t03kvh"
- },
- {
-  "texte": "Inspire sur une jambe, expire sur l'autre.",
-  "fichier": "1rwzi99"
- },
- {
-  "texte": "Teaser",
-  "fichier": "1h9bhkh"
- },
- {
-  "texte": "Inspire pour préparer, expire en montant en V, inspire en haut, expire pour redescendre.",
-  "fichier": "u4eib4"
- },
- {
-  "texte": "La sirène",
-  "fichier": "1nzcezn"
- },
- {
-  "texte": "Inspire en levant le bras, expire en t'inclinant, inspire pour revenir.",
-  "fichier": "1c3f0zd"
- },
- {
-  "texte": "Le coquillage",
-  "fichier": "1hdmeoe"
- },
- {
-  "texte": "Expire en ouvrant le genou, inspire en refermant.",
-  "fichier": "1qhmq90"
- },
- {
-  "texte": "Battement latéral",
-  "fichier": "16e9hpa"
- },
- {
-  "texte": "Inspire en envoyant la jambe devant, expire en l'allongeant derrière.",
-  "fichier": "eagr97"
- },
- {
-  "texte": "Planche jambe levée",
-  "fichier": "1inhmiy"
- },
- {
-  "texte": "Inspire en planche, expire en levant la jambe, inspire pour la reposer.",
-  "fichier": "mrr450"
- },
- {
-  "texte": "N'oublie pas de respirer.",
-  "fichier": "19l37lt"
- },
- {
-  "texte": "Inspire par le nez, les côtes s'ouvrent sur les côtés.",
-  "fichier": "nmfdxn"
- },
- {
-  "texte": "Expire par la bouche pendant l'effort.",
-  "fichier": "1vigio3"
- },
- {
-  "texte": "Le nombril rentre vers la colonne à chaque expiration.",
-  "fichier": "108t1ck"
- },
- {
-  "texte": "Ne bloque pas ta respiration.",
-  "fichier": "1381h51"
- },
- {
-  "texte": "Grandis-toi à l'inspiration, gaine-toi à l'expiration.",
-  "fichier": "4ezhf2"
- },
- {
-  "texte": "Épaules basses, souffle long.",
-  "fichier": "qpj1kf"
- },
- {
-  "texte": "Garde le rythme de ton souffle, lent et régulier.",
-  "fichier": "1ao3jop"
- }
+  {
+    "texte": "C'est parti",
+    "fichier": "iw9fj1"
+  },
+  {
+    "texte": "Change de côté",
+    "fichier": "asciiw"
+  },
+  {
+    "texte": "Avec changement de côté",
+    "fichier": "1b2o07f"
+  },
+  {
+    "texte": "On passe aux étirements",
+    "fichier": "1fdfnku"
+  },
+  {
+    "texte": "Étirements terminés, bravo",
+    "fichier": "pku2vk"
+  },
+  {
+    "texte": "Séance terminée, bravo",
+    "fichier": "vxij5j"
+  },
+  {
+    "texte": "Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre.",
+    "fichier": "1st3bq7"
+  },
+  {
+    "texte": "Montées de genoux",
+    "fichier": "atdadp"
+  },
+  {
+    "texte": "Jumping jacks",
+    "fichier": "xlnz13"
+  },
+  {
+    "texte": "Cercles de bras",
+    "fichier": "16tn8ej"
+  },
+  {
+    "texte": "Respire de façon régulière, sans bloquer.",
+    "fichier": "l8mvnn"
+  },
+  {
+    "texte": "Cercles de hanches",
+    "fichier": "1rivi6r"
+  },
+  {
+    "texte": "Squats lents",
+    "fichier": "qqx1uc"
+  },
+  {
+    "texte": "Squats",
+    "fichier": "1iyxa7o"
+  },
+  {
+    "texte": "Pompes",
+    "fichier": "1jykzxt"
+  },
+  {
+    "texte": "Fentes alternées",
+    "fichier": "epmz9x"
+  },
+  {
+    "texte": "Pont fessier",
+    "fichier": "u1i7a5"
+  },
+  {
+    "texte": "Expire en montant le bassin, inspire pour redescendre.",
+    "fichier": "1fvgy8d"
+  },
+  {
+    "texte": "Mountain climbers",
+    "fichier": "sddxpf"
+  },
+  {
+    "texte": "Crunchs",
+    "fichier": "1wipkdz"
+  },
+  {
+    "texte": "Gainage",
+    "fichier": "1bj142v"
+  },
+  {
+    "texte": "Respire dans les côtes, sans bloquer, le ventre reste rentré.",
+    "fichier": "1tpjk3j"
+  },
+  {
+    "texte": "Dips sur chaise",
+    "fichier": "ojwm5m"
+  },
+  {
+    "texte": "Superman",
+    "fichier": "164onja"
+  },
+  {
+    "texte": "Expire en décollant, inspire en redescendant.",
+    "fichier": "1uuh886"
+  },
+  {
+    "texte": "Planche toucher d'épaules",
+    "fichier": "1avaghq"
+  },
+  {
+    "texte": "Pompes piquées",
+    "fichier": "14yiyvn"
+  },
+  {
+    "texte": "La chaise",
+    "fichier": "1dm46f1"
+  },
+  {
+    "texte": "Fentes latérales",
+    "fichier": "1jef0k3"
+  },
+  {
+    "texte": "Montées sur pointes",
+    "fichier": "zzln7w"
+  },
+  {
+    "texte": "Gainage latéral",
+    "fichier": "pn5sg8"
+  },
+  {
+    "texte": "Relevés de jambes",
+    "fichier": "1rx104k"
+  },
+  {
+    "texte": "Crunch vélo",
+    "fichier": "1et3zi0"
+  },
+  {
+    "texte": "Burpees",
+    "fichier": "19coopv"
+  },
+  {
+    "texte": "Squats sautés",
+    "fichier": "kj41rx"
+  },
+  {
+    "texte": "Patineur",
+    "fichier": "1oj7qbp"
+  },
+  {
+    "texte": "Pompes serrées",
+    "fichier": "h3z5fc"
+  },
+  {
+    "texte": "Swing kettlebell",
+    "fichier": "dw2pup"
+  },
+  {
+    "texte": "Goblet squat",
+    "fichier": "1bvae9c"
+  },
+  {
+    "texte": "Rowing kettlebell",
+    "fichier": "fggjxr"
+  },
+  {
+    "texte": "Développé épaule kettlebell",
+    "fichier": "4a8ar9"
+  },
+  {
+    "texte": "Soulevé de terre kettlebell",
+    "fichier": "vvxl0v"
+  },
+  {
+    "texte": "Russian twist kettlebell",
+    "fichier": "afn2qx"
+  },
+  {
+    "texte": "Développé au sol",
+    "fichier": "1n6mtlh"
+  },
+  {
+    "texte": "Rowing haltère",
+    "fichier": "1np5ti9"
+  },
+  {
+    "texte": "Curl biceps",
+    "fichier": "2gp3kz"
+  },
+  {
+    "texte": "Élévations latérales",
+    "fichier": "cc5crs"
+  },
+  {
+    "texte": "Fentes haltères",
+    "fichier": "se52dz"
+  },
+  {
+    "texte": "Thrusters",
+    "fichier": "119525"
+  },
+  {
+    "texte": "Tirage élastique",
+    "fichier": "1rp7sde"
+  },
+  {
+    "texte": "Écarté élastique",
+    "fichier": "1pbk70q"
+  },
+  {
+    "texte": "Curl élastique",
+    "fichier": "10kqb8m"
+  },
+  {
+    "texte": "Marche latérale élastique",
+    "fichier": "1tle8s4"
+  },
+  {
+    "texte": "Tractions",
+    "fichier": "t5w7u6"
+  },
+  {
+    "texte": "Relevés de genoux suspendu",
+    "fichier": "cs7e93"
+  },
+  {
+    "texte": "Corde à sauter",
+    "fichier": "57n4ri"
+  },
+  {
+    "texte": "Montées sur chaise",
+    "fichier": "1695ao3"
+  },
+  {
+    "texte": "Fentes bulgares",
+    "fichier": "i3yxv7"
+  },
+  {
+    "texte": "Squat sumo",
+    "fichier": "1ck57dv"
+  },
+  {
+    "texte": "Fentes arrière",
+    "fichier": "ifh131"
+  },
+  {
+    "texte": "Fentes sautées",
+    "fichier": "y7lvye"
+  },
+  {
+    "texte": "Pont fessier une jambe",
+    "fichier": "1ga7r6q"
+  },
+  {
+    "texte": "Planche haute-basse",
+    "fichier": "ycsbb2"
+  },
+  {
+    "texte": "Inchworm",
+    "fichier": "1mq0f2m"
+  },
+  {
+    "texte": "Dead bug",
+    "fichier": "1iftn75"
+  },
+  {
+    "texte": "Expire en allongeant bras et jambe, inspire pour revenir.",
+    "fichier": "1nott0n"
+  },
+  {
+    "texte": "Hollow hold",
+    "fichier": "z5uiut"
+  },
+  {
+    "texte": "Respire calmement dans les côtes, sans relâcher le ventre.",
+    "fichier": "9q4ier"
+  },
+  {
+    "texte": "Étirement fessiers",
+    "fichier": "12px7ju"
+  },
+  {
+    "texte": "Relâche un peu plus à chaque expiration.",
+    "fichier": "1jgcd0d"
+  },
+  {
+    "texte": "Étirement épaules",
+    "fichier": "16z36kj"
+  },
+  {
+    "texte": "Chat-vache",
+    "fichier": "b43kof"
+  },
+  {
+    "texte": "Inspire en creusant le dos, expire en l'arrondissant.",
+    "fichier": "a7epwr"
+  },
+  {
+    "texte": "Bird dog",
+    "fichier": "axgo9g"
+  },
+  {
+    "texte": "Chien tête en bas",
+    "fichier": "1e9l75k"
+  },
+  {
+    "texte": "Fente basse",
+    "fichier": "1yfs28v"
+  },
+  {
+    "texte": "Pigeon",
+    "fichier": "1jx86nz"
+  },
+  {
+    "texte": "Torsion allongée",
+    "fichier": "1m6hhuk"
+  },
+  {
+    "texte": "Expire en laissant tomber les genoux, inspire pour revenir.",
+    "fichier": "xesrj8"
+  },
+  {
+    "texte": "Papillon",
+    "fichier": "1r4arbg"
+  },
+  {
+    "texte": "Cobra",
+    "fichier": "3ig920"
+  },
+  {
+    "texte": "Inspire en t'allongeant et en montant, expire pour redescendre.",
+    "fichier": "du0a1c"
+  },
+  {
+    "texte": "Fil de l'aiguille",
+    "fichier": "voazve"
+  },
+  {
+    "texte": "Inspire en ouvrant le bras, expire en le passant dessous.",
+    "fichier": "9uaasr"
+  },
+  {
+    "texte": "Squat profond",
+    "fichier": "vqfb8p"
+  },
+  {
+    "texte": "Inclinaison latérale",
+    "fichier": "2ggil6"
+  },
+  {
+    "texte": "Respiration allongée",
+    "fichier": "k0aabg"
+  },
+  {
+    "texte": "Inspire sur quatre temps, expire sur six temps.",
+    "fichier": "1qbg0y2"
+  },
+  {
+    "texte": "Étirement quadriceps",
+    "fichier": "1iozoqz"
+  },
+  {
+    "texte": "Étirement ischios",
+    "fichier": "b264k0"
+  },
+  {
+    "texte": "Étirement pectoraux",
+    "fichier": "1723ouf"
+  },
+  {
+    "texte": "Posture de l'enfant",
+    "fichier": "d05mo3"
+  },
+  {
+    "texte": "Respire lentement dans le dos, relâche à chaque expiration.",
+    "fichier": "ya8v93"
+  },
+  {
+    "texte": "Pompes pieds surélevés",
+    "fichier": "17ezy0y"
+  },
+  {
+    "texte": "Pompe avec rotation",
+    "fichier": "td918n"
+  },
+  {
+    "texte": "Dips au sol",
+    "fichier": "layc4v"
+  },
+  {
+    "texte": "Rowing inversé",
+    "fichier": "77m85v"
+  },
+  {
+    "texte": "Curl marteau",
+    "fichier": "7yk6fq"
+  },
+  {
+    "texte": "Extension triceps au-dessus de la tête",
+    "fichier": "ov55xn"
+  },
+  {
+    "texte": "Développé épaules haltères",
+    "fichier": "10c0g0r"
+  },
+  {
+    "texte": "Soulevé de terre roumain",
+    "fichier": "1vcwlnw"
+  },
+  {
+    "texte": "Hip thrust au sol",
+    "fichier": "1b8kx8"
+  },
+  {
+    "texte": "Fentes marchées",
+    "fichier": "2khl40"
+  },
+  {
+    "texte": "Planche avec élévation de bras",
+    "fichier": "180oc6l"
+  },
+  {
+    "texte": "Étirement mollets",
+    "fichier": "4hhzw4"
+  },
+  {
+    "texte": "Étirement triceps",
+    "fichier": "llf9ha"
+  },
+  {
+    "texte": "Étirement biceps",
+    "fichier": "1pqowwq"
+  },
+  {
+    "texte": "Étirement dorsaux",
+    "fichier": "4f87qq"
+  },
+  {
+    "texte": "Étirement abdos",
+    "fichier": "1b32y3z"
+  },
+  {
+    "texte": "Pompes sur les genoux",
+    "fichier": "t51fch"
+  },
+  {
+    "texte": "Pompes larges",
+    "fichier": "44ho9r"
+  },
+  {
+    "texte": "Pompes lentes",
+    "fichier": "41wuok"
+  },
+  {
+    "texte": "Pompes archer",
+    "fichier": "1vsd6ou"
+  },
+  {
+    "texte": "Pompes plongées",
+    "fichier": "1du3mac"
+  },
+  {
+    "texte": "Pompes sphinx",
+    "fichier": "1kqa9c5"
+  },
+  {
+    "texte": "Tirage au sol",
+    "fichier": "mr9mz1"
+  },
+  {
+    "texte": "Anges au sol",
+    "fichier": "1i7cgbj"
+  },
+  {
+    "texte": "Le Y au sol",
+    "fichier": "gmmgpd"
+  },
+  {
+    "texte": "Planche carpée",
+    "fichier": "psholw"
+  },
+  {
+    "texte": "Planche de l'ours",
+    "fichier": "dx1ru1"
+  },
+  {
+    "texte": "Squats un et demi",
+    "fichier": "11kh8wr"
+  },
+  {
+    "texte": "Talons-fesses",
+    "fichier": "1g8o9au"
+  },
+  {
+    "texte": "Boxe dans le vide",
+    "fichier": "enzp22"
+  },
+  {
+    "texte": "Demi-burpees",
+    "fichier": "e0htt7"
+  },
+  {
+    "texte": "Planche écartée-serrée",
+    "fichier": "x7joa6"
+  },
+  {
+    "texte": "Le cent",
+    "fichier": "p7aomo"
+  },
+  {
+    "texte": "Inspire sur cinq battements de bras, expire sur cinq battements.",
+    "fichier": "13r9ebx"
+  },
+  {
+    "texte": "Roulé",
+    "fichier": "3t472g"
+  },
+  {
+    "texte": "Inspire pour lever les bras, expire en t'enroulant vers l'avant, inspire puis expire pour redescendre.",
+    "fichier": "r3ym0z"
+  },
+  {
+    "texte": "Natation au sol",
+    "fichier": "cnswhz"
+  },
+  {
+    "texte": "Inspire sur cinq battements, expire sur cinq battements.",
+    "fichier": "12i38fi"
+  },
+  {
+    "texte": "Jambe latérale",
+    "fichier": "1oiogxa"
+  },
+  {
+    "texte": "Expire en levant la jambe, inspire en la redescendant.",
+    "fichier": "e0nhx5"
+  },
+  {
+    "texte": "Respiration latérale",
+    "fichier": "1f84ibh"
+  },
+  {
+    "texte": "Inspire par le nez, les côtes s'ouvrent sur les côtés. Expire par la bouche, le nombril rentre.",
+    "fichier": "jvabjc"
+  },
+  {
+    "texte": "Bascule du bassin",
+    "fichier": "1we9cm7"
+  },
+  {
+    "texte": "Expire pour plaquer le bas du dos, inspire pour revenir au neutre.",
+    "fichier": "9k605k"
+  },
+  {
+    "texte": "Enroulement du bassin",
+    "fichier": "1a6mzgo"
+  },
+  {
+    "texte": "Inspire pour préparer. Expire pour enrouler et monter, inspire en haut, expire pour dérouler.",
+    "fichier": "qts195"
+  },
+  {
+    "texte": "Enroulement du buste",
+    "fichier": "imixax"
+  },
+  {
+    "texte": "Inspire pour préparer, expire en enroulant le buste, inspire en haut, expire pour redescendre.",
+    "fichier": "7emyau"
+  },
+  {
+    "texte": "Toe taps",
+    "fichier": "1abhsel"
+  },
+  {
+    "texte": "Inspire en haut, expire en descendant la jambe, inspire pour la remonter.",
+    "fichier": "w12wc4"
+  },
+  {
+    "texte": "Cercles de jambe",
+    "fichier": "1rf5idk"
+  },
+  {
+    "texte": "Inspire sur la moitié du cercle, expire pour le finir.",
+    "fichier": "11set0s"
+  },
+  {
+    "texte": "Rouler comme une balle",
+    "fichier": "926h1j"
+  },
+  {
+    "texte": "Inspire pour rouler en arrière, expire pour revenir en équilibre.",
+    "fichier": "1hmz4of"
+  },
+  {
+    "texte": "Étirement d'une jambe",
+    "fichier": "15u7rns"
+  },
+  {
+    "texte": "Inspire sur deux changements de jambe, expire sur les deux suivants.",
+    "fichier": "1qqn0yq"
+  },
+  {
+    "texte": "Étirement des deux jambes",
+    "fichier": "t2drtk"
+  },
+  {
+    "texte": "Inspire en t'étirant, expire en ramenant les genoux.",
+    "fichier": "zcsziy"
+  },
+  {
+    "texte": "Ciseaux",
+    "fichier": "1v5jqtx"
+  },
+  {
+    "texte": "Inspire sur un changement, expire sur le suivant. Deux temps, deux temps.",
+    "fichier": "1r4s5k8"
+  },
+  {
+    "texte": "Criss-cross",
+    "fichier": "1tulqha"
+  },
+  {
+    "texte": "Expire en tournant, inspire en passant par le centre.",
+    "fichier": "cl6xl8"
+  },
+  {
+    "texte": "Étirement de la colonne",
+    "fichier": "npmzsi"
+  },
+  {
+    "texte": "Inspire pour te grandir, expire en t'enroulant vers l'avant, inspire pour te redresser.",
+    "fichier": "1dvtzdj"
+  },
+  {
+    "texte": "La scie",
+    "fichier": "mmfqhg"
+  },
+  {
+    "texte": "Inspire pour tourner, expire en te penchant, inspire pour te redresser.",
+    "fichier": "1xpos1a"
+  },
+  {
+    "texte": "Torsion assise",
+    "fichier": "1qdfe09"
+  },
+  {
+    "texte": "Inspire pour te grandir, expire en tournant, inspire pour revenir au centre.",
+    "fichier": "hiie2o"
+  },
+  {
+    "texte": "Le cygne",
+    "fichier": "1ect6ze"
+  },
+  {
+    "texte": "Battement d'une jambe",
+    "fichier": "t03kvh"
+  },
+  {
+    "texte": "Inspire sur une jambe, expire sur l'autre.",
+    "fichier": "1rwzi99"
+  },
+  {
+    "texte": "Teaser",
+    "fichier": "1h9bhkh"
+  },
+  {
+    "texte": "Inspire pour préparer, expire en montant en V, inspire en haut, expire pour redescendre.",
+    "fichier": "u4eib4"
+  },
+  {
+    "texte": "La sirène",
+    "fichier": "1nzcezn"
+  },
+  {
+    "texte": "Inspire en levant le bras, expire en t'inclinant, inspire pour revenir.",
+    "fichier": "1c3f0zd"
+  },
+  {
+    "texte": "Le coquillage",
+    "fichier": "1hdmeoe"
+  },
+  {
+    "texte": "Expire en ouvrant le genou, inspire en refermant.",
+    "fichier": "1qhmq90"
+  },
+  {
+    "texte": "Battement latéral",
+    "fichier": "16e9hpa"
+  },
+  {
+    "texte": "Inspire en envoyant la jambe devant, expire en l'allongeant derrière.",
+    "fichier": "eagr97"
+  },
+  {
+    "texte": "Planche jambe levée",
+    "fichier": "1inhmiy"
+  },
+  {
+    "texte": "Inspire en planche, expire en levant la jambe, inspire pour la reposer.",
+    "fichier": "mrr450"
+  },
+  {
+    "texte": "N'oublie pas de respirer.",
+    "fichier": "19l37lt"
+  },
+  {
+    "texte": "Inspire par le nez, les côtes s'ouvrent sur les côtés.",
+    "fichier": "nmfdxn"
+  },
+  {
+    "texte": "Expire par la bouche pendant l'effort.",
+    "fichier": "1vigio3"
+  },
+  {
+    "texte": "Le nombril rentre vers la colonne à chaque expiration.",
+    "fichier": "108t1ck"
+  },
+  {
+    "texte": "Ne bloque pas ta respiration.",
+    "fichier": "1381h51"
+  },
+  {
+    "texte": "Grandis-toi à l'inspiration, gaine-toi à l'expiration.",
+    "fichier": "4ezhf2"
+  },
+  {
+    "texte": "Épaules basses, souffle long.",
+    "fichier": "qpj1kf"
+  },
+  {
+    "texte": "Garde le rythme de ton souffle, lent et régulier.",
+    "fichier": "1ao3jop"
+  }
 ]

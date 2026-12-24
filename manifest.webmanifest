@@ -5,11 +5,7 @@
   "description": "Séances de sport à la maison, sans matériel obligatoire : une voix te guide exercice après exercice. Programmes étape par étape, étirements et Pilates, même hors connexion.",
   "lang": "fr",
   "dir": "ltr",
-  "categories": [
-    "fitness",
-    "health",
-    "sports"
-  ],
+  "categories": ["fitness", "health", "sports"],
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

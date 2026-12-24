@@ -4,6 +4,9 @@
   "description": "Tests de l’appli Séances poids du corps",
   "scripts": {
     "build": "node scripts/build.js",
+    "format": "prettier --write . && node scripts/build.js",
+    "lint": "eslint . && prettier --check .",
+    "vendor": "node scripts/vendor.js",
     "pretest": "node scripts/build.js",
     "test": "playwright test"
   },
@@ -24,9 +27,8 @@
     "@supabase/supabase-js": "2.121.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
+    "espree": "11.2.0",
     "globals": "17.15.1",
-    "postcss": "8.5.35",
-    "postcss-selector-parser": "7.2.1",
     "prettier": "3.10.3"
   },
   "private": true

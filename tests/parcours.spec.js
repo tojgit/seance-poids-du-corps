@@ -2,7 +2,20 @@ const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 
 const { SUPA } = require('./fake-supabase');
-const SEANCE = { id: 'h1', date: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-01T10:00:00.000Z', theme: 'full', level: 'normal', dur: 1800, ex: ['Pompes'], keys: [], effort: 3, energie: 3, gene: 1, note: '' };
+const SEANCE = {
+  id: 'h1',
+  date: '2026-12-01T10:00:00.000Z',
+  updated_at: '2026-12-01T10:00:00.000Z',
+  theme: 'full',
+  level: 'normal',
+  dur: 1800,
+  ex: ['Pompes'],
+  keys: [],
+  effort: 3,
+  energie: 3,
+  gene: 1,
+  note: '',
+};
 
 test.beforeEach(async ({ page }) => {
   await page.route(SUPA, route => route.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
@@ -40,7 +53,7 @@ test('minuteur : le décompte avance quand on lance la lecture', async ({ page }
   await page.evaluate(() => document.getElementById('play').click()); // pause
 });
 
-test('historique : une séance enregistrée s\'affiche dans l\'historique', async ({ page }) => {
+test("historique : une séance enregistrée s'affiche dans l'historique", async ({ page }) => {
   await page.goto('/');
   await page.evaluate(seance => {
     localStorage.clear();
@@ -55,7 +68,10 @@ test('historique : une séance enregistrée s\'affiche dans l\'historique', asyn
 
 test('mode clair : le fond passe en couleur claire', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('pdc-ui', 'light'); });
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('pdc-ui', 'light');
+  });
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-ui', 'light');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -64,7 +80,10 @@ test('mode clair : le fond passe en couleur claire', async ({ page }) => {
 
 test('mode sombre : le fond reste sombre', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('pdc-ui', 'dark'); });
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('pdc-ui', 'dark');
+  });
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-ui', 'dark');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -80,7 +99,10 @@ test('nouveau look : logo anneau + point, nom de la séance surligné et en enti
   const nom = await page.locator('#themes button.on > b').textContent();
   await expect(page.locator('#hTitle .titreMark')).toContainText(nom);
   // Le titre n'est pas coupé : pas de débordement masqué
-  const coupe = await page.evaluate(() => { const h = document.getElementById('hTitle'); return h.scrollWidth > h.clientWidth + 1; });
+  const coupe = await page.evaluate(() => {
+    const h = document.getElementById('hTitle');
+    return h.scrollWidth > h.clientWidth + 1;
+  });
   expect(coupe).toBe(false);
 });
 
@@ -116,13 +138,14 @@ test('« Mon matériel » et « Exercices à exclure » sont rangés dans le Com
   await expect(page.locator('#reglages')).toContainText('Exercices à exclure');
   // 1.14.0 : le volet du compte s'ouvre tout en haut, au-dessus de « Ta séance »
   await expect(page.locator('#volet.open')).toHaveCount(1);
-  const yAcc = (await page.locator('#acc').boundingBox()).y, yTitre = (await page.locator('#hTitle').boundingBox()).y;
+  const yAcc = (await page.locator('#acc').boundingBox()).y,
+    yTitre = (await page.locator('#hTitle').boundingBox()).y;
   expect(yAcc).toBeLessThan(yTitre);
   await page.evaluate(() => document.getElementById('accBtn').click());
   await expect(page.locator('#reglages')).toBeHidden();
 });
 
-test('minuteur : l\'explication des voix s\'ouvre avec le « ? »', async ({ page }) => {
+test("minuteur : l'explication des voix s'ouvre avec le « ? »", async ({ page }) => {
   await page.goto('/');
   await closeWelcome(page);
   await page.evaluate(() => document.getElementById('goBtn').click());
@@ -154,10 +177,11 @@ test('voix enregistrées : Léa et Pierre sont proposées et chaque phrase a son
   expect(opts).toEqual(expect.arrayContaining(['@lea', '@pierre', '@origine']));
   const manquants = await page.evaluate(async () => {
     const out = [];
-    for (const v of ['lea', 'pierre']) for (const t of phrasesConnues()) {
-      const r = await fetch(`sounds/voix/${v}/${cleVoix(t)}.mp3`, { method: 'HEAD' });
-      if (!r.ok) out.push(v + ' : ' + t);
-    }
+    for (const v of ['lea', 'pierre'])
+      for (const t of phrasesConnues()) {
+        const r = await fetch(`sounds/voix/${v}/${cleVoix(t)}.mp3`, { method: 'HEAD' });
+        if (!r.ok) out.push(v + ' : ' + t);
+      }
     return out;
   });
   expect(manquants).toEqual([]);
@@ -168,20 +192,27 @@ test('voix enregistrée choisie : les annonces jouent le fichier, sans synthèse
   await closeWelcome(page);
   await page.evaluate(() => document.getElementById('goBtn').click());
   const r = await page.evaluate(async () => {
-    const sel = document.getElementById('voixSel'); sel.value = '@pierre'; sel.dispatchEvent(new Event('change'));
+    const sel = document.getElementById('voixSel');
+    sel.value = '@pierre';
+    sel.dispatchEvent(new Event('change'));
     // attend le chargement des fichiers
-    for (let i = 0; i < 50 && !(packBuf['@pierre'] && packBuf['@pierre'][cleVoix("Change de côté")]); i++) await new Promise(r => setTimeout(r, 100));
-    let synthese = 0; const orig = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = () => { synthese++; };
+    for (let i = 0; i < 50 && !(packBuf['@pierre'] && packBuf['@pierre'][cleVoix('Change de côté')]); i++)
+      await new Promise(r => setTimeout(r, 100));
+    let synthese = 0;
+    const orig = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = () => {
+      synthese++;
+    };
     playVoice('_side', 'Change de côté');
     speechSynthesis.speak = orig;
-    return { synthese, charge: !!packBuf['@pierre'][cleVoix("Change de côté")], memo: localStorage.getItem('pdc-voix') };
+    return { synthese, charge: !!packBuf['@pierre'][cleVoix('Change de côté')], memo: localStorage.getItem('pdc-voix') };
   });
   expect(r.charge).toBe(true);
   expect(r.synthese).toBe(0);
   expect(r.memo).toBe('@pierre');
 });
 
-test('1.9.0 : le logo ramène à l\'accueil, « Reprendre » remplace l\'onglet Minuteur', async ({ page }) => {
+test("1.9.0 : le logo ramène à l'accueil, « Reprendre » remplace l'onglet Minuteur", async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -231,14 +262,43 @@ test('1.9.1 : réglages du Compte en cartes avec résumé et recherche', async (
 test('1.10.0 : statistiques en volets (chiffres clés, régularité, semaines, zones, ressenti, records)', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('pdc-welcome-reporte', String(Date.now()));
-    const j = 864e5, now = Date.now();
-    localStorage.setItem('pdc-hist', JSON.stringify([
-      { id: 'a', date: new Date(now - 1 * j).toISOString(), theme: 'full', level: 'normal', dur: 1800, keys: ['pompes', 'burpees'], ex: ['Pompes', 'Burpees'], effort: 3, energie: 4, gene: 1 },
-      { id: 'b', date: new Date(now - 9 * j).toISOString(), theme: 'cardio', level: 'normal', dur: 2400, keys: ['jacks'], ex: ['Jumping jacks'], effort: 4, energie: 3, gene: 1 },
-    ]));
+    const j = 864e5,
+      now = Date.now();
+    localStorage.setItem(
+      'pdc-hist',
+      JSON.stringify([
+        {
+          id: 'a',
+          date: new Date(now - 1 * j).toISOString(),
+          theme: 'full',
+          level: 'normal',
+          dur: 1800,
+          keys: ['pompes', 'burpees'],
+          ex: ['Pompes', 'Burpees'],
+          effort: 3,
+          energie: 4,
+          gene: 1,
+        },
+        {
+          id: 'b',
+          date: new Date(now - 9 * j).toISOString(),
+          theme: 'cardio',
+          level: 'normal',
+          dur: 2400,
+          keys: ['jacks'],
+          ex: ['Jumping jacks'],
+          effort: 4,
+          energie: 3,
+          gene: 1,
+        },
+      ]),
+    );
   });
   await page.goto('/');
-  await page.evaluate(() => { openHist(); openStats(); });
+  await page.evaluate(() => {
+    openHist();
+    openStats();
+  });
   await expect(page.locator('#hTitle')).toBeHidden();
   await expect(page.locator('#stKpi .stK')).toHaveCount(4);
   await expect(page.locator('#stKpi')).toContainText('70');
@@ -320,23 +380,38 @@ test('1.16.0 : changement de côté annoncé avec 3 s de temps mort, et annonce 
   await page.locator('#vPlan .row').nth(6).click();
   await expect(page.locator('#vTimer')).toBeVisible();
   // Tous les étirements tenus d'un côté puis de l'autre sont marqués « 2 côtés »
-  const sansCotes = await page.evaluate(() => ['stMollets', 'stTriceps', 'stBiceps', 'stDorsaux', 'jambeLat', 'stQuad', 'stFessier', 'stEpaule'].filter(k => !EX[k].sides));
+  const sansCotes = await page.evaluate(() =>
+    ['stMollets', 'stTriceps', 'stBiceps', 'stDorsaux', 'jambeLat', 'stQuad', 'stFessier', 'stEpaule'].filter(k => !EX[k].sides),
+  );
   expect(sansCotes).toEqual([]);
   // Étape « Gainage latéral » de 40 s, juste avant la moitié
   const r = await page.evaluate(async () => {
     pause();
-    steps = [{ type: 'work', dur: 40, ex: 'planteLat', label: 'Effort' }, { type: 'rest', dur: 20, ex: 'stQuad', label: 'Place aux étirements' }, { type: 'stretch', dur: 30, ex: 'stQuad', label: 'Retour au calme' }];
-    TOTAL = totalOf(steps); idx = 0; left = 20.3; render();
-    const dits = []; const vrai = playVoice; playVoice = (k, t) => { dits.push(t); };
+    steps = [
+      { type: 'work', dur: 40, ex: 'planteLat', label: 'Effort' },
+      { type: 'rest', dur: 20, ex: 'stQuad', label: 'Place aux étirements' },
+      { type: 'stretch', dur: 30, ex: 'stQuad', label: 'Retour au calme' },
+    ];
+    TOTAL = totalOf(steps);
+    idx = 0;
+    left = 20.3;
+    render();
+    const dits = [];
+    const vrai = playVoice;
+    playVoice = (k, t) => {
+      dits.push(t);
+    };
     start();
     await new Promise(r => setTimeout(r, 1200));
     const pendant = { left, txt: document.getElementById('sub').textContent, pauseCote };
     await new Promise(r => setTimeout(r, 2600));
     const apres = { left, pauseCote, txt: document.getElementById('sub').textContent };
     // Passage aux étirements
-    left = 0.2; await new Promise(r => setTimeout(r, 1200));
+    left = 0.2;
+    await new Promise(r => setTimeout(r, 1200));
     const etir = { idx, txt: document.getElementById('sub').textContent, phase: document.getElementById('phase').textContent };
-    pause(); playVoice = vrai;
+    pause();
+    playVoice = vrai;
     return { pendant, apres, etir, dits, total: TOTAL };
   });
   expect(r.total).toBe(96); // 40 + 20 + 30 + 2 × 3 s de temps mort
@@ -356,7 +431,12 @@ test('1.16.0 : étirements en plus en fin de séance, sans refaire ceux de la s�
   await page.goto('/');
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
-  await page.evaluate(() => { pause(); idx = steps.length - 1; left = 0.1; finish(); });
+  await page.evaluate(() => {
+    pause();
+    idx = steps.length - 1;
+    left = 0.1;
+    finish();
+  });
   await expect(page.locator('#etirBtn')).toBeVisible();
   await page.click('#etirBtn');
   const sheet = page.locator('.sheetBg.open .etirSheet');
@@ -371,10 +451,20 @@ test('1.16.0 : étirements en plus en fin de séance, sans refaire ceux de la s�
   await expect(page.locator('#doneBox')).toBeHidden();
   const premier = await page.evaluate(() => steps.map(s => s.ex));
   // Fin des étirements : retour à l'écran de fin, bilan gardé, et un 2e tour ne reprend rien de déjà fait
-  await page.evaluate(() => { pause(); go(steps.length - 1); sideDone = true; left = 0.05; start(); });
+  await page.evaluate(() => {
+    pause();
+    go(steps.length - 1);
+    sideDone = true;
+    left = 0.05;
+    start();
+  });
   await expect(page.locator('#doneTitre')).toContainText('Étirements terminés');
   await expect(page.locator('#bilan')).toBeVisible();
-  const deux = await page.evaluate(() => { etirTout = true; etirNb = 6; return etirProgramme(); });
+  const deux = await page.evaluate(() => {
+    etirTout = true;
+    etirNb = 6;
+    return etirProgramme();
+  });
   expect(deux.filter(k => premier.includes(k) || r.cool.includes(k))).toEqual([]);
   // Le minuteur d'origine est rétabli, et l'enregistrement compte le temps en plus
   const etat = await page.evaluate(() => ({ bonus, n: steps.length, dur: pendingSess.dur, total: TOTAL }));
@@ -389,10 +479,22 @@ test('1.16.1 : un exercice à deux côtés est annoncé « avec changement de c�
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
   const dits = await page.evaluate(async () => {
-    pause(); const dits = []; playVoice = (k, t) => dits.push(t);
-    steps = [{ type: 'rest', dur: 20, ex: 'bulgare', label: 'Récup' }, { type: 'work', dur: 40, ex: 'bulgare', label: 'Effort' }, { type: 'rest', dur: 20, ex: 'squat', label: 'Récup' }, { type: 'work', dur: 40, ex: 'squat', label: 'Effort' }];
-    TOTAL = totalOf(steps); idx = 0; announceNext(); idx = 2; announceNext();
-    await new Promise(r => setTimeout(r, 2600)); return dits;
+    pause();
+    const dits = [];
+    playVoice = (k, t) => dits.push(t);
+    steps = [
+      { type: 'rest', dur: 20, ex: 'bulgare', label: 'Récup' },
+      { type: 'work', dur: 40, ex: 'bulgare', label: 'Effort' },
+      { type: 'rest', dur: 20, ex: 'squat', label: 'Récup' },
+      { type: 'work', dur: 40, ex: 'squat', label: 'Effort' },
+    ];
+    TOTAL = totalOf(steps);
+    idx = 0;
+    announceNext();
+    idx = 2;
+    announceNext();
+    await new Promise(r => setTimeout(r, 2600));
+    return dits;
   });
   expect(dits).toEqual(['Fentes bulgares', 'Squats', 'Avec changement de côté']);
 });
@@ -402,7 +504,12 @@ test('1.17.0 : écran de fin à part entière et curseurs du bilan', async ({ pa
   await page.goto('/');
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
-  await page.evaluate(() => { pause(); playVoice = () => {}; go(steps.length - 1); finish(); });
+  await page.evaluate(() => {
+    pause();
+    playVoice = () => {};
+    go(steps.length - 1);
+    finish();
+  });
   await expect(page.locator('#doneBox')).toBeVisible();
   // Le minuteur, l'exercice et le titre de séance disparaissent
   await expect(page.locator('#sec')).toBeHidden();
@@ -430,7 +537,11 @@ test('1.17.0 : écran de fin à part entière et curseurs du bilan', async ({ pa
 
 test('1.18.0 : fête néon de fin de séance', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => { $("doneTitre").textContent = "Séance terminée"; $("finChiffres").innerHTML = "<div><b data-n=\"12\">12</b><span>minutes</span></div>"; finFete(); });
+  await page.evaluate(() => {
+    $('doneTitre').textContent = 'Séance terminée';
+    $('finChiffres').innerHTML = '<div><b data-n="12">12</b><span>minutes</span></div>';
+    finFete();
+  });
   await expect(page.locator('#doneBox')).toHaveClass(/finJoue/);
   await expect(page.locator('#doneTitre .m')).toHaveCount(2);
   await expect(page.locator('#doneTitre')).toHaveText('Séance terminée');
@@ -464,10 +575,18 @@ test('1.19.0 : bouton « Mes stats » visible et image de partage à enregistrer
 test('1.20.0 : réglage « Mes rappels » (jours, heure, interrupteur)', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
-  await page.evaluate(() => { voletCompte(true); $("rapCarte").open = true; });
+  await page.evaluate(() => {
+    voletCompte(true);
+    $('rapCarte').open = true;
+  });
   // 1.20.4 : les rappels ont leur rubrique, à part du matériel et des exercices exclus
-  expect(await page.locator('#reglages > .regTitre, #reglages > .regCarte summary b').allTextContents())
-    .toEqual(['Mon planning', 'Mes rappels', 'Mes réglages', 'Mon matériel', 'Exercices à exclure']);
+  expect(await page.locator('#reglages > .regTitre, #reglages > .regCarte summary b').allTextContents()).toEqual([
+    'Mon planning',
+    'Mes rappels',
+    'Mes réglages',
+    'Mon matériel',
+    'Exercices à exclure',
+  ]);
   await expect(page.locator('#rapResume')).toHaveText('Désactivés');
   await expect(page.locator('#rapJours button')).toHaveCount(7);
   await expect(page.locator('#rapH')).toHaveText('18:30');
@@ -476,7 +595,10 @@ test('1.20.0 : réglage « Mes rappels » (jours, heure, interrupteur)', async (
   await expect(page.locator('#rapEtat')).not.toBeEmpty();
   await expect(page.locator('#rapInter')).toHaveAttribute('aria-checked', 'false');
   // Les réglages se gardent sur le téléphone
-  await page.evaluate(() => { RAP.actif = true; rapMaj(); });
+  await page.evaluate(() => {
+    RAP.actif = true;
+    rapMaj();
+  });
   await page.click('#rapRacc [data-r="1,2,3,4,5"]');
   await page.click('#rapPlus');
   await expect(page.locator('#rapResume')).toHaveText('En semaine à 18:45');

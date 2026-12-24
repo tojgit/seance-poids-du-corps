@@ -9,6 +9,7 @@
 - Les polices et l'outil de connexion sont livrés avec l'appli : plus rien n'est chargé depuis Google ou jsDelivr. Page de confidentialité complétée (hébergement, rappels).
 - Installation : icône Android adaptable, description et captures d'écran.
 - Le nom d'un élastique est filtré avant d'être affiché.
+- Code : styles sortis de la page et rangés par écran (`css/`), mise en forme automatique, contrôle du code à chaque Pull Request, README et tables de la base décrits.
 
 ## 1.36.0
 

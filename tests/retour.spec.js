@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 const niveau = (page, n) => expect.poll(() => page.evaluate(() => (history.state && history.state.niveau) || 0)).toBe(n);
 const retour = page => page.evaluate(() => history.back());
 
-test('retour : remonte écran par écran, de la fenêtre à l\'accueil', async ({ page }) => {
+test("retour : remonte écran par écran, de la fenêtre à l'accueil", async ({ page }) => {
   await page.locator('#accBtn').click();
   await niveau(page, 1);
   await page.locator('#accStats').click();
@@ -30,7 +30,7 @@ test('retour : remonte écran par écran, de la fenêtre à l\'accueil', async (
   await niveau(page, 0);
 });
 
-test('retour : les boutons de l\'appli et la touche restent d\'accord', async ({ page }) => {
+test("retour : les boutons de l'appli et la touche restent d'accord", async ({ page }) => {
   await page.locator('#modeBar [data-m="prog"]').click();
   await page.locator('[data-id="haut"]').click();
   await niveau(page, 1);
@@ -48,7 +48,7 @@ test('retour : les boutons de l\'appli et la touche restent d\'accord', async ({
   await expect(page.locator('#volet')).toHaveAttribute('aria-hidden', 'true');
 });
 
-test('retour pendant une séance : en pause, « Reprendre » attend à l\'accueil', async ({ page }) => {
+test("retour pendant une séance : en pause, « Reprendre » attend à l'accueil", async ({ page }) => {
   await page.locator('[data-t="full"]').click();
   await page.locator('#goBtn').click();
   await niveau(page, 1);
@@ -66,7 +66,11 @@ test('retour pendant une séance : en pause, « Reprendre » attend à l\'accuei
 });
 
 test('retour avant de valider le bilan : la séance est enregistrée', async ({ page }) => {
-  await page.evaluate(() => { launch(); show('timer'); finish(); });
+  await page.evaluate(() => {
+    launch();
+    show('timer');
+    finish();
+  });
   await page.locator('#doneTitre').click();
   await niveau(page, 1);
   await retour(page);

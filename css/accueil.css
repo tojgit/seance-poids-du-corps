@@ -1,0 +1,828 @@
+/* Accueil : onglets, titre « Ta séance », thèmes, matériel, niveau, lancement */
+
+/* Titre en deux temps : « Ta séance » puis le thème surligné */
+
+/* Titre plus petit et de hauteur fixe (2 lignes réservées), plus de carré bleu au toucher */
+
+/* Titre sur une ligne, conseil de prudence, invitation discrète */
+#hTitle {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  font: 900 30px/1.08 var(--fd);
+  font-stretch: 108%;
+  letter-spacing: -0.01em;
+  margin: 0 0 22px;
+  font-size: clamp(17px, 5.6vw, 24px);
+  line-height: 1.08;
+  min-height: 0;
+}
+.eqwrap.off {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.eqs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.eqs button {
+  padding: 9px 13px;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.eqs button.on:before {
+  content: "✓ ";
+}
+.themes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.themes button,
+.levels button {
+  color: var(--txt);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  background: var(--card);
+  border: 0;
+  border-radius: 20px;
+  padding: 14px 14px 15px;
+  box-shadow: var(--ombre);
+  display: flex;
+  flex-direction: column;
+  min-height: 104px;
+}
+.themes button b,
+.levels button b {
+  display: block;
+  text-transform: uppercase;
+}
+.themes button span,
+.levels button span {
+  color: var(--mut);
+  display: block;
+  margin-top: 4px;
+}
+.themes button:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+.levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.levels button .fl {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 12px;
+}
+.levels button .fl i {
+  width: 14px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.sum {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.sum span {
+  font-size: 13px;
+  color: var(--mut);
+  line-height: 1.4;
+}
+.go {
+  width: 100%;
+  border: 0;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--ease),
+    box-shadow 0.35s var(--ease),
+    filter 0.25s;
+}
+.exl {
+  font-size: 13px;
+  color: var(--mut);
+  line-height: 1.6;
+  margin-top: 10px;
+}
+.eqs button.ex {
+  text-decoration: line-through;
+}
+.themes button,
+.levels button,
+.eqs button {
+  transition:
+    transform 0.35s var(--ease),
+    background 0.25s,
+    border-color 0.25s,
+    color 0.25s,
+    box-shadow 0.35s var(--ease);
+}
+.themes button:active,
+.levels button:active,
+.eqs button:active {
+  transform: scale(0.97);
+}
+.eqs button:hover {
+  border-color: var(--mut);
+  color: var(--txt);
+  transform: translateY(-1px);
+}
+.go:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 20px 36px -18px rgba(0, 0, 0, 0.6);
+}
+.go:active {
+  transform: translateY(0) scale(0.98);
+}
+#hTitle:before {
+  content: "Ta séance";
+  display: block;
+  font:
+    500 18px/1.2 Figtree,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--mut);
+}
+.titreMark {
+  background: var(--mark);
+  color: var(--onmark);
+  padding: 0 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 3px;
+}
+#hTitle small {
+  font:
+    500 14px Figtree,
+    sans-serif;
+  color: var(--mut);
+}
+
+/* Cartes de thème et de niveau */
+.themes {
+  gap: 10px;
+  margin-bottom: 26px;
+}
+.themes button:before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--orange);
+  margin-bottom: auto;
+  padding-bottom: 0;
+}
+.themes button b,
+.levels button b {
+  font: 800 15px/1.1 var(--fd);
+  letter-spacing: 0.01em;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.themes button span,
+.levels button span {
+  font:
+    500 12.5px/1.35 Figtree,
+    sans-serif;
+}
+.themes button.on,
+.levels button.on {
+  background: var(--ink);
+  color: var(--onink);
+  border: 0;
+}
+.themes button.on span,
+.levels button.on span {
+  color: var(--onink);
+  opacity: 0.65;
+}
+.themes button:hover,
+.levels button:hover {
+  border: 0;
+  transform: translateY(-2px);
+}
+.levels {
+  gap: 10px;
+  margin-bottom: 26px;
+}
+.levels button {
+  min-height: 0;
+}
+.levels button b {
+  margin-top: 0;
+}
+.levels button.on .fl i {
+  background: rgba(127, 127, 127, 0.45);
+}
+.levels button .fl i.f {
+  background: var(--orange);
+}
+
+/* Puces (matériel, exclusions, filtres) */
+.eqs button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--txt);
+  font:
+    600 13px Figtree,
+    sans-serif;
+}
+.eqs button.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--onink);
+}
+.eqs button.on:before {
+  color: var(--orange);
+}
+.eqs button.ex {
+  background: transparent;
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+/* Résumé et bouton principal */
+.sum b {
+  font: 900 40px/1 var(--fd);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--ink);
+  color: var(--onink);
+  border-radius: 999px;
+  padding: 8px 8px 8px 24px;
+  font: 800 16px var(--fd);
+  letter-spacing: 0.06em;
+  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.55);
+  margin-top: 10px;
+}
+.go:after {
+  content: "→";
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font:
+    600 22px Figtree,
+    sans-serif;
+  transition: transform 0.35s var(--ease);
+}
+.go:hover:after {
+  transform: translateX(3px);
+}
+
+/* Bouton à glisser, pastille à gauche et chevrons qui montrent le sens (js/glisser.js) */
+.glis {
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  min-height: 64px;
+  padding: 8px 58px 8px 66px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  --g: 0px;
+}
+.glis:active {
+  transform: none;
+}
+.glis:before {
+  content: "→";
+  position: absolute;
+  z-index: 1;
+  left: 8px;
+  top: calc(50% - 24px);
+  width: calc(48px + var(--g));
+  height: 48px;
+  border-radius: 24px;
+  background: var(--orange);
+  color: #fff;
+  box-sizing: border-box;
+  display: grid;
+  align-items: center;
+  justify-content: end;
+  padding-right: 13px;
+  font:
+    600 22px Figtree,
+    sans-serif;
+  letter-spacing: 0;
+  transition: width 0.3s var(--ease);
+}
+.glis:after,
+.glis:hover:after {
+  content: "›››";
+  position: absolute;
+  right: 20px;
+  top: 0;
+  bottom: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: linear-gradient(90deg, currentColor 30%, transparent 50%, currentColor 70%) 0/220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: inherit;
+  font:
+    700 24px/1 Figtree,
+    sans-serif;
+  letter-spacing: 1px;
+  opacity: 0.55;
+  transform: none;
+  animation: glisSens 1.9s linear infinite;
+}
+.glis.tire:before {
+  transition: none;
+}
+.glis.montre:before {
+  animation: glisMontre 0.7s var(--ease);
+}
+
+/* Choix du thème en deux touches, réglages dans le Compte, titre réduit sur le minuteur, aide des voix */
+
+/* Hauteur fixe des cartes de thème : ouvrir ou changer de thème ne décale rien */
+.themes button {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.35s var(--ease),
+    background 0.25s,
+    color 0.25s,
+    padding-right 0.45s var(--ease);
+  height: 120px;
+  min-height: 0;
+}
+.themes button:last-child:nth-child(odd).ouvert {
+  padding-right: calc(24% + 14px);
+}
+.thGo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  background: var(--orange);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font:
+    600 26px Figtree,
+    sans-serif;
+  font-style: normal;
+  overflow: hidden;
+  transition: width 0.45s var(--ease);
+}
+.themes button:last-child:nth-child(odd).ouvert .thGo {
+  width: 24%;
+}
+.themes button.anim .thGo {
+  animation: thGo 0.55s var(--ease);
+}
+.themes button.anim .thGo b {
+  animation: thFleche 0.7s var(--ease);
+}
+.themes .thGo b {
+  font: inherit;
+  display: block;
+  margin: 0 !important;
+  color: inherit;
+  letter-spacing: 0;
+}
+.themes button.ouvert:not(.anim) .thGo b {
+  animation: thRebond 1.6s ease-in-out 2;
+}
+.astuce {
+  font:
+    500 13px Figtree,
+    sans-serif;
+  color: var(--mut);
+  text-align: center;
+  margin: -14px 0 22px;
+}
+.astuce:before {
+  content: "↻ ";
+  color: var(--orange);
+}
+.etape2.montre > * {
+  animation: rise 0.55s var(--ease) backwards;
+}
+.etape2.montre > *:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.etape2.montre > *:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.etape2.montre > *:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.etape2.montre > *:nth-child(5) {
+  animation-delay: 0.2s;
+}
+.etape2.montre > *:nth-child(6) {
+  animation-delay: 0.25s;
+}
+html[data-vue="timer"] #hTitle {
+  margin-bottom: 14px;
+  font-size: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thGo,
+  .themes button {
+    transition: none;
+  }
+}
+
+@media (min-width: 430px) {
+  #hTitle {
+    font-size: 24px;
+  }
+}
+
+#hTitle:before {
+  font-size: 17px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+#hTitle small {
+  font-size: 13px;
+  line-height: 1.2;
+  margin-top: 8px;
+}
+html[data-vue="timer"] #hTitle:before {
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+html[data-vue="timer"] #hTitle small {
+  font-size: 12px;
+  margin-top: 5px;
+}
+.themes button.ouvert {
+  padding-right: calc(28% + 10px);
+}
+.themes button.ouvert .thGo {
+  width: 28%;
+}
+.themes button.ouvert > b {
+  font-size: 13.5px;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.themes button.ouvert > span {
+  display: none;
+}
+
+@media (max-width: 359px) {
+  .themes button {
+    height: 152px;
+  }
+}
+
+@media (max-width: 399px) {
+  .themes button.ouvert > b {
+    font-size: 12px;
+  }
+}
+
+/* Statistiques en volets */
+html[data-vue="stats"] #hTitle,
+html[data-vue="hist"] #hTitle,
+html[data-vue="priv"] #hTitle {
+  display: none;
+}
+
+/* « Reprendre » en grand sous le titre */
+.reprendre {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 2px 0 24px;
+  padding: 14px 18px 14px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--orange);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(239, 79, 59, 0.32);
+  animation: rise 0.4s var(--ease);
+}
+.reprendre.hidden {
+  display: none;
+}
+.repIco {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  position: relative;
+}
+.repIco:after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 13px;
+  border-style: solid;
+  border-width: 9px 0 9px 14px;
+  border-color: transparent transparent transparent #fff;
+}
+.repTxt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.repTxt b {
+  font: 900 16px var(--fd);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.repTxt small {
+  font:
+    600 13px Figtree,
+    sans-serif;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.repFl {
+  font:
+    800 22px Figtree,
+    sans-serif;
+  transition: transform 0.25s var(--ease);
+}
+.reprendre:active {
+  transform: scale(0.98);
+}
+.reprendre:hover .repFl {
+  transform: translateX(4px);
+}
+
+/* Le titre ne réserve plus de place vide au-dessus de « Reprendre » */
+html.enCours #hTitle {
+  min-height: 0;
+}
+
+/* Programmes */
+.pFig line {
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.pFig circle {
+  fill: currentColor;
+}
+
+/* L'accueil a deux onglets, un seul contenu à la fois */
+.modeBar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 22px;
+  border-bottom: 2px solid var(--line);
+}
+.modeBar button {
+  position: relative;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  text-align: left;
+  padding: 4px 0 14px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s;
+}
+.modeBar b {
+  display: block;
+  font: 900 clamp(16px, 5vw, 20px)/1.1 var(--fd);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.modeBar small {
+  display: block;
+  font:
+    500 13.5px/1.3 Figtree,
+    sans-serif;
+  color: var(--mut);
+  margin-top: 4px;
+}
+.modeBar button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 14px;
+  bottom: -3px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--ease);
+}
+.modeBar button[aria-pressed="true"] {
+  color: var(--txt);
+}
+.modeBar button[aria-pressed="true"]::after {
+  transform: none;
+}
+html.modeProg #hTitle,
+html.modeProg #vChoose > :not(.tiroir) {
+  display: none;
+}
+html.modeGlisse,
+html.modeGlisse body {
+  overflow-x: clip;
+}
+html:has(#modeBar:not(.hidden)) body {
+  touch-action: pan-y pinch-zoom;
+}
+html[data-vue="prog"] #hTitle {
+  display: none;
+}
+#themes .on .pFig {
+  color: var(--orange);
+}
+.th-full {
+  --tf: var(--c-sable);
+}
+#themes button {
+  background: var(--tf);
+  color: var(--txt);
+  box-shadow: none;
+}
+.th-haut {
+  --tf: var(--c-ardoise);
+}
+.th-bas {
+  --tf: var(--c-sauge);
+}
+.th-abdos {
+  --tf: var(--c-argile);
+}
+.th-stretch {
+  --tf: var(--c-lilas);
+}
+.th-pilates {
+  --tf: var(--c-brume);
+}
+.th-cardio {
+  --tf: var(--c-prune);
+}
+#themes button.on {
+  background: var(--ink);
+  color: var(--onink);
+}
+#themes button:before {
+  content: none;
+}
+#themes button > b {
+  margin-top: auto;
+}
+#themes button > span,
+#themes button.on > span {
+  color: inherit;
+  opacity: 0.72;
+}
+#themes .pFig {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 56px;
+  height: 56px;
+  transition: right 0.45s var(--ease);
+}
+#themes .ouvert .pFig {
+  right: calc(28% + 8px);
+}
+#themes button:last-child:nth-child(odd).ouvert .pFig {
+  right: calc(24% + 12px);
+}
+#themes .th-stretch .pFig {
+  top: 4px;
+  right: 8px;
+  width: 46px;
+  height: 46px;
+}
+
+@media (max-width: 385px) {
+  /* Téléphones étroits : les textes passent sur deux lignes, la figurine garde sa place au-dessus */
+  #themes .pFig {
+    top: 6px;
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 385px) {
+  #themes button {
+    height: 134px;
+  }
+}
+
+#hTitle .titreMark {
+  display: inline-block;
+  vertical-align: top;
+  height: 26px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+html[data-vue="timer"] #hTitle {
+  min-height: 0;
+}
+html[data-vue="timer"] #hTitle .titreMark {
+  height: 22px;
+  line-height: 22px;
+}
+#hTitle.long .titreMark {
+  font-size: clamp(14px, 4.6vw, 21px);
+}
+html[data-vue="timer"] #hTitle.long .titreMark {
+  font-size: clamp(14px, 4.6vw, 18px);
+}
+.prudence {
+  font:
+    500 12.5px/1.45 Figtree,
+    sans-serif;
+  color: var(--mut);
+  margin: 12px 0 0;
+}
+#prudence {
+  text-align: center;
+  text-wrap: balance;
+}
+
+@keyframes glisSens {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes glisMontre {
+  0%,
+  100% {
+    width: 48px;
+  }
+  35% {
+    width: 108px;
+  }
+  65% {
+    width: 56px;
+  }
+  80% {
+    width: 68px;
+  }
+}
+
+@keyframes thGo {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes thFleche {
+  0% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes thRebond {
+  50% {
+    transform: translateY(4px);
+  }
+}

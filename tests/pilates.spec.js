@@ -5,7 +5,10 @@ const { SUPA } = require('./fake-supabase');
 test.beforeEach(async ({ page }) => {
   await page.route(SUPA, route => route.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
   await page.goto('/');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('pdc-choice', JSON.stringify({ t: 'pilates', l: 'normal', e: {} })); });
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('pdc-choice', JSON.stringify({ t: 'pilates', l: 'normal', e: {} }));
+  });
   await page.reload();
   await page.waitForFunction(() => document.getElementById('welcome'));
   await page.evaluate(() => document.getElementById('welcome').classList.add('hidden'));
@@ -15,7 +18,13 @@ test('pilates : la séance commence par la respiration latérale et finit allong
   const r = await page.evaluate(() => {
     const d = draw('pilates', {}, new Set(), new Set());
     const tous = [...d.warm, ...d.circuit, ...d.cool];
-    return { warm0: d.warm[0], fin: d.cool[d.cool.length - 1], n: d.circuit.length, manquants: tous.filter(k => !EX[k] || !ANIM[k]), sansSouffle: d.circuit.filter(k => !EX[k].souffle) };
+    return {
+      warm0: d.warm[0],
+      fin: d.cool[d.cool.length - 1],
+      n: d.circuit.length,
+      manquants: tous.filter(k => !EX[k] || !ANIM[k]),
+      sansSouffle: d.circuit.filter(k => !EX[k].souffle),
+    };
   });
   expect(r.warm0).toBe('respLaterale');
   expect(r.fin).toBe('respiration');
@@ -45,8 +54,10 @@ test('pilates : la case Souffle coupe les rappels', async ({ page }) => {
   await page.evaluate(() => document.getElementById('goBtn').click());
   const n = await page.evaluate(() => {
     document.getElementById('optBreath').checked = false;
-    const dits = []; window.say = t => dits.push(t);
-    const i = steps.findIndex(s => s.type === 'flow'); go(i);
+    const dits = [];
+    window.say = t => dits.push(t);
+    const i = steps.findIndex(s => s.type === 'flow');
+    go(i);
     rappelSouffle(steps[i].dur - 2);
     return dits.length;
   });
@@ -55,6 +66,12 @@ test('pilates : la case Souffle coupe les rappels', async ({ page }) => {
 
 test('voix : le choix est enregistré', async ({ page }) => {
   await expect(page.locator('#voixSel option').first()).toHaveText(/Léa/);
-  await page.evaluate(() => { const o = document.createElement('option'); o.value = 'Test'; document.getElementById('voixSel').appendChild(o); document.getElementById('voixSel').value = 'Test'; document.getElementById('voixSel').dispatchEvent(new Event('change')); });
+  await page.evaluate(() => {
+    const o = document.createElement('option');
+    o.value = 'Test';
+    document.getElementById('voixSel').appendChild(o);
+    document.getElementById('voixSel').value = 'Test';
+    document.getElementById('voixSel').dispatchEvent(new Event('change'));
+  });
   expect(await page.evaluate(() => localStorage.getItem('pdc-voix'))).toBe('Test');
 });

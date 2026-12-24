@@ -11,7 +11,10 @@ const path = require('path');
   await p.waitForFunction(() => typeof PHRASES_FIXES !== 'undefined');
   const liste = await p.evaluate(() => {
     const s = new Set(PHRASES_FIXES);
-    Object.keys(EX).forEach(k => { s.add(spoken(k)); if (EX[k].souffle) s.add(EX[k].souffle); });
+    Object.keys(EX).forEach(k => {
+      s.add(spoken(k));
+      if (EX[k].souffle) s.add(EX[k].souffle);
+    });
     RAPPELS_SOUFFLE.forEach(t => s.add(t));
     return [...s].map(t => ({ texte: t, fichier: cleVoix(t) }));
   });
