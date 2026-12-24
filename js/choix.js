@@ -1,91 +1,251 @@
 // Écran de choix — découpé depuis index.html (ordre de chargement : voir index.html)
 // ================= CHOIX =================
 // Figurine de chaque tuile de thème ; sa couleur est dans index.html (.th-<thème>)
-const THEME_FIG={full:"jacks",haut:"pompes",bas:"fentes",abdos:"velo",stretch:"stIschio",pilates:"birdDog",cardio:"squatSaute"};
-let ETAPE2=false,ANIM_FLECHE=false;
-function montrerEtape2(anim){
-  const e=$("etape2");
-  if(anim){e.classList.remove("montre");void e.offsetWidth;e.classList.add("montre");}
-  setTimeout(()=>{try{e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}catch(x){}},anim?260:0);
+const THEME_FIG = {
+  full: "jacks",
+  haut: "pompes",
+  bas: "fentes",
+  abdos: "velo",
+  stretch: "stIschio",
+  pilates: "birdDog",
+  cardio: "squatSaute",
+};
+// Conseil affiché avant de commencer, en séance libre et dans les programmes
+const PRUDENCE = "Arrête-toi si tu as mal. En cas de blessure, de grossesse ou de problème de santé, demande d'abord l'avis d'un médecin.";
+let ETAPE2 = false,
+  ANIM_FLECHE = false;
+function montrerEtape2(anim) {
+  const e = $("etape2");
+  if (anim) {
+    e.classList.remove("montre");
+    void e.offsetWidth;
+    e.classList.add("montre");
+  }
+  setTimeout(
+    () => {
+      try {
+        e.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      } catch (x) {}
+    },
+    anim ? 260 : 0,
+  );
 }
-function choose(){
-  bindAcc();progAccueil();
+function choose() {
+  bindAcc();
+  progAccueil();
   cloudSave();
   // Thème en deux touches : 1re touche = choix, 2e touche sur le thème choisi = la carte s'ouvre en deux
   // avec une flèche, et l'étape 2 (matériel, niveau, résumé, lancement) apparaît.
-  $("themes").innerHTML=Object.entries(THEMES).map(([k,t])=>{
-    const on=k===theme,ouv=on&&ETAPE2;
-    return `<button data-t="${k}" class="th-${k}${on?" on":""}${ouv?" ouvert":""}${ouv&&ANIM_FLECHE?" anim":""}"${ouv?' aria-expanded="true"':""}>${progFig(THEME_FIG[k])}<b>${t.name}</b><span>${t.desc}</span><i class="thGo" aria-hidden="true"><b>↓</b></i></button>`;
-  }).join("");
-  ANIM_FLECHE=false;progAnimer();
-  $("astuce").classList.toggle("hidden",ETAPE2);
-  $("etape2").classList.toggle("hidden",!ETAPE2);
-  $("levels").innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button data-l="${k}" class="${k===level?"on":""}"><div class="fl">${[1,2,3].map(n=>`<i class="${n<=l.f?"f":""}"></i>`).join("")}</div><b>${l.name}</b><span>${l.desc}</span></button>`).join("");
-  $("eqs").innerHTML=Object.entries(EQUIP).map(([k,n])=>`<button data-e="${k}" class="${eq[k]?"on":""}">${n}</button>`).join("");
-  $("eqs").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.e;eq[k]=!eq[k];if(!eq[k])delete eq[k];pending=draw(theme,eq,recent);choose()});
-  document.querySelectorAll("[data-mat]").forEach(inp=>{const k=inp.dataset.mat;inp.value=(MAT[k]||[]).join(", ");inp.onchange=()=>{
-    let v=inp.value.split(",").map(x=>x.trim()).filter(Boolean);
-    if(k!=="band"){v=[...new Set(v.map(Number).filter(n=>n>0&&isFinite(n)))].sort((a,b)=>a-b);}
-    if(v.length)MAT[k]=v;else delete MAT[k];saveMat();choose();};});
-  $("themes").querySelectorAll("button").forEach(b=>b.onclick=()=>{
-    const k=b.dataset.t;
-    if(k===theme){
-      if(ETAPE2){montrerEtape2();return;}
-      ETAPE2=true;ANIM_FLECHE=true;choose();montrerEtape2(true);return;
-    }
-    theme=k;pending=draw(theme,eq,recent);if(ETAPE2)ANIM_FLECHE=true;choose();
+  $("themes").innerHTML = Object.entries(THEMES)
+    .map(([k, t]) => {
+      const on = k === theme,
+        ouv = on && ETAPE2;
+      return `<button data-t="${k}" class="th-${k}${on ? " on" : ""}${ouv ? " ouvert" : ""}${ouv && ANIM_FLECHE ? " anim" : ""}"${ouv ? ' aria-expanded="true"' : ""}>${progFig(THEME_FIG[k])}<b>${t.name}</b><span>${t.desc}</span><i class="thGo" aria-hidden="true"><b>↓</b></i></button>`;
+    })
+    .join("");
+  ANIM_FLECHE = false;
+  progAnimer();
+  $("astuce").classList.toggle("hidden", ETAPE2);
+  $("etape2").classList.toggle("hidden", !ETAPE2);
+  if (ETAPE2) $("invite").classList.add("hidden");
+  $("levels").innerHTML = Object.entries(LEVELS)
+    .map(
+      ([k, l]) =>
+        `<button data-l="${k}" class="${k === level ? "on" : ""}"><div class="fl">${[1, 2, 3].map(n => `<i class="${n <= l.f ? "f" : ""}"></i>`).join("")}</div><b>${l.name}</b><span>${l.desc}</span></button>`,
+    )
+    .join("");
+  $("eqs").innerHTML = Object.entries(EQUIP)
+    .map(([k, n]) => `<button data-e="${k}" class="${eq[k] ? "on" : ""}">${n}</button>`)
+    .join("");
+  $("eqs")
+    .querySelectorAll("button")
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          const k = b.dataset.e;
+          eq[k] = !eq[k];
+          if (!eq[k]) delete eq[k];
+          pending = draw(theme, eq, recent);
+          choose();
+        }),
+    );
+  document.querySelectorAll("[data-mat]").forEach(inp => {
+    const k = inp.dataset.mat;
+    inp.value = (MAT[k] || []).join(", ");
+    inp.onchange = () => {
+      let v = inp.value
+        .split(",")
+        .map(x => x.trim())
+        .filter(Boolean);
+      if (k !== "band") {
+        v = [...new Set(v.map(Number).filter(n => n > 0 && isFinite(n)))].sort((a, b) => a - b);
+      }
+      if (v.length) MAT[k] = v;
+      else delete MAT[k];
+      saveMat();
+      choose();
+    };
   });
-  $("levels").querySelectorAll("button").forEach(b=>b.onclick=()=>{level=b.dataset.l;choose()});
-  const L=LEVELS[level],tot=totalOf(build(pending,level)),cl=pending.circuit,fl=pending.flow;
-  $("eqWrap").classList.toggle("off",fl);
-  $("sumDur").textContent="≈ "+Math.round(tot/60)+" min";
-  $("sumTxt").innerHTML=fl?`${cl.length} positions · ${FLOW[level].hold} s chacune<br>enchaînement calme, sans matériel`:`${cl.length} exercices · ${L.rounds} tours<br>${L.work} s effort / ${L.rest} s récup`;
-  $("sumEx").innerHTML=cl.map(k=>EX[k].name+tagOf(k)).join(" · ")+(fl||cl.some(k=>EX[k].eq)?"":"<br>Poids du corps uniquement");
-  $("excl").innerHTML=Object.keys(EX).sort((a,b)=>EX[a].name.localeCompare(EX[b].name,"fr")).map(k=>`<button data-x="${k}" class="${EXCL.has(k)?"ex":""}">${EX[k].name}</button>`).join("");
-  $("excl").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.x;EXCL.has(k)?EXCL.delete(k):EXCL.add(k);saveEx();pending=draw(theme,eq,recent);choose()});
-  $("exclCount").textContent=EXCL.size?`(${EXCL.size} exclu${EXCL.size>1?"s":""})`:"";
+  $("themes")
+    .querySelectorAll("button")
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          const k = b.dataset.t;
+          if (k === theme) {
+            if (ETAPE2) {
+              montrerEtape2();
+              return;
+            }
+            ETAPE2 = true;
+            ANIM_FLECHE = true;
+            choose();
+            montrerEtape2(true);
+            return;
+          }
+          theme = k;
+          pending = draw(theme, eq, recent);
+          if (ETAPE2) ANIM_FLECHE = true;
+          choose();
+        }),
+    );
+  $("prudence").textContent = PRUDENCE;
+  $("levels")
+    .querySelectorAll("button")
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          level = b.dataset.l;
+          choose();
+        }),
+    );
+  const L = LEVELS[level],
+    tot = totalOf(build(pending, level)),
+    cl = pending.circuit,
+    fl = pending.flow;
+  $("eqWrap").classList.toggle("off", fl);
+  $("sumDur").textContent = "≈ " + Math.round(tot / 60) + " min";
+  $("sumTxt").innerHTML = fl
+    ? `${cl.length} positions · ${FLOW[level].hold} s chacune<br>enchaînement calme, sans matériel`
+    : `${cl.length} exercices · ${L.rounds} tours<br>${L.work} s effort / ${L.rest} s récup`;
+  $("sumEx").innerHTML =
+    cl.map(k => EX[k].name + tagOf(k)).join(" · ") + (fl || cl.some(k => EX[k].eq) ? "" : "<br>Poids du corps uniquement");
+  $("excl").innerHTML = Object.keys(EX)
+    .sort((a, b) => EX[a].name.localeCompare(EX[b].name, "fr"))
+    .map(k => `<button data-x="${k}" class="${EXCL.has(k) ? "ex" : ""}">${EX[k].name}</button>`)
+    .join("");
+  $("excl")
+    .querySelectorAll("button")
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          const k = b.dataset.x;
+          EXCL.has(k) ? EXCL.delete(k) : EXCL.add(k);
+          saveEx();
+          pending = draw(theme, eq, recent);
+          choose();
+        }),
+    );
+  $("exclCount").textContent = EXCL.size ? `(${EXCL.size} exclu${EXCL.size > 1 ? "s" : ""})` : "";
   majReglages();
-  $("exclReset").onclick=()=>{EXCL.clear();saveEx();pending=draw(theme,eq,recent);choose()};
-  if(pending.warn)$("sumEx").innerHTML+="<br><span style='color:var(--warm)'>Trop d'exercices exclus pour ce thème : un exercice de secours a été ajouté.</span>";
+  $("exclReset").onclick = () => {
+    EXCL.clear();
+    saveEx();
+    pending = draw(theme, eq, recent);
+    choose();
+  };
+  if (pending.warn)
+    $("sumEx").innerHTML +=
+      "<br><span style='color:var(--warm)'>Trop d'exercices exclus pour ce thème : un exercice de secours a été ajouté.</span>";
   selHeader();
 }
-$("rerollBtn").onclick=()=>{
-  const before=pending.circuit.join();let n=0;
-  do{pending=draw(theme,eq,new Set([...recent,...pending.circuit]));n++;}while(pending.circuit.join()===before&&n<10);
+$("rerollBtn").onclick = () => {
+  const before = pending.circuit.join();
+  let n = 0;
+  do {
+    pending = draw(theme, eq, new Set([...recent, ...pending.circuit]));
+    n++;
+  } while (pending.circuit.join() === before && n < 10);
   choose();
 };
-$("goBtn").onclick=()=>{launch();show("timer");};
-function launch(){
-  try{const nc=JSON.stringify({t:theme,l:level,e:eq});if(nc!==localStorage.getItem("pdc-choice")){localStorage.setItem("pdc-choice",nc);touch("choice");}}catch(e){logErr("stockage",e)}
-  lancerSeance(pending,theme,level);
+$("goBtn").onclick = () => {
+  launch();
+  show("timer");
+};
+function launch() {
+  try {
+    const nc = JSON.stringify({ t: theme, l: level, e: eq });
+    if (nc !== localStorage.getItem("pdc-choice")) {
+      localStorage.setItem("pdc-choice", nc);
+      touch("choice");
+    }
+  } catch (e) {
+    logErr("stockage", e);
+  }
+  lancerSeance(pending, theme, level);
 }
 // Démarre une séance déjà tirée : séance libre (launch) ou étape d'un programme (programmes.js)
-function lancerSeance(d,th,lv){
-  pause();etirRaz();lancee=true;cur=d;curTheme=th;curLevel=lv;steps=build(cur,lv);TOTAL=totalOf(steps);
-  recent=new Set(cur.circuit);
-  try{localStorage.setItem("pdc-last",JSON.stringify(cur.circuit))}catch(e){logErr("stockage",e)}
-  pending=draw(theme,eq,recent);
+function lancerSeance(d, th, lv) {
+  pause();
+  etirRaz();
+  lancee = true;
+  cur = d;
+  curTheme = th;
+  curLevel = lv;
+  steps = build(cur, lv);
+  TOTAL = totalOf(steps);
+  recent = new Set(cur.circuit);
+  try {
+    localStorage.setItem("pdc-last", JSON.stringify(cur.circuit));
+  } catch (e) {
+    logErr("stockage", e);
+  }
+  pending = draw(theme, eq, recent);
   ensureAudio();
-  reset();header();plan(cur);
+  reset();
+  header();
+  plan(cur);
 }
 
 // ================= DÉTAIL =================
 
 // 1.9.1 : résumés des réglages (Compte) et recherche dans les exercices à exclure
-function majReglages(){
-  const LIB={kb:"Kettlebells",db:"Haltères",band:"Élastiques"};
-  const m=Object.keys(LIB).filter(k=>Array.isArray(MAT[k])&&MAT[k].length).map(k=>LIB[k]+" "+MAT[k].join(", ")+(k==="band"?"":" kg"));
-  const mr=$("matResume");mr.textContent=m.length?m.join(" · "):"Aucun poids indiqué";mr.classList.toggle("vide",!m.length);
-  const ex=[...EXCL].filter(k=>EX[k]).map(k=>EX[k].name).sort((a,b)=>a.localeCompare(b,"fr"));
-  const er=$("exclResume");er.classList.toggle("vide",!ex.length);
-  er.innerHTML=ex.length?`<i>${ex.length} exclu${ex.length>1?"s":""}</i> · `+ex.join(", ").replace(/[<>&]/g,""):"Aucun exercice exclu";
-  $("exclReset").classList.toggle("hidden",!ex.length);
+function majReglages() {
+  const LIB = { kb: "Kettlebells", db: "Haltères", band: "Élastiques" };
+  const m = Object.keys(LIB)
+    .filter(k => Array.isArray(MAT[k]) && MAT[k].length)
+    .map(k => LIB[k] + " " + MAT[k].join(", ") + (k === "band" ? "" : " kg"));
+  const mr = $("matResume");
+  mr.textContent = m.length ? m.join(" · ") : "Aucun poids indiqué";
+  mr.classList.toggle("vide", !m.length);
+  const ex = [...EXCL]
+    .filter(k => EX[k])
+    .map(k => EX[k].name)
+    .sort((a, b) => a.localeCompare(b, "fr"));
+  const er = $("exclResume");
+  er.classList.toggle("vide", !ex.length);
+  er.innerHTML = ex.length
+    ? `<i>${ex.length} exclu${ex.length > 1 ? "s" : ""}</i> · ` + ex.join(", ").replace(/[<>&]/g, "")
+    : "Aucun exercice exclu";
+  $("exclReset").classList.toggle("hidden", !ex.length);
   filtrerExcl();
 }
-function sansAccent(t){return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
-function filtrerExcl(){
-  const q=sansAccent($("exclCherche").value.trim());let n=0;
-  $("excl").querySelectorAll("button").forEach(b=>{const ok=!q||sansAccent(b.textContent).includes(q);b.hidden=!ok;if(ok)n++;});
-  $("exclRien").classList.toggle("hidden",n>0);
+function sansAccent(t) {
+  return t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
-$("exclCherche").addEventListener("input",filtrerExcl);
+function filtrerExcl() {
+  const q = sansAccent($("exclCherche").value.trim());
+  let n = 0;
+  $("excl")
+    .querySelectorAll("button")
+    .forEach(b => {
+      const ok = !q || sansAccent(b.textContent).includes(q);
+      b.hidden = !ok;
+      if (ok) n++;
+    });
+  $("exclRien").classList.toggle("hidden", n > 0);
+}
+$("exclCherche").addEventListener("input", filtrerExcl);

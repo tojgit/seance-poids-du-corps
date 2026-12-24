@@ -1,7 +1,11 @@
 {
+  "id": "/index.html",
   "name": "Séances poids du corps",
   "short_name": "Séances",
+  "description": "Séances de sport à la maison, sans matériel obligatoire : une voix te guide exercice après exercice. Programmes étape par étape, étirements et Pilates, même hors connexion.",
   "lang": "fr",
+  "dir": "ltr",
+  "categories": ["fitness", "health", "sports"],
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -11,12 +15,63 @@
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "captures/1-accueil.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Choisis ton thème et ton niveau"
+    },
+    {
+      "src": "captures/2-minuteur.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Le minuteur montre et annonce chaque mouvement"
+    },
+    {
+      "src": "captures/3-programmes.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Des programmes étape par étape"
+    },
+    {
+      "src": "captures/4-programme.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "L'effort monte doucement, séance après séance"
+    },
+    {
+      "src": "captures/5-stats.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Tes statistiques et tes trophées"
     }
   ]
 }

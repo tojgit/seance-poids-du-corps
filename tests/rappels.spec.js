@@ -11,20 +11,23 @@ const enData = f => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirna
 async function preparer(page, context) {
   await context.grantPermissions(['notifications']);
   const cdp = await context.newCDPSession(page);
-  const enregistrement = new Promise(ok => cdp.on('ServiceWorker.workerRegistrationUpdated', e => {
-    if (e.registrations[0]) ok(e.registrations[0].registrationId);
-  }));
+  const enregistrement = new Promise(ok =>
+    cdp.on('ServiceWorker.workerRegistrationUpdated', e => {
+      if (e.registrations[0]) ok(e.registrations[0].registrationId);
+    }),
+  );
   await cdp.send('ServiceWorker.enable');
   await page.goto('/');
   const registrationId = await enregistrement;
-  // À la toute première visite, la page se recharge quand le service worker prend le contrôle : on attend la fin
-  await page.waitForFunction(() => navigator.serviceWorker.controller && performance.getEntriesByType('navigation')[0].type === 'reload' && document.readyState === 'complete');
+  // La première visite ne recharge plus la page : il suffit que le service worker ait pris le contrôle
+  await page.waitForFunction(() => navigator.serviceWorker.controller && document.readyState === 'complete');
 
-  const envoyer = () => cdp.send('ServiceWorker.deliverPushMessage', {
-    origin: 'http://127.0.0.1:8123',
-    registrationId,
-    data: JSON.stringify({ titre: 'Petit rappel', corps: 'Tu avais prévu une séance.' }),
-  });
+  const envoyer = () =>
+    cdp.send('ServiceWorker.deliverPushMessage', {
+      origin: 'http://127.0.0.1:8123',
+      registrationId,
+      data: JSON.stringify({ titre: 'Petit rappel', corps: 'Tu avais prévu une séance.' }),
+    });
   // Envoie le rappel et rend ce qui est affiché. Chrome oublie une notification si on demande la liste pendant
   // qu'elle s'affiche : on lit donc une seule fois, un peu après l'envoi, et on renvoie le rappel si besoin.
   return async () => {
@@ -33,10 +36,11 @@ async function preparer(page, context) {
     return lireNotif(page);
   };
 }
-const lireNotif = page => page.evaluate(async () => {
-  const [n] = await (await navigator.serviceWorker.ready).getNotifications();
-  return n ? { titre: n.title, corps: n.body, icone: n.icon, badge: n.badge, url: n.data.url } : null;
-});
+const lireNotif = page =>
+  page.evaluate(async () => {
+    const [n] = await (await navigator.serviceWorker.ready).getNotifications();
+    return n ? { titre: n.title, corps: n.body, icone: n.icon, badge: n.badge, url: n.data.url } : null;
+  });
 
 test('un rappel reçu sans réseau porte le logo et la petite icône de l’appli', async ({ page, context }) => {
   const envoyer = await preparer(page, context);
@@ -54,28 +58,44 @@ test('programme en cours : le rappel dit à quelle étape on en est, puis redevi
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   const envoyer = await preparer(page, context);
   let n;
-  await page.evaluate(() => { PROG = { ...PROG, id: 'ventre', fait: Array(4).fill(new Date().toISOString()) }; progSauver(); return progNoteFile; });
+  await page.evaluate(() => {
+    PROG = { ...PROG, id: 'ventre', fait: Array(4).fill(new Date().toISOString()) };
+    progSauver();
+    return progNoteFile;
+  });
   await context.setOffline(true);
   await expect.poll(async () => (n = await envoyer())?.titre, { timeout: 10000 }).toBe('Ventre solide : étape 5 sur 12');
   expect(n.corps).toMatch(/Pilates, \d+ min\. (Déjà 4 séances faites|Encore 8 séances)\./);
   expect(n.url).toBe('./?programme');
   // Une étape de plus : le texte suit
-  await page.evaluate(() => { progLancerEtape(); finish(); return progNoteFile; });
+  await page.evaluate(() => {
+    progLancerEtape();
+    finish();
+    return progNoteFile;
+  });
   await expect.poll(async () => (n = await envoyer())?.titre, { timeout: 10000 }).toBe('Ventre solide : étape 6 sur 12');
   // Programme arrêté : message habituel
-  await page.evaluate(() => { PROG = { ...PROG, id: null, fait: [] }; progSauver(); return progNoteFile; });
+  await page.evaluate(() => {
+    PROG = { ...PROG, id: null, fait: [] };
+    progSauver();
+    return progNoteFile;
+  });
   await expect.poll(async () => (n = await envoyer())?.titre, { timeout: 10000 }).toBe('Petit rappel');
 });
 
 test('toucher le rappel ouvre la fiche du programme', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('pdc-welcome-reporte', String(Date.now()));
-    if (!localStorage.getItem('pdc-prog')) localStorage.setItem('pdc-prog', JSON.stringify({ id: 'haut', fait: [new Date().toISOString()], adj: 0, finis: [] }));
+    if (!localStorage.getItem('pdc-prog'))
+      localStorage.setItem('pdc-prog', JSON.stringify({ id: 'haut', fait: [new Date().toISOString()], adj: 0, finis: [] }));
   });
   await page.goto('/?programme');
   await expect(page.locator('.pNow')).toContainText('Étape 2');
   expect(new URL(page.url()).search).toBe('');
   // Pas de changement d'écran au milieu d'une séance
-  await page.evaluate(() => { progLancerEtape(); progDepuisRappel(); });
+  await page.evaluate(() => {
+    progLancerEtape();
+    progDepuisRappel();
+  });
   await expect(page.locator('#vTimer')).toBeVisible();
 });

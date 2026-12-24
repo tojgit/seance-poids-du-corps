@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { FAKE_MODULE } = require('./fake-supabase');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 
 test.beforeEach(async ({ page }) => {
   await page.route(SUPA, route => route.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
@@ -18,7 +18,7 @@ test('une erreur de lecture est journalisée et visible dans la page Compte', as
     localStorage.setItem('pdc-mat', '{pas du json');
   });
   await page.reload();
-  await page.waitForFunction(() => (JSON.parse(localStorage.getItem('pdc-log') || '[]')).length > 0);
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('pdc-log') || '[]').length > 0);
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem('pdc-log')));
   expect(log.some(e => e.w === 'stockage')).toBe(true);
   await page.evaluate(() => openPriv());
@@ -28,7 +28,10 @@ test('une erreur de lecture est journalisée et visible dans la page Compte', as
 
 test('le bouton Effacer vide le journal', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('pdc-log', JSON.stringify([{ t: new Date().toISOString(), w: 'test', m: 'x', v: '1' }])); });
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('pdc-log', JSON.stringify([{ t: new Date().toISOString(), w: 'test', m: 'x', v: '1' }]));
+  });
   await page.reload();
   await page.evaluate(() => openPriv());
   await page.evaluate(() => document.getElementById('logClear').click());
@@ -45,8 +48,7 @@ test.describe('service worker', () => {
       await navigator.serviceWorker.register('sw.js');
       await navigator.serviceWorker.ready;
     });
-    // Le rechargement automatique de la page (prise de contrôle) peut interrompre cette navigation : on attend la page contrôlée
-    await page.goto('/').catch(() => {});
+    await page.goto('/');
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
     const cacheNames = await page.evaluate(() => caches.keys());
     expect(cacheNames.some(n => /^seances-\d+\.\d+\.\d+-[0-9a-f]+$/.test(n))).toBe(true);

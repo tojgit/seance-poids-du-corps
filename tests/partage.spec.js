@@ -2,14 +2,29 @@ const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 const fs = require('fs');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const SEANCE = { id: 's1', date: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-01T10:00:00.000Z', theme: 'full', level: 'normal', dur: 1860, ex: ['Pompes', 'Squat', 'Fentes'], keys: [], effort: 4, energie: 2, gene: 3, note: 'Dos un peu raide' };
+const { SUPA } = require('./fake-supabase');
+const SEANCE = {
+  id: 's1',
+  date: '2026-12-01T10:00:00.000Z',
+  updated_at: '2026-12-01T10:00:00.000Z',
+  theme: 'full',
+  level: 'normal',
+  dur: 1860,
+  ex: ['Pompes', 'Squat', 'Fentes'],
+  keys: [],
+  effort: 4,
+  energie: 2,
+  gene: 3,
+  note: 'Dos un peu raide',
+};
 
 test.beforeEach(async ({ page }) => {
   await page.route(SUPA, route => route.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
   page.on('dialog', d => d.accept());
   // Force le repli (téléchargement) : le partage natif n'est pas disponible en test
-  await page.addInitScript(() => { navigator.canShare = () => false; });
+  await page.addInitScript(() => {
+    navigator.canShare = () => false;
+  });
 });
 
 async function ouvrir(page) {
@@ -49,7 +64,7 @@ test('la carte et le texte ne contiennent pas les indicateurs de santé ni la re
   expect(res.texte).toContain('3 exercices');
 });
 
-test('depuis l\'historique, « Partager » télécharge la carte en repli', async ({ page }) => {
+test("depuis l'historique, « Partager » télécharge la carte en repli", async ({ page }) => {
   await ouvrir(page);
   await page.evaluate(() => openHist());
   const [download] = await Promise.all([
@@ -71,12 +86,15 @@ test('depuis l\'historique, « Partager » télécharge la carte en repli', asyn
   expect(await page.evaluate(() => localStorage.getItem('pdc-carte-style'))).toBe('orange');
 });
 
-test('les 3 styles d\'image se dessinent, sans données de santé', async ({ page }) => {
+test("les 3 styles d'image se dessinent, sans données de santé", async ({ page }) => {
   await ouvrir(page);
   const res = await page.evaluate(async seance => {
     const r = resumeSeance(seance);
     const tailles = [];
-    for (const [s] of CARTE.styles) { const b = await dessinerCarte(r, s); tailles.push(b.size); }
+    for (const [s] of CARTE.styles) {
+      const b = await dessinerCarte(r, s);
+      tailles.push(b.size);
+    }
     return { tailles, styles: CARTE.styles.map(x => x[0]), numero: r.numero, serie: r.serie, top: r.zonesTop };
   }, SEANCE);
   expect(res.styles).toEqual(['affiche', 'carnet', 'orange']);
@@ -85,22 +103,31 @@ test('les 3 styles d\'image se dessinent, sans données de santé', async ({ pag
   expect(res.serie).toBe(1);
 });
 
-test('à la fin de séance, le bouton Partager n\'apparaît qu\'après un enregistrement', async ({ page }) => {
+test("à la fin de séance, le bouton Partager n'apparaît qu'après un enregistrement", async ({ page }) => {
   await ouvrir(page);
   await expect(page.locator('#partageFin')).toBeHidden();
   // Écran de fin de séance tel qu'il s'affiche à la fin d'une séance
-  await page.evaluate(() => { show('timer'); $('doneBox').classList.remove('hidden'); pendingSess = { theme: 'full', level: 'normal', dur: 1800, ex: ['Pompes'], keys: [] }; $('bilan').classList.remove('hidden'); $('bilanOk').classList.add('hidden'); });
+  await page.evaluate(() => {
+    show('timer');
+    $('doneBox').classList.remove('hidden');
+    pendingSess = { theme: 'full', level: 'normal', dur: 1800, ex: ['Pompes'], keys: [] };
+    $('bilan').classList.remove('hidden');
+    $('bilanOk').classList.add('hidden');
+  });
   await page.evaluate(() => $('bilanSave').click());
   await expect(page.locator('#partageFin')).toBeVisible();
 });
 
-test('les images et le texte reprennent l\'historique de la période choisie', async ({ page }) => {
+test("les images et le texte reprennent l'historique de la période choisie", async ({ page }) => {
   await ouvrir(page);
   const res = await page.evaluate(async seance => {
     const ancienne = { ...seance, id: 's0', date: '2025-05-01T10:00:00.000Z', dur: 3600 };
     const tout = resumeSeance(seance, [ancienne, seance], 'tout');
     const annee = resumeSeance(seance, [seance], 'annee');
-    for (const s of CARTE.styles) { await dessinerCarte(annee, s[0]); await dessinerCarte(tout, s[0]); }
+    for (const s of CARTE.styles) {
+      await dessinerCarte(annee, s[0]);
+      await dessinerCarte(tout, s[0]);
+    }
     return { tout: texteResume(tout), annee: texteResume(annee), hiTout: infosHisto(tout).titre, hiAn: infosHisto(annee).titre };
   }, SEANCE);
   expect(res.tout).toContain('2 séances depuis mai 2025, 1 h 31 au total');

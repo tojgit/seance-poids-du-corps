@@ -1,0 +1,190 @@
+/* Historique */
+
+#histList textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--txt);
+  border-radius: 10px;
+  padding: 9px;
+  font: 14px Figtree;
+  margin: 8px 0;
+}
+.hi {
+  margin-bottom: 10px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 18px 0;
+  border-top-color: var(--line);
+}
+.hi h3 {
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+.hi small {
+  color: var(--mut);
+}
+.hi p {
+  margin: 6px 0 0;
+  color: var(--mut);
+  font-size: 13px;
+}
+.hiAct {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.hi h3 {
+  font: 800 15px var(--fd);
+  letter-spacing: 0.02em;
+}
+#histStats {
+  cursor: pointer;
+  position: relative;
+  padding-right: 34px;
+}
+#histStats::after {
+  content: "›";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 900 22px var(--fd);
+  color: var(--mut);
+}
+
+/* Historique, une ligne par séance */
+.hTete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.hTete button {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 385px) {
+  .hTete .stTitre {
+    font-size: 21px;
+  }
+  .hTete button {
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 340px) {
+  .hTete .stTitre {
+    font-size: 18px;
+  }
+}
+
+.lbl.hMois {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 22px 0 10px;
+}
+.hMois span {
+  font:
+    500 13px Figtree,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hi.regCarte {
+  background: var(--card);
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  margin: 0 0 8px;
+}
+.hi.regCarte summary {
+  padding: 11px 18px 11px 12px;
+}
+.hIco {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: var(--tf, var(--seg));
+}
+.hFig {
+  width: 36px;
+  height: 36px;
+}
+.hFig line {
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.hFig .bk {
+  opacity: 0.38;
+}
+.hFig circle {
+  fill: currentColor;
+}
+.hMes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.hMes span {
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font:
+    500 12.5px Figtree,
+    sans-serif;
+  color: var(--mut);
+}
+.hMes b {
+  display: block;
+  font: 900 19px/1.1 var(--fd);
+  color: var(--txt);
+  margin-bottom: 2px;
+}
+.hMes i {
+  font:
+    600 12px Figtree,
+    sans-serif;
+  color: var(--mut);
+}
+.hi .hNote {
+  color: var(--txt);
+}
+.hi .hiAct {
+  justify-content: flex-start;
+  margin-top: 14px;
+}
+.hi .hiAct .reroll {
+  margin: 0;
+}
+.hSuppr {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--orangeT);
+  font:
+    600 13px Figtree,
+    sans-serif;
+  min-height: 40px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.hPlus {
+  display: block;
+  margin: 16px auto 0;
+}

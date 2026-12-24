@@ -1,10 +1,22 @@
 const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 const USER_A = { id: 'user-a', email: 'a@test.fr' };
 const USER_B = { id: 'user-b', email: 'b@test.fr' };
-const SEANCE_A = { id: 'a1', date: '2026-12-01T10:00:00.000Z', theme: 'full', level: 'normal', dur: 1800, ex: ['Pompes'], keys: [], effort: 3, energie: 3, gene: 1, note: '' };
+const SEANCE_A = {
+  id: 'a1',
+  date: '2026-12-01T10:00:00.000Z',
+  theme: 'full',
+  level: 'normal',
+  dur: 1800,
+  ex: ['Pompes'],
+  keys: [],
+  effort: 3,
+  energie: 3,
+  gene: 1,
+  note: '',
+};
 
 test.beforeEach(async ({ page }) => {
   await page.route(SUPA, route => route.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
@@ -14,12 +26,15 @@ test.beforeEach(async ({ page }) => {
 // Initialise la fausse base et l'état local, puis recharge la page.
 async function seed(page, { session, db = {}, local = {} }) {
   await page.goto('/');
-  await page.evaluate(({ session, db, local }) => {
-    localStorage.clear();
-    localStorage.setItem('fake-sb', JSON.stringify({ session, ...db }));
-    if (session) localStorage.setItem('pdc-acc', '1');
-    Object.entries(local).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)));
-  }, { session, db, local });
+  await page.evaluate(
+    ({ session, db, local }) => {
+      localStorage.clear();
+      localStorage.setItem('fake-sb', JSON.stringify({ session, ...db }));
+      if (session) localStorage.setItem('pdc-acc', '1');
+      Object.entries(local).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)));
+    },
+    { session, db, local },
+  );
   await page.reload();
 }
 
@@ -47,7 +62,7 @@ test('la suppression du compte efface les données en ligne et déconnecte', asy
   expect(await page.evaluate(() => localStorage.getItem('pdc-acc'))).toBeNull();
 });
 
-test('changer de compte sur le même appareil ne reprend pas les séances de l\'ancien compte', async ({ page }) => {
+test("changer de compte sur le même appareil ne reprend pas les séances de l'ancien compte", async ({ page }) => {
   await seed(page, {
     session: { user: USER_A },
     db: { seances: [{ id: SEANCE_A.id, user_id: USER_A.id, data: SEANCE_A }] },
@@ -71,11 +86,11 @@ test('changer de compte sur le même appareil ne reprend pas les séances de l\'
   expect((db.seances || []).filter(s => s.user_id === USER_A.id)).toHaveLength(1);
 });
 
-test('le bouton Compte ramène à l\'accueil depuis le minuteur', async ({ page }) => {
+test("le bouton Compte ramène à l'accueil depuis le minuteur", async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.click('#wLater');
+  await page.click('#inviteX');
   await page.click('#tPlan');
   await page.locator('#vPlan .row').first().click();
   await expect(page.locator('#vTimer')).toBeVisible();
@@ -85,7 +100,7 @@ test('le bouton Compte ramène à l\'accueil depuis le minuteur', async ({ page 
   await expect(page.locator('#acc')).toBeVisible();
 });
 
-test('Options : changer l\'apparence, ouvrir le diagnostic, revenir à la connexion', async ({ page }) => {
+test("Options : changer l'apparence, ouvrir le diagnostic, revenir à la connexion", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
   await page.click('#accBtn');

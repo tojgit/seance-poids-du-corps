@@ -12,12 +12,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
+      - name: Contrôler le code et la mise en forme
+        run: npm run lint
       - run: npx playwright install --with-deps chromium
       # Le build met à jour la version et le cache : le résultat doit être commité tel quel
       - run: npm run build
       - name: Vérifier que le build est à jour
-        run: git diff --exit-code -- index.html sw.js js/ || (echo "Lancez npm run build puis commitez le résultat." && exit 1)
+        run: git diff --exit-code -- index.html sw.js js/ css/ || (echo "Lancez npm run build puis commitez le résultat." && exit 1)
       - run: npx playwright test

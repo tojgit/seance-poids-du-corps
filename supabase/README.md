@@ -1,4 +1,16 @@
-# Supabase — rappels de séance
+# Supabase
+
+Le projet est partagé avec les autres applis du Tiroir des Habitudes ; seules les tables de Séances sont décrites ici.
+
+| Table | Contenu | Qui y accède |
+| --- | --- | --- |
+| `profiles` | Réglages, programme, trophées et objectif d'un compte (une ligne par compte) | Le compte lui-même |
+| `seances` | Historique (une ligne par séance) | Le compte lui-même |
+| `rappels` | Abonnement aux notifications, jours et heure (une ligne par appareil, sans lien avec un compte) | Les fonctions serveur seulement |
+
+- `schema-compte.sql` : tables `profiles` et `seances`, règles d'accès et suppression du compte.
+
+## Rappels de séance
 
 - `migrations/` : SQL appliqué sur le projet (table `rappels`, fonction `rappels_config`, tâche pg_cron `rappels-seances`).
 - `functions/rappels` : appelée par l'appli (enregistrer, supprimer, fait, essai). Déployée sans vérification JWT (la clé publishable n'est pas un JWT) ; elle valide elle-même les entrées.
