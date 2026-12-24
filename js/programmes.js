@@ -282,7 +282,9 @@ function openProg(vue,id){
 }
 function progRendre(garde){$("vProg").innerHTML=progVue==="trophees"?tropheesPage():progVue==="fiche"&&progDe(progVu)?progFiche(progDe(progVu)):progListe();progAnimer();if(!garde)window.scrollTo(0,0);}
 const progJour=d=>new Date(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
-const progListe=()=>`<button class="reroll" data-p="accueil">← Retour</button><h2 class="pTitre">Choisis ton programme</h2>${progCartes()}`;
+// Bouton retour en haut des pages (même dessin dans index.html)
+const btnRetour=vers=>`<button class="retour" data-p="${vers}"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Retour</button>`;
+const progListe=()=>`${btnRetour("accueil")}<h2 class="pTitre">Choisis ton programme</h2>${progCartes()}`;
 // Une affiche par programme : sa couleur (.pc-<id> dans index.html), sa figurine, et une marche par séance,
 // plus haute quand la séance dure plus longtemps. Les marches déjà faites sont pleines.
 function progCartes(){
@@ -320,7 +322,7 @@ function progRegler(d){
 }
 function progFiche(p){
   const E=progEtapes(p),P=progPlan(p),act=PROG.id===p.id,f=act?PROG.fait.length:-1,[a,b]=progBornes(p),dense=p.pal.length>5;
-  let h=`<button class="reroll" data-p="${act?"accueil":"liste"}">← Retour</button><div class="pHero">${progAnneau(p,f)}</div><h2 class="pTitre"><span>${p.nom}</span></h2>
+  let h=`${btnRetour(act?"accueil":"liste")}<div class="pHero">${progAnneau(p,f)}</div><h2 class="pTitre"><span>${p.nom}</span></h2>
     <p class="pSous">${act?(f?`${pluriel(f,"séance")} faite${f>1?"s":""}, encore ${E.length-f}.`:"C'est lancé. Ta première séance t'attend."):p.desc}</p>`;
   if(act){
     const s=progProchaine(),ecart=s.n-E[f].n;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.33.1
+
+- Le bouton « Retour » en haut des pages (Historique, Stats, Options, programmes, trophées) suit le style de l'appli : une flèche orange dans un rond, comme les icônes des cartes, et le texte en capitales.
+
 ## 1.33.0
 
 - Options : la page du thème, du compte et des données reprend le style des autres cartes, une ligne à icône par réglage, rangées en trois rubriques. « Me connecter » ramène à la connexion. Le Carnet n'est pas un réglage : il a son encart en feuille de carnet, en bas.

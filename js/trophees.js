@@ -144,7 +144,7 @@ function tropheesLien(){
 }
 function tropheesPage(){
   tropheesMaj();const L=trophees(),t=tropheeProchain();
-  return `<button class="reroll" data-p="stats">← Retour</button><h2 class="pTitre">Mes trophées</h2><p class="pSous">${L.filter(x=>x.ok).length} sur ${L.length}. Un trophée gagné reste gagné.</p>`
+  return `${btnRetour("stats")}<h2 class="pTitre">Mes trophées</h2><p class="pSous">${L.filter(x=>x.ok).length} sur ${L.length}. Un trophée gagné reste gagné.</p>`
     +(t?`<div class="tUne"><div><div><p>Le plus proche</p><h3>${t.nom}</h3><p>${troReste(t)}</p>${troBarre(t)}</div><span class="tNuit">${medaille({...t,ok:true})}</span></div><button class="go" data-p="${t.p?"fiche":"accueil"}">${t.p?"Voir le programme":"Faire une séance"}</button></div>`:"")
     +TRO_FAMILLES.map((f,i)=>{const l=L.filter(x=>x.fam===i);return `<h3 class="pH3 tFam">${f}<small>${l.filter(x=>x.ok).length} sur ${l.length}</small></h3><div class="tGr tNuit">${l.map(x=>`<button data-t="${x.id}">${medaille(x)}${x.nom}${x.court===x.nom?"":`<small>${x.court}</small>`}</button>`).join("")}</div>`;}).join("");
 }
