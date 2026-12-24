@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 const sansInvitation = page => page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
 
 test('animation de lancement : une fois par ouverture, puis elle disparaît', async ({ page }) => {
@@ -87,8 +87,6 @@ test('compte relié mais sans réseau : pas d\'invitation, et tout repart au ret
   await page.locator('#accBtn').click();
   await expect(page.locator('#acc')).toContainText('Ton compte ne répond pas');
   reseau = true;
-  await page.evaluate(() => { getSB = async () => { const m = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm?r'); return sb = sb || m.createClient(); }; });
-  await page.route(SUPA + '?r', r => r.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(page.locator('#acc')).toContainText('a@b.fr');
   await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('fake-sb')).seances || []).length)).toBe(1);
@@ -105,4 +103,51 @@ test('historique long : par mois, affiché par morceaux', async ({ page }) => {
   await expect(page.locator('#histList .hi')).toHaveCount(80);
   await page.locator('#histList summary').first().click();
   await expect(page.locator('#histList .hi').first()).toContainText('Refaire');
+});
+
+test('compte : une ligne discrète avant la première séance, la fenêtre après', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#invite')).toBeVisible();
+  await expect(page.locator('#welcome')).toBeHidden();
+  await page.locator('#inviteX').click();
+  await page.reload();
+  await page.waitForFunction(() => authPret);
+  await expect(page.locator('#invite')).toBeHidden();
+  await page.evaluate(() => {
+    launch(); show('timer'); pause(); finished = true;
+    pendingSess = { theme: 'haut', level: 'normal', dur: 600, ex: ['Pompes'], keys: ['pompes'] };
+    document.getElementById('bilanSave').click();
+  });
+  await expect(page.locator('#welcome')).toBeHidden();
+  await page.evaluate(() => show('choose'));
+  await expect(page.locator('#welcome')).toBeVisible();
+  await expect(page.locator('#wTitre')).toContainText('Première séance');
+});
+
+test('nom d\'élastique : affiché comme du texte, jamais comme du code', async ({ page }) => {
+  await sansInvitation(page);
+  await page.addInitScript(() => localStorage.setItem('pdc-mat', JSON.stringify({ band: ['<img src=x onerror="window.pirate=1">'] })));
+  await page.goto('/');
+  await page.evaluate(() => { pending = { ...pending, circuit: ['pullApart', 'curlElastique'] }; choose(); plan(pending); });
+  await expect(page.locator('#sumEx')).toContainText('<img');
+  expect(await page.locator('#sumEx img, #vPlan img').count()).toBe(0);
+  expect(await page.evaluate(() => window.pirate)).toBeUndefined();
+});
+
+test('rien n\'est chargé en dehors de l\'appli', async ({ page }) => {
+  const dehors = [];
+  page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1') && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) dehors.push(r.url()); });
+  await page.goto('/');
+  const ok = await page.evaluate(async () => { await document.fonts.ready; await getSB(); return document.fonts.check('900 20px Archivo') && document.fonts.check('600 14px Figtree'); });
+  expect(ok).toBe(true);
+  expect(dehors).toEqual([]);
+});
+
+test('conseil de prudence : en séance libre et dans un programme', async ({ page }) => {
+  await sansInvitation(page);
+  await page.goto('/');
+  await page.evaluate(() => { ETAPE2 = true; choose(); });
+  await expect(page.locator('#prudence')).toContainText('avis d\'un médecin');
+  await page.evaluate(() => openProg('fiche', 'reprise'));
+  await expect(page.locator('#vProg .prudence')).toContainText('avis d\'un médecin');
 });

@@ -25,8 +25,11 @@ write('js/journal.js', journal.replace(/const APP_VERSION="[^"]*";/, `const APP_
 write('index.html', read('index.html').replace(/(<script src="js\/[\w-]+\.js)(\?v=[^"]*)?"/g, `$1?v=${version}"`));
 
 const jsFiles = fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js')).sort();
-const hasher = crypto.createHash('sha256').update(read('index.html'));
+const hasher = crypto.createHash('sha256').update(read('index.html')).update(read('manifest.webmanifest'));
 jsFiles.forEach(f => hasher.update(read('js/' + f)));
+// Fichiers qui changent rarement : polices et outil de connexion, hébergés avec l'appli
+const fixes = ['fonts/archivo-latin.woff2', 'fonts/figtree-latin.woff2', 'vendor/supabase.js'];
+fixes.forEach(f => hasher.update(fs.readFileSync(path.join(root, f))));
 const hash = hasher.digest('hex').slice(0, 10);
 const cache = `seances-${version}-${hash}`;
 
@@ -40,7 +43,7 @@ const lister = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).
 lister('sounds');
 if (!/const SONS="[^"]*";/.test(sw)) throw new Error('const SONS absente de sw.js');
 sw = sw.replace(/const SONS="[^"]*";/, `const SONS="sons-${sons.digest('hex').slice(0, 10)}";`);
-const assets = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png', ...jsFiles.map(f => 'js/' + f)];
+const assets = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png', ...fixes, ...jsFiles.map(f => 'js/' + f)];
 if (!/const ASSETS=\[[^\]]*\];/.test(sw)) throw new Error('const ASSETS absente de sw.js');
 sw = sw.replace(/const ASSETS=\[[^\]]*\];/, `const ASSETS=${JSON.stringify(assets)};`);
 write('sw.js', sw);

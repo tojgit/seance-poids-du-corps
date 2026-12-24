@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 const JOUR = 86400000;
 // n séances, la dernière il y a « il » jours, espacées de « pas » jours
 const seances = (n, { il = 0, pas = 0, theme = 'full' } = {}) => Array.from({ length: n }, (_, i) => {

@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm', r => r.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
+  await page.route('**/vendor/supabase.js*', r => r.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
 });

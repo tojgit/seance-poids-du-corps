@@ -1,9 +1,13 @@
 // Compte, synchronisation et données — découpé depuis index.html (ordre de chargement : voir index.html)
 const SB_URL="https://hixtbrwowdwakgfgfudy.supabase.co";
 const SB_KEY="sb_publishable_KYvGRMUD-PLFOS8tV37jYw_qSRP4pxc";
-let sb=null,sbUser=null,syncT=null,applying=false,syncing=false;
+let sbRate=0,sb=null,sbUser=null,syncT=null,applying=false,syncing=false;
 async function getSB(){
-  if(!sb){const m=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");sb=m.createClient(SB_URL,SB_KEY);}
+  if(!sb){
+    // Hébergé avec l'appli (vendor/). Le navigateur garde en mémoire un chargement raté : on change d'adresse pour réessayer
+    const url=new URL("vendor/supabase.js"+(sbRate?"?essai="+sbRate:""),document.baseURI).href;
+    try{const m=await import(url);sb=sb||m.createClient(SB_URL,SB_KEY);}catch(e){sbRate++;throw e;}
+  }
   return sb;
 }
 function snapshot(){return {mat:MAT,excl:[...EXCL],eq,theme,level,prog:PROG,tro:TRO,but:objectif(),ts:{...TS}};}
@@ -72,14 +76,35 @@ function showToast(msg,duree=2600){
   const t=$("toast");t.textContent=msg;t.classList.remove("hidden","fade");
   toastT=[setTimeout(()=>t.classList.add("fade"),duree),setTimeout(()=>t.classList.add("hidden"),duree+500)];
 }
-// Invitation à se connecter : « Plus tard », la croix ou un appui à côté la masquent pendant 7 jours,
+// Invitation à créer un compte, en deux temps :
+// - avant la première séance, une simple ligne en bas de l'accueil, qui ne cache rien et ne revient pas une fois fermée ;
+// - une fois la première séance enregistrée, la fenêtre, au retour à l'accueil ou à l'ouverture suivante.
+// « Plus tard », la croix ou un appui à côté la masquent pendant 7 jours,
 // comme dans les autres applis du Tiroir des Habitudes (Fléchettes, Score de jeux).
 const WELCOME_DELAI_JOURS=7;
 function welcomeReportee(){
   try{const t=+localStorage.getItem("pdc-welcome-reporte");return !!t&&Date.now()-t<WELCOME_DELAI_JOURS*864e5;}
   catch(e){return false;}
 }
-function showWelcome(){if(sbUser||compteInjoignable||welcomeReportee()||(typeof DEMANDE_INSTALL!=="undefined"&&DEMANDE_INSTALL))return;$("welcome").classList.remove("hidden");}
+const seanceEnregistree=()=>histLocal().length>0;
+let authPret=false;
+function inviteFermee(){try{return !!localStorage.getItem("pdc-invite")}catch(e){return true}}
+function showWelcome(){
+  if(sbUser||compteInjoignable||welcomeReportee()||(typeof DEMANDE_INSTALL!=="undefined"&&DEMANDE_INSTALL))return;
+  $("wTitre").textContent=histLocal().length===1?"Première séance faite. Garde-la !":"Garde tout sur tous tes appareils";
+  $("invite").classList.add("hidden");$("welcome").classList.remove("hidden");
+}
+function proposerCompte(){
+  const accueil=document.documentElement.dataset.vue==="choose"||!document.documentElement.dataset.vue;
+  const possible=accueil&&!ETAPE2&&authPret&&!authBusy&&!sbUser&&!compteInjoignable&&!welcomeReportee();
+  $("invite").classList.toggle("hidden",!(possible&&!seanceEnregistree()&&!inviteFermee()));
+  if(possible&&seanceEnregistree())showWelcome();
+}
+// Laisse finir l'animation de lancement
+function compteVerifie(){setTimeout(()=>{authPret=true;proposerCompte();},document.documentElement.classList.contains("intro")?1900:600);}
+function fermerInvite(){try{localStorage.setItem("pdc-invite","1")}catch(e){}$("invite").classList.add("hidden");}
+$("inviteX").onclick=fermerInvite;
+$("inviteGo").onclick=()=>{fermerInvite();voletCompte(true);};
 function hideWelcome(){$("welcome").classList.add("hidden");}
 function laterWelcome(){try{localStorage.setItem("pdc-welcome-reporte",String(Date.now()));}catch(e){}hideWelcome();}
 $("wClose").onclick=laterWelcome;
@@ -101,7 +126,9 @@ let authEcoute=false;
 async function initAuth(){
   const url=new URL(location.href);
   const fromLink=url.searchParams.has("token_hash")||/access_token=|type=magiclink/.test(location.hash+location.search);
-  if(!localStorage.getItem("pdc-acc")&&!fromLink){setTimeout(showWelcome,600);return;}
+  if(!localStorage.getItem("pdc-acc")&&!fromLink){compteVerifie();return;}
+  // Sans réseau, inutile de faire attendre : le compte sera retrouvé à l'événement « online »
+  if(!navigator.onLine&&!fromLink&&compteRelie()){compteInjoignable=true;choose();return;}
   authBusy=true;compteInjoignable=false;choose();
   let echec=false;
   try{
@@ -121,7 +148,7 @@ async function initAuth(){
     compteInjoignable=!sbUser&&compteRelie()&&(echec||!navigator.onLine);
     authBusy=false;choose();
     if(sbUser)showToast("✓ Connecté en tant que "+sbUser.email);
-    else setTimeout(showWelcome,600);
+    else compteVerifie();
   }
 }
 function accBlock(){

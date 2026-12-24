@@ -69,8 +69,8 @@ function etirLancer(prog){
   ensureAudio();setTimeout(()=>playVoice("_etir","On passe aux étirements"),150);setTimeout(()=>annonceExercice(steps[0]),2100);start();
 }
 function etirEntete(){
-  $("hTitle").firstChild.textContent="Étirements en plus";
-  const z=bonus.zones.toLowerCase();$("hSub").textContent=z.charAt(0).toUpperCase()+z.slice(1)+" · ≈ "+Math.max(1,Math.round(TOTAL/60))+" min";
+  const z=bonus.zones.toLowerCase();
+  titreSeance("Étirements en plus",z.charAt(0).toUpperCase()+z.slice(1)+" · "+enMinutes(Math.max(60,TOTAL)));
 }
 // Fin des étirements en plus : retour à l'écran de fin (bilan gardé tel quel)
 function etirFin(){

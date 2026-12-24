@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 const USER_A = { id: 'user-a', email: 'a@test.fr' };
 const USER_B = { id: 'user-b', email: 'b@test.fr' };
 const SEANCE_A = { id: 'a1', date: '2026-12-01T10:00:00.000Z', theme: 'full', level: 'normal', dur: 1800, ex: ['Pompes'], keys: [], effort: 3, energie: 3, gene: 1, note: '' };
@@ -75,7 +75,7 @@ test('le bouton Compte ramène à l\'accueil depuis le minuteur', async ({ page 
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.click('#wLater');
+  await page.click('#inviteX');
   await page.click('#tPlan');
   await page.locator('#vPlan .row').first().click();
   await expect(page.locator('#vTimer')).toBeVisible();

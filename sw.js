@@ -1,8 +1,8 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE="seances-1.36.0-8dfd3bc4f6";
+const CACHE="seances-1.37.0-9926d63655";
 // Les voix ont leur propre cache, gardé d'une version à l'autre : son nom ne change que si un son change (build.js)
 const SONS="sons-320a0d0f31";
-const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","badge-96.png","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/etirements.js","js/exercices.js","js/fin.js","js/glisser.js","js/historique.js","js/installation.js","js/journal.js","js/main.js","js/partage.js","js/pilates.js","js/programmes.js","js/rappels.js","js/retour.js","js/saison.js","js/statistiques.js","js/surprise.js","js/themes.js","js/trophees.js"];
+const ASSETS=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","badge-96.png","fonts/archivo-latin.woff2","fonts/figtree-latin.woff2","vendor/supabase.js","js/animations.js","js/app.js","js/choix.js","js/compte.js","js/etat.js","js/etirements.js","js/exercices.js","js/fin.js","js/glisser.js","js/historique.js","js/installation.js","js/journal.js","js/main.js","js/partage.js","js/pilates.js","js/programmes.js","js/rappels.js","js/retour.js","js/saison.js","js/statistiques.js","js/surprise.js","js/themes.js","js/trophees.js"];
 
 // Installation : on prépare le cache, sans prendre le contrôle tout de suite.
 // La nouvelle version attend que la page demande l'activation (bannière « Mettre à jour »).

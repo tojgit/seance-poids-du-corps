@@ -326,10 +326,10 @@ function progFiche(p){
     <p class="pSous">${act?(f?`${pluriel(f,"séance")} faite${f>1?"s":""}, encore ${E.length-f}.`:"C'est lancé. Ta première séance t'attend."):p.desc}</p>`;
   if(act){
     const s=progProchaine(),ecart=s.n-E[f].n;
-    h+=`<div class="pNow"><h3>Étape ${f+1} : ${THEMES[s.t].name}</h3><p>${s.min} min. ${progDetail(s.t,s.n)}.</p>${ecart?`<p class="pAdj">${ecart<0?"Allégée":"Renforcée"} d'après ton dernier bilan</p>`:""}<p>${progExos(s)}</p><button class="go glis" data-p="etape">Commencer</button></div>`;
+    h+=`<div class="pNow"><h3>Étape ${f+1} : ${THEMES[s.t].name}</h3><p>${s.min} min. ${progDetail(s.t,s.n)}.</p>${ecart?`<p class="pAdj">${ecart<0?"Allégée":"Renforcée"} d'après ton dernier bilan</p>`:""}<p>${progExos(s)}</p><button class="go glis" data-p="etape">Commencer</button><p class="prudence">${PRUDENCE}</p></div>`;
     if(!RAP.actif)h+=`<div class="pRap"><span><b>Un petit rappel ?</b>${p.sem.length===2?"Mardi et vendredi":"Lundi, mercredi, vendredi"} à ${rapHH(RAP.min)}</span><button data-p="rappel">Activer</button></div>`;
     h+=progObjectif(p);
-  }else h+=`<div class="pChif"><div><b>${E.length}</b><span>séances</span></div><div><b>${p.pal.length}</b><span>semaines</span></div><div><b>${a} à ${b}</b><span>minutes</span></div></div>${progObjectif(p)}`;
+  }else h+=`<div class="pChif"><div><b>${E.length}</b><span>séances</span></div><div><b>${p.pal.length}</b><span>semaines</span></div><div><b>${a} à ${b}</b><span>minutes</span></div></div>${progObjectif(p)}<p class="prudence">${PRUDENCE}</p>`;
   h+=`<h3 class="pH3">${progReglage(p).obj==="stable"?"L'effort reste le même":"L'effort monte doucement"}</h3><div class="pHaut${dense?" dense":""}" aria-hidden="true">${p.pal.map((n,s)=>`<div><span>${p.sem.map((t,j)=>{const i=s*p.sem.length+j;return `<i class="${act&&i<f?"f":act&&i===f?"c":""}" style="height:${Math.round(P[i].min/b*100)}%"></i>`;}).join("")}</span><small>${dense?"S":"Sem. "}${s+1}</small></div>`).join("")}</div><p class="pCap">Une barre par séance, plus haute quand elle dure plus longtemps.</p>${progReperes(p)}<h3 class="pH3">Les ${E.length} étapes</h3>`;
   h+=E.map((e,i)=>{
     const ok=act&&i<f,o=progOuv===i;

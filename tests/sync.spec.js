@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 const USER = { id: 'user-a', email: 'a@test.fr' };
 const SEANCE = { id: 'a1', date: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-01T10:00:00.000Z', theme: 'full', level: 'normal', dur: 1800, ex: ['Pompes'], keys: [], effort: 3, energie: 3, gene: 1, note: '' };
 

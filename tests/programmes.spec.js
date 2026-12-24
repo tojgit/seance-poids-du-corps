@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 const jours = n => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 11, 1 + i)).toISOString());
 
 test.beforeEach(async ({ page }) => {

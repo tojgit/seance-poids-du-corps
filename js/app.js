@@ -27,7 +27,7 @@ function show(v){
   if(v==="choose")choose();
   if(v==="plan"){plan(pending);selHeader();}
   if(v==="timer"){header();lancee=true;}
-  majReprendre();progAccueil();
+  majReprendre();progAccueil();proposerCompte();
   window.scrollTo(0,0);
 }
 // Historique, stats et confidentialité : une page à part entière, sans rien de l'accueil au-dessus (Compte, onglets, programme)
@@ -36,7 +36,7 @@ function pageEntiere(id,vue){
   ["tChoose","tPlan"].forEach(t=>$(t).classList.remove("on"));
   const v=$("volet"),d=v.firstElementChild;
   if(v.dataset.ouvert==="1"){[v,d].forEach(e=>e.style.transition="none");voletCompte(false);void v.offsetHeight;[v,d].forEach(e=>e.style.transition="");}
-  document.documentElement.dataset.vue=vue;
+  document.documentElement.dataset.vue=vue;proposerCompte();
   majReprendre();progAccueil();
 }
 function majReprendre(){
@@ -48,5 +48,5 @@ function majReprendre(){
 }
 $("logo").addEventListener("click",()=>{if(document.documentElement.dataset.vue!=="choose"||!$("vHist").classList.contains("hidden")||!$("vStats").classList.contains("hidden")||!$("vPriv").classList.contains("hidden"))show("choose");});
 $("tChoose").onclick=()=>show("choose");$("tTimer").onclick=()=>show("timer");
-// « Détail » suit l'onglet de l'accueil : la fiche du programme en cours, ou la séance libre
+// « Ma séance » suit l'onglet de l'accueil : la fiche du programme en cours, ou la séance libre
 $("tPlan").onclick=()=>document.documentElement.classList.contains("modeProg")&&PROG.id?openProg("fiche",PROG.id):show("plan");

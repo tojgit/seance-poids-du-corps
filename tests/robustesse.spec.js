@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { FAKE_MODULE } = require('./fake-supabase');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 
 test.beforeEach(async ({ page }) => {
   await page.route(SUPA, route => route.fulfill({ contentType: 'application/javascript', body: FAKE_MODULE }));

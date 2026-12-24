@@ -2,6 +2,8 @@
 // ================= CHOIX =================
 // Figurine de chaque tuile de thème ; sa couleur est dans index.html (.th-<thème>)
 const THEME_FIG={full:"jacks",haut:"pompes",bas:"fentes",abdos:"velo",stretch:"stIschio",pilates:"birdDog",cardio:"squatSaute"};
+// Conseil affiché avant de commencer, en séance libre et dans les programmes
+const PRUDENCE="Arrête-toi si tu as mal. En cas de blessure, de grossesse ou de problème de santé, demande d'abord l'avis d'un médecin.";
 let ETAPE2=false,ANIM_FLECHE=false;
 function montrerEtape2(anim){
   const e=$("etape2");
@@ -19,7 +21,7 @@ function choose(){
   }).join("");
   ANIM_FLECHE=false;progAnimer();
   $("astuce").classList.toggle("hidden",ETAPE2);
-  $("etape2").classList.toggle("hidden",!ETAPE2);
+  $("etape2").classList.toggle("hidden",!ETAPE2);if(ETAPE2)$("invite").classList.add("hidden");
   $("levels").innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button data-l="${k}" class="${k===level?"on":""}"><div class="fl">${[1,2,3].map(n=>`<i class="${n<=l.f?"f":""}"></i>`).join("")}</div><b>${l.name}</b><span>${l.desc}</span></button>`).join("");
   $("eqs").innerHTML=Object.entries(EQUIP).map(([k,n])=>`<button data-e="${k}" class="${eq[k]?"on":""}">${n}</button>`).join("");
   $("eqs").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.e;eq[k]=!eq[k];if(!eq[k])delete eq[k];pending=draw(theme,eq,recent);choose()});
@@ -35,6 +37,7 @@ function choose(){
     }
     theme=k;pending=draw(theme,eq,recent);if(ETAPE2)ANIM_FLECHE=true;choose();
   });
+  $("prudence").textContent=PRUDENCE;
   $("levels").querySelectorAll("button").forEach(b=>b.onclick=()=>{level=b.dataset.l;choose()});
   const L=LEVELS[level],tot=totalOf(build(pending,level)),cl=pending.circuit,fl=pending.flow;
   $("eqWrap").classList.toggle("off",fl);

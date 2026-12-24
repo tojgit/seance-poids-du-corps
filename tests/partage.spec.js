@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 const fs = require('fs');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 const SEANCE = { id: 's1', date: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-01T10:00:00.000Z', theme: 'full', level: 'normal', dur: 1860, ex: ['Pompes', 'Squat', 'Fentes'], keys: [], effort: 4, energie: 2, gene: 3, note: 'Dos un peu raide' };
 
 test.beforeEach(async ({ page }) => {

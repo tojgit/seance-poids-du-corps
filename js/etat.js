@@ -29,7 +29,8 @@ function loadOf(k,lv=level){
   const v=list[Math.min(list.length-1,Math.floor(q*list.length))];
   return e.eq==="band"?"élastique "+v:v+" kg";
 }
-const tagOf=k=>EX[k].eq?`<span class="tag">${EQSHORT[EX[k].eq]}${loadOf(k)?" · "+loadOf(k):""}</span>`:"";
+// Le nom d'un élastique est écrit par l'utilisateur : il passe toujours par esc() avant d'entrer dans la page
+const tagOf=k=>EX[k].eq?`<span class="tag">${EQSHORT[EX[k].eq]}${loadOf(k)?" · "+esc(loadOf(k)):""}</span>`:"";
 // Étirements en plus en cours (voir etirements.js), sinon null
 let bonus=null;
 let idx=0,left=steps[0].dur,running=false,timer=null,lastTick=0,actx=null,wake=null,finished=false,lastWhole=null,lancee=false;
@@ -43,17 +44,21 @@ function nextLabel(i){
   return "Fin de séance";
 }
 let curTheme=theme,curLevel=level;
+// Le titre tient toujours sur une ligne (les noms longs sont écrits plus petit) : rien ne bouge quand on change de thème
+function titreSeance(nom,sous){
+  $("hTitle").firstChild.textContent=nom;$("hTitle").classList.toggle("long",nom.length>18);
+  $("hSub").textContent=sous;
+}
+const enMinutes=s=>"≈ "+Math.round(s/60)+" min";
 function header(){
   $("souffleOpt").classList.toggle("hidden",!(THEMES[curTheme]&&THEMES[curTheme].souffle));
   if(bonus){etirEntete();return;}
   const pr=cur&&cur.prog&&progDe(cur.prog.id);
-  if(pr){$("hTitle").firstChild.textContent=pr.nom;$("hSub").textContent=`Étape ${cur.prog.i+1} sur ${progEtapes(pr).length} · ${THEMES[curTheme].name} · ≈ ${Math.round(TOTAL/60)} min`;return;}
-  $("hTitle").firstChild.textContent=THEMES[curTheme].name+" · "+LEVELS[curLevel].name;
-  $("hSub").textContent="≈ "+Math.round(TOTAL/60)+" min";
+  if(pr){titreSeance(pr.nom,`Étape ${cur.prog.i+1} sur ${progEtapes(pr).length} · ${THEMES[curTheme].name} · ${enMinutes(TOTAL)}`);return;}
+  titreSeance(THEMES[curTheme].name,`Niveau ${LEVELS[curLevel].name.toLowerCase()} · ${enMinutes(TOTAL)}`);
 }
 function selHeader(){
-  $("hTitle").firstChild.textContent=THEMES[theme].name+" · "+LEVELS[level].name;
-  $("hSub").textContent="≈ "+Math.round(totalOf(build(pending,level))/60)+" min";
+  titreSeance(THEMES[theme].name,`Niveau ${LEVELS[level].name.toLowerCase()} · ${enMinutes(totalOf(build(pending,level)))}`);
 }
 function render(){
   const s=steps[idx],e=EX[s.ex],L=regleDe(cur,curLevel);

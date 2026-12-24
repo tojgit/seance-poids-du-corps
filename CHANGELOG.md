@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.37.0
+
+- Compte : à la première ouverture, une simple ligne en bas de l'écran au lieu de la fenêtre. La fenêtre vient après la première séance enregistrée, comme la proposition d'installer l'appli.
+- En haut, « Choisir » et « Détail » deviennent « Accueil » et « Ma séance ».
+- « Ta séance » : le nom du thème tient sur une ligne, le niveau passe en dessous ; le vide sous le titre disparaît.
+- Conseil de prudence avant de commencer, en séance libre et dans les programmes.
+- Les polices et l'outil de connexion sont livrés avec l'appli : plus rien n'est chargé depuis Google ou jsDelivr. Page de confidentialité complétée (hébergement, rappels).
+- Installation : icône Android adaptable, description et captures d'écran.
+- Le nom d'un élastique est filtré avant d'être affiché.
+
 ## 1.36.0
 
 - Au lancement, le logo se dessine en grand, puis son anneau s'ouvre comme un iris et laisse apparaître l'appli (1,6 s, une fois par ouverture, jamais si le téléphone demande moins d'animations).

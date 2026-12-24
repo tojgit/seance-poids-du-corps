@@ -2,7 +2,7 @@
 // Android (Chrome) : bouton « Installer » qui ouvre l'invite du navigateur.
 // iPhone (Safari) : pas d'invite automatique, donc on explique comment faire.
 // « Plus tard » masque la proposition pendant 7 jours (comme les autres applis du Tiroir). Rien n'est affiché si l'appli est déjà installée.
-// Elle attend que l'invitation à se connecter soit fermée.
+// Elle attend la première séance enregistrée, puis que l'invitation à se connecter soit fermée.
 const INSTALL_DELAI_JOURS=7;
 let installPrompt=null;
 
@@ -35,7 +35,7 @@ function reporter(){try{localStorage.setItem("pdc-install-reporte",String(Date.n
 // force : demandé depuis la page Compte, on ignore le délai et on explique quoi faire même sans invite du navigateur
 function afficherInstall(force){
   if(estInstallee())return;
-  if(!force&&reportee())return;
+  if(!force&&(reportee()||!histLocal().length))return;
   const w=document.getElementById("welcome");
   if(!force&&w&&!w.classList.contains("hidden")){setTimeout(afficherInstall,3000);return;}
   const iphone=!installPrompt&&estIphone();

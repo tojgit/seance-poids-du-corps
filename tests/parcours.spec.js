@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { FAKE_MODULE } = require('./fake-supabase');
 
-const SUPA = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const { SUPA } = require('./fake-supabase');
 const SEANCE = { id: 'h1', date: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-01T10:00:00.000Z', theme: 'full', level: 'normal', dur: 1800, ex: ['Pompes'], keys: [], effort: 3, energie: 3, gene: 1, note: '' };
 
 test.beforeEach(async ({ page }) => {
@@ -185,7 +185,7 @@ test('1.9.0 : le logo ramène à l\'accueil, « Reprendre » remplace l\'onglet 
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.click('#wLater');
+  await page.click('#inviteX');
   await expect(page.locator('#tTimer')).toBeHidden();
   await page.click('#tPlan');
   await expect(page.locator('#tTimer')).toBeHidden();

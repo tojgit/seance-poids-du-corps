@@ -68,3 +68,6 @@ async function rpc(name){
 
 export function createClient(){ return { auth, from: name => builder(name), rpc }; }
 `;
+
+// Adresse de la vraie bibliothèque, remplacée par le faux client
+module.exports.SUPA = '**/vendor/supabase.js*';
