@@ -168,10 +168,11 @@ $("rerollBtn").onclick = () => {
   } while (pending.circuit.join() === before && n < 10);
   choose();
 };
-$("goBtn").onclick = () => {
-  launch();
-  show("timer");
-};
+$("goBtn").onclick = () =>
+  siSeanceLibre(() => {
+    launch();
+    show("timer");
+  });
 function launch() {
   try {
     const nc = JSON.stringify({ t: theme, l: level, e: eq });

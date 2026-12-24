@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.39.0
+
+- Lancer une séance alors qu'une autre est déjà en cours ouvre une fenêtre : continuer celle en cours, ou l'arrêter et démarrer la nouvelle. Vaut pour la séance libre, « Ma séance », les étapes de programme et « Refaire » dans l'historique.
+
 ## 1.38.1
 
 - Référencement : titre de page plus parlant et image de partage de l'appli (au lieu de la seule icône).

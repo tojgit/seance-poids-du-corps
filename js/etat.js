@@ -996,6 +996,49 @@ function arreterSeance() {
   document.body.appendChild(fond);
   requestAnimationFrame(() => fond.classList.add("open"));
 }
+// Toute nouvelle séance passe par ici : si une autre est déjà lancée, on demande d'abord laquelle garder
+function siSeanceLibre(demarrer) {
+  if (!lancee || finished) {
+    demarrer();
+    return;
+  }
+  const avant = running;
+  pause();
+  const min = Math.round(tempsFait() / 60),
+    nom = bonus ? "Étirements en plus" : THEMES[curTheme].name,
+    perte = bonus
+      ? pendingSess
+        ? "La séance d'avant est enregistrée dans ton historique"
+        : "La séance d'avant est déjà terminée"
+      : min
+        ? `${min > 1 ? `Les ${min} min faites ne seront pas enregistrées` : "La minute faite ne sera pas enregistrée"}`
+        : "Rien n'est enregistré pour celle en cours";
+  const fond = document.createElement("div");
+  fond.className = "sheetBg";
+  fond.innerHTML = `<div class="sheet stopSheet" role="dialog" aria-label="Séance déjà lancée">
+    <h3>Une séance est déjà lancée</h3><p>${nom}, étape ${idx + 1}/${steps.length}.</p>
+    <div class="stopCh">
+      <button data-s="reprendre">Continuer la séance en cours<small>Tu la reprends là où tu en étais</small></button>
+      <button data-s="jeter">L'arrêter et démarrer la nouvelle<small>${perte}</small></button>
+    </div></div>`;
+  fond.onclick = ev => {
+    const b = ev.target.closest("[data-s]");
+    if (ev.target !== fond && !b) return;
+    fond.onclick = null;
+    fond.classList.remove("open");
+    setTimeout(() => fond.remove(), 250);
+    if (b && b.dataset.s === "jeter") {
+      // Étirements en plus : la séance terminée juste avant attend encore son bilan, on ne la perd pas
+      if (bonus && pendingSess) $("bilanSave").click();
+      demarrer();
+      return;
+    }
+    if (b) show("timer");
+    if (avant) start();
+  };
+  document.body.appendChild(fond);
+  requestAnimationFrame(() => fond.classList.add("open"));
+}
 function terminerTot(fait) {
   const vus = new Set(
     steps

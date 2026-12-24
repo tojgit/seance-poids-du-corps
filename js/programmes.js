@@ -317,8 +317,10 @@ function progBornes(p) {
 function progLancerEtape() {
   const s = progProchaine();
   if (!s) return;
-  lancerSeance(s.d, s.t, s.niv);
-  show("timer");
+  siSeanceLibre(() => {
+    lancerSeance(s.d, s.t, s.niv);
+    show("timer");
+  });
 }
 // Fin de séance : l'étape est validée si la séance est allée au bout, ou au moins aux trois quarts
 let progFin = null;
