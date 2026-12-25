@@ -78,3 +78,19 @@ html.intro #intro {
     --iris: calc(42.6px * var(--grand, 14));
   }
 }
+
+/* Lancement d'une séance : le rond qui remplit l'écran puis se réduit (js/rond.js) */
+#rond {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  overflow: hidden;
+  touch-action: none;
+}
+#rond i {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--orange);
+  transform: scale(0);
+  will-change: transform;
+}

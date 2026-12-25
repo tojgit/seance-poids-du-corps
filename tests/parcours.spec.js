@@ -45,6 +45,7 @@ test('minuteur : le décompte avance quand on lance la lecture', async ({ page }
   await page.reload();
   await closeWelcome(page);
   await page.evaluate(() => document.getElementById('goBtn').click());
+  await expect(page.locator('#vTimer')).toBeVisible();
   const before = await page.locator('#totalLeft').textContent();
   await page.evaluate(() => document.getElementById('play').click());
   await page.waitForTimeout(2200);

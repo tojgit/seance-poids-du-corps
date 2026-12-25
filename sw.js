@@ -1,5 +1,5 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE = "seances-1.39.0-4f5ae33ba2";
+const CACHE = "seances-1.40.0-8bb2b6132b";
 // Les voix ont leur propre cache, gardé d'une version à l'autre : son nom ne change que si un son change (build.js)
 const SONS = "sons-320a0d0f31";
 const ASSETS = [
@@ -41,6 +41,7 @@ const ASSETS = [
   "js/programmes.js",
   "js/rappels.js",
   "js/retour.js",
+  "js/rond.js",
   "js/saison.js",
   "js/statistiques.js",
   "js/surprise.js",
