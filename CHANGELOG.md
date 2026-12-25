@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.40.0
+
+- Au lancement d'une séance, un rond part du bouton, remplit l'écran, puis se réduit au même endroit et laisse voir la séance (1,1 s, jamais si le téléphone demande moins d'animations). Vaut pour la séance libre, « Ma séance », les étapes de programme et « Refaire ».
+- Minuteur : le bouton « Arrêter la séance » est plus grand et plus visible, avec une pastille orange et un carré « stop ».
+
 ## 1.39.0
 
 - Lancer une séance alors qu'une autre est déjà en cours ouvre une fenêtre : continuer celle en cours, ou l'arrêter et démarrer la nouvelle. Vaut pour la séance libre, « Ma séance », les étapes de programme et « Refaire » dans l'historique.

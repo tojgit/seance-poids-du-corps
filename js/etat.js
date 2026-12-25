@@ -999,7 +999,7 @@ function arreterSeance() {
 // Toute nouvelle séance passe par ici : si une autre est déjà lancée, on demande d'abord laquelle garder
 function siSeanceLibre(demarrer) {
   if (!lancee || finished) {
-    demarrer();
+    rondLancement(demarrer);
     return;
   }
   const avant = running;
@@ -1030,7 +1030,7 @@ function siSeanceLibre(demarrer) {
     if (b && b.dataset.s === "jeter") {
       // Étirements en plus : la séance terminée juste avant attend encore son bilan, on ne la perd pas
       if (bonus && pendingSess) $("bilanSave").click();
-      demarrer();
+      rondLancement(demarrer);
       return;
     }
     if (b) show("timer");

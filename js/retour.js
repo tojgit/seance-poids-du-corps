@@ -71,6 +71,8 @@
     bientot();
   });
   document.addEventListener("click", bientot);
+  // Séance ouverte après l'animation du rond (js/rond.js)
+  document.addEventListener("ecran", bientot);
   // Fenêtres ouvertes après un calcul (images de partage)
   new MutationObserver(bientot).observe(document.body, { childList: true });
   if (pose) accorder();
