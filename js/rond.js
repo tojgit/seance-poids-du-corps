@@ -1,8 +1,9 @@
 // 1.40.0 : lancement d'une séance. Un rond part du bouton touché, remplit l'écran, puis se réduit au même endroit
 // et laisse voir la séance. Toute séance démarrée par siSeanceLibre() (js/etat.js) passe par ici.
 const ROND = { grandit: 460, plein: 90, reduit: 560 };
-let rondEnCours = false,
-  rondDepuis = null;
+// Point de départ de chaque clic
+const rondDepuis = new WeakMap();
+let rondEnCours = false;
 // Sans geste (séance ouverte par le code), pas de rond.
 // D'où part le rond : la pastille d'un bouton à glisser, sinon l'endroit touché, sinon le milieu du bouton (clavier)
 document.addEventListener(
@@ -11,22 +12,24 @@ document.addEventListener(
     const b = e.target.closest && e.target.closest("button, .row, [data-s]");
     if (!b) return;
     const r = b.getBoundingClientRect();
-    if (b.classList.contains("glis")) rondDepuis = [r.left + 32 + (parseFloat(b.style.getPropertyValue("--g")) || 0), r.top + r.height / 2];
-    else rondDepuis = e.clientX || e.clientY ? [e.clientX, e.clientY] : [r.left + r.width / 2, r.top + r.height / 2];
-    setTimeout(() => (rondDepuis = null));
+    let point = e.clientX || e.clientY ? [e.clientX, e.clientY] : [r.left + r.width / 2, r.top + r.height / 2];
+    if (b.classList.contains("glis")) point = [r.left + 32 + (parseFloat(b.style.getPropertyValue("--g")) || 0), r.top + r.height / 2];
+    rondDepuis.set(e, point);
   },
   true,
 );
 function rondLancement(demarrer) {
   if (rondEnCours) return;
-  if (!rondDepuis || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // window.event : le clic en cours de traitement, rien en dehors d'un geste
+  const point = rondDepuis.get(window.event);
+  if (!point || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     demarrer();
     return;
   }
   rondEnCours = true;
   // Le son doit être débloqué pendant le geste, pas après l'animation
   ensureAudio();
-  const [x, y] = rondDepuis,
+  const [x, y] = point,
     rayon = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 4,
     fond = document.createElement("div"),
     rond = document.createElement("i");

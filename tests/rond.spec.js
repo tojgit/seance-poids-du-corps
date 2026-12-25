@@ -46,3 +46,31 @@ test("lancer une séance : pas de rond si le téléphone demande moins d'animati
   await expect(page.locator('#vTimer')).toBeVisible({ timeout: 300 });
   await expect(page.locator('#rond')).toHaveCount(0);
 });
+
+test('séance ouverte par le code juste après un toucher : pas de rond, elle démarre tout de suite', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    document.getElementById('logo').click();
+    let ouverte = false;
+    siSeanceLibre(() => (ouverte = true));
+    return { ouverte, rond: !!document.getElementById('rond') };
+  });
+  expect(r).toEqual({ ouverte: true, rond: false });
+});
+
+test('arrêter des étirements en plus pour une nouvelle séance : le rond se joue aussi', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    launch();
+    show('timer');
+    finish();
+    etirChoix = new Set(['Dos']);
+    etirLancer(['stDos', 'stPec']);
+    show('choose');
+  });
+  await lancer(page);
+  await page.locator('.sheetBg.open .stopSheet [data-s="jeter"]').click();
+  await expect(page.locator('#rond')).toHaveCount(1);
+  await expect(page.locator('#vTimer')).toBeVisible();
+  await expect(page.locator('#rond')).toHaveCount(0);
+});
