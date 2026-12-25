@@ -351,10 +351,13 @@ test('1.12.0 : arrêter la séance en cours (enregistrer ce qui est fait, ou aba
 test('1.12.1 : la séance en cours survit à un rechargement de page', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
+  // js/retour.js recale l'historique du navigateur juste après un toucher : recharger pendant ce temps annule l'un des deux
+  const historique = niveau => page.waitForFunction(n => ((history.state && history.state.niveau) || 0) === n, niveau);
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(8).click();
   const avant = await page.evaluate(() => ({ idx, circuit: cur.circuit.join(), theme: curTheme, level: curLevel }));
   await page.evaluate(() => pause());
+  await historique(1);
   await page.reload();
   await expect(page.locator('#vTimer')).toBeVisible();
   const apres = await page.evaluate(() => ({ idx, circuit: cur.circuit.join(), theme: curTheme, level: curLevel, running }));
@@ -364,11 +367,14 @@ test('1.12.1 : la séance en cours survit à un rechargement de page', async ({ 
   expect(apres.running).toBe(false);
   // Le bouton Reprendre est là sur l'accueil
   await page.click('#logo');
+  await historique(0);
   await expect(page.locator('#tTimer')).toBeVisible();
   // Arrêter sans enregistrer : plus rien au rechargement
   await page.click('#tTimer');
+  await historique(1);
   await page.click('#stopBtn');
   await page.locator('.sheetBg.open .stopSheet [data-s="jeter"]').click();
+  await historique(0);
   await page.reload();
   await expect(page.locator('#vChoose')).toBeVisible();
   await expect(page.locator('#tTimer')).toBeHidden();
