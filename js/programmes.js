@@ -478,7 +478,8 @@ function progAccueil() {
   $("modeBar")
     .querySelectorAll("button")
     .forEach(b => b.setAttribute("aria-pressed", (b.dataset.m === "prog") === prog));
-  $("tPlan").disabled = prog && !PROG.id;
+  // « Ma séance » n'a rien à montrer sans programme en cours ou sans thème choisi
+  $("tPlan").disabled = prog ? !PROG.id : !CHOISI && vue !== "timer" && vue !== "plan";
   if (!prog) return;
   const s = progProchaine();
   el.innerHTML = s

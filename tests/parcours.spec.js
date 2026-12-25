@@ -219,6 +219,7 @@ test("1.9.0 : le logo ramène à l'accueil, « Reprendre » remplace l'onglet Mi
   await page.reload();
   await page.click('#inviteX');
   await expect(page.locator('#tTimer')).toBeHidden();
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await expect(page.locator('#tTimer')).toBeHidden();
   await page.locator('#vPlan .row').first().click();
@@ -320,6 +321,7 @@ test('1.10.0 : statistiques en volets (chiffres clés, régularité, semaines, z
 test('1.12.0 : arrêter la séance en cours (enregistrer ce qui est fait, ou abandonner)', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
   await expect(page.locator('#stopBtn')).toBeVisible();
@@ -334,6 +336,7 @@ test('1.12.0 : arrêter la séance en cours (enregistrer ce qui est fait, ou aba
   await expect(page.locator('#tTimer')).toBeHidden();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pdc-hist') || '[]').length)).toBe(0);
   // Enregistrer : le bilan s'ouvre avec la durée réellement faite
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
   await page.click('#stopBtn');
@@ -353,6 +356,7 @@ test('1.12.1 : la séance en cours survit à un rechargement de page', async ({ 
   await page.goto('/');
   // js/retour.js recale l'historique du navigateur juste après un toucher : recharger pendant ce temps annule l'un des deux
   const historique = niveau => page.waitForFunction(n => ((history.state && history.state.niveau) || 0) === n, niveau);
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(8).click();
   const avant = await page.evaluate(() => ({ idx, circuit: cur.circuit.join(), theme: curTheme, level: curLevel }));
@@ -383,6 +387,7 @@ test('1.12.1 : la séance en cours survit à un rechargement de page', async ({ 
 test('1.16.0 : changement de côté annoncé avec 3 s de temps mort, et annonce des étirements', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
   await expect(page.locator('#vTimer')).toBeVisible();
@@ -436,6 +441,7 @@ test('1.16.0 : changement de côté annoncé avec 3 s de temps mort, et annonce 
 test('1.16.0 : étirements en plus en fin de séance, sans refaire ceux de la séance', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
   await page.evaluate(() => {
@@ -483,6 +489,7 @@ test('1.16.0 : étirements en plus en fin de séance, sans refaire ceux de la s�
 test('1.16.1 : un exercice à deux côtés est annoncé « avec changement de côté » avant de démarrer', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
   const dits = await page.evaluate(async () => {
@@ -509,6 +516,7 @@ test('1.16.1 : un exercice à deux côtés est annoncé « avec changement de c�
 test('1.17.0 : écran de fin à part entière et curseurs du bilan', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
   await page.goto('/');
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
   await page.evaluate(() => {

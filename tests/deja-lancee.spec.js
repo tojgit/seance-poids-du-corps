@@ -31,6 +31,7 @@ async function choisirCardio(page) {
 
 test('séance libre : aucune question quand rien n’est lancé', async ({ page }) => {
   await page.locator('[data-t="full"]').click();
+  await page.locator('[data-t="full"]').click();
   await page.locator('#goBtn').click();
   await expect(page.locator('#vTimer')).toBeVisible();
   await expect(page.locator('.stopSheet')).toHaveCount(0);
@@ -48,6 +49,7 @@ test('séance libre : continuer celle en cours, ou l’arrêter et démarrer la 
   expect(await etat(page)).toEqual({ ...avant, running: true });
   // À côté de la fenêtre : elle se ferme, on reste à l'accueil et rien ne change
   await page.click('#logo');
+  await choisirCardio(page);
   await page.locator('#goBtn').click();
   await fenetre(page).waitFor();
   await page.mouse.click(5, 5);
@@ -63,11 +65,13 @@ test('séance libre : continuer celle en cours, ou l’arrêter et démarrer la 
 
 test('« Ma séance », programme et historique posent la même question', async ({ page }) => {
   const avant = await enCours(page);
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(2).click();
   await choix(page, 'reprendre');
   expect((await etat(page)).circuit).toBe(avant.circuit);
   await page.click('#logo');
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(2).click();
   await choix(page, 'jeter');

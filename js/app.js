@@ -66,7 +66,10 @@ function show(v) {
     $("v" + n).classList.toggle("hidden", v !== n.toLowerCase());
     $("t" + n).classList.toggle("on", v === n.toLowerCase());
   });
-  if (v === "choose") choose();
+  if (v === "choose") {
+    deselectionner();
+    choose();
+  }
   if (v === "plan") {
     plan(pending);
     selHeader();

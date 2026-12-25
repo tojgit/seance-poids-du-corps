@@ -91,6 +91,7 @@ test("le bouton Compte ramène à l'accueil depuis le minuteur", async ({ page }
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.click('#inviteX');
+  await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').first().click();
   await expect(page.locator('#vTimer')).toBeVisible();
