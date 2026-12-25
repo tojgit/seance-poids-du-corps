@@ -70,6 +70,7 @@ test('accueil : programme et séance libre ne sont jamais affichés ensemble', a
   await expect(page.locator('#hTitle')).toBeVisible();
   await expect(page.locator('.pCarte')).toBeHidden();
   expect(await place()).toBe(haut);
+  await page.locator('[data-t="full"]').click();
   await page.locator('#tPlan').click();
   await expect(page.locator('#vPlan')).toBeVisible();
   // Séance libre en cours : les onglets laissent la place à « Reprendre »

@@ -110,6 +110,7 @@ body {
   align-items: center;
 }
 .wrap {
+  flex: 1 0 auto;
   width: 100%;
   max-width: 520px;
 }

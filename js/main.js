@@ -1,7 +1,7 @@
 // Démarrage et service worker — découpé depuis index.html (ordre de chargement : voir index.html)
 const seanceReprise = restaurerEnCours();
-choose();
 header();
+choose();
 plan();
 render();
 if (seanceReprise) {

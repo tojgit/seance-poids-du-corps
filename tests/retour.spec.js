@@ -50,6 +50,7 @@ test("retour : les boutons de l'appli et la touche restent d'accord", async ({ p
 
 test("retour pendant une séance : en pause, « Reprendre » attend à l'accueil", async ({ page }) => {
   await page.locator('[data-t="full"]').click();
+  await page.locator('[data-t="full"]').click();
   await page.locator('#goBtn').click();
   await niveau(page, 1);
   await page.locator('#play').click();

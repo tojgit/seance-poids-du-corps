@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.41.0
+
+- Accueil : plus aucune séance ne reste sélectionnée quand on y revient (séance arrêtée, terminée, mise en pause ou simple retour), ni à l'ouverture de l'appli. Le niveau et le matériel sont gardés.
+- Séance libre : toucher une zone vide de l'écran désélectionne le thème. « Ma séance » est grisé tant qu'aucun thème n'est choisi.
+
 ## 1.40.0
 
 - Au lancement d'une séance, un rond part du bouton, remplit l'écran, puis se réduit au même endroit et laisse voir la séance (1,1 s, jamais si le téléphone demande moins d'animations). Vaut pour la séance libre, « Ma séance », les étapes de programme et « Refaire ».
