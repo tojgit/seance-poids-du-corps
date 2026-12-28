@@ -836,6 +836,26 @@ html[data-vue="timer"] #hTitle.long .titreMark {
   }
 }
 
+/* À l'ouverture, la figurine et son rond glissent en même temps que la flèche les pousse */
+#themes button.anim .pFig,
+#themes button.anim:before {
+  animation: thPousse 0.55s var(--ease);
+}
+#themes button.anim .pFig {
+  --d: 10px;
+}
+#themes .th-stretch.anim .pFig {
+  --d: 8px;
+}
+#themes button.anim:before {
+  --d: -7px;
+}
+@keyframes thPousse {
+  from {
+    right: var(--d);
+  }
+}
+
 @keyframes thFleche {
   0% {
     transform: translateY(-14px);
