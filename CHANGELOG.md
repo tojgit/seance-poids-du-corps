@@ -5,6 +5,11 @@
 - Minuteur : le haut-parleur ouvre un réglage du son. Trois volumes pour les bips et la voix (Normal, Fort, Très fort), avec un essai à chaque choix.
 - Android : option « Baisser la musique ». La musique des autres applis baisse pendant les annonces et le décompte, puis remonte.
 
+## 1.43.0
+
+- « Reprendre ta séance » n'apparaît que si la séance a vraiment démarré (▶ touché). Ouvrir un exercice depuis « Ma séance » puis revenir en arrière ne compte plus comme une séance lancée.
+- Séance libre : chaque thème garde ses exercices quand on revient en arrière, qu'on change de thème ou qu'on ferme l'appli. Ils changent avec « Autre combinaison », ou une fois la séance faite. Matériel décoché ou exercice exclu : seuls les exercices concernés sont remplacés.
+
 ## 1.42.0
 
 - Séance libre : le thème choisi garde un rond derrière sa figurine, en orange (plus foncé en thème clair, pour que le titre reste lisible).
