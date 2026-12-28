@@ -225,6 +225,8 @@ test("1.9.0 : le logo ramène à l'accueil, « Reprendre » remplace l'onglet Mi
   await page.locator('#vPlan .row').first().click();
   await expect(page.locator('#vTimer')).toBeVisible();
   await expect(page.locator('#tTimer')).toBeHidden();
+  // Une séance se reprend une fois démarrée
+  await page.click('#play');
   await page.click('#logo');
   await expect(page.locator('#vChoose')).toBeVisible();
   await expect(page.locator('#tTimer')).toBeVisible();
@@ -359,6 +361,10 @@ test('1.12.1 : la séance en cours survit à un rechargement de page', async ({ 
   await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(8).click();
+  // L'écran change derrière le rond de lancement
+  await expect(page.locator('#vTimer')).toBeVisible();
+  await expect(page.locator('#rond')).toHaveCount(0);
+  await page.click('#play');
   const avant = await page.evaluate(() => ({ idx, circuit: cur.circuit.join(), theme: curTheme, level: curLevel }));
   await page.evaluate(() => pause());
   await historique(1);
@@ -444,6 +450,9 @@ test('1.16.0 : étirements en plus en fin de séance, sans refaire ceux de la s�
   await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
+  // L'écran change derrière le rond de lancement
+  await expect(page.locator('#vTimer')).toBeVisible();
+  await expect(page.locator('#rond')).toHaveCount(0);
   await page.evaluate(() => {
     pause();
     idx = steps.length - 1;
@@ -519,6 +528,9 @@ test('1.17.0 : écran de fin à part entière et curseurs du bilan', async ({ pa
   await page.locator('[data-t="full"]').click();
   await page.click('#tPlan');
   await page.locator('#vPlan .row').nth(6).click();
+  // L'écran change derrière le rond de lancement
+  await expect(page.locator('#vTimer')).toBeVisible();
+  await expect(page.locator('#rond')).toHaveCount(0);
   await page.evaluate(() => {
     pause();
     playVoice = () => {};

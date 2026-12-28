@@ -56,6 +56,7 @@ function plan(src = cur) {
     );
 }
 function show(v) {
+  if (v !== "timer") oublierNonDemarree();
   document.documentElement.dataset.vue = v;
   closeSheet();
   $("vHist").classList.add("hidden");
@@ -85,6 +86,7 @@ function show(v) {
 }
 // Historique, stats et confidentialité : une page à part entière, sans rien de l'accueil au-dessus (Compte, onglets, programme)
 function pageEntiere(id, vue) {
+  oublierNonDemarree();
   ["vChoose", "vTimer", "vPlan", "vHist", "vStats", "vPriv", "vProg"].forEach(v => $(v).classList.toggle("hidden", v !== id));
   ["tChoose", "tPlan"].forEach(t => $(t).classList.remove("on"));
   const v = $("volet"),

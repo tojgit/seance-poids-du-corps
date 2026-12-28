@@ -84,7 +84,7 @@ function choose() {
           const k = b.dataset.e;
           eq[k] = !eq[k];
           if (!eq[k]) delete eq[k];
-          pending = draw(theme, eq, recent);
+          pending = tirageDe(theme);
           choose();
         }),
     );
@@ -125,7 +125,7 @@ function choose() {
           CHOISI = true;
           if (k !== theme) {
             theme = k;
-            pending = draw(theme, eq, recent);
+            pending = tirageDe(theme);
           }
           if (ETAPE2) ANIM_FLECHE = true;
           choose();
@@ -164,7 +164,7 @@ function choose() {
           const k = b.dataset.x;
           EXCL.has(k) ? EXCL.delete(k) : EXCL.add(k);
           saveEx();
-          pending = draw(theme, eq, recent);
+          pending = tirageDe(theme);
           choose();
         }),
     );
@@ -173,7 +173,7 @@ function choose() {
   $("exclReset").onclick = () => {
     EXCL.clear();
     saveEx();
-    pending = draw(theme, eq, recent);
+    pending = tirageDe(theme);
     choose();
   };
   if (pending.warn)
@@ -189,6 +189,7 @@ $("rerollBtn").onclick = () => {
     pending = draw(theme, eq, new Set([...recent, ...pending.circuit]));
     n++;
   } while (pending.circuit.join() === before && n < 10);
+  garderTirage(theme, pending);
   choose();
 };
 $("goBtn").onclick = () =>
@@ -196,7 +197,7 @@ $("goBtn").onclick = () =>
     launch();
     show("timer");
   });
-function launch() {
+function launch(d = pending) {
   try {
     const nc = JSON.stringify({ t: theme, l: level, e: eq });
     if (nc !== localStorage.getItem("pdc-choice")) {
@@ -206,14 +207,15 @@ function launch() {
   } catch (e) {
     logErr("stockage", e);
   }
-  lancerSeance(pending, theme, level);
+  lancerSeance(d, theme, level);
 }
 // Démarre une séance déjà tirée : séance libre (launch) ou étape d'un programme (programmes.js)
 function lancerSeance(d, th, lv) {
   pause();
   etirRaz();
   lancee = true;
-  cur = d;
+  demarree = false;
+  cur = { ...d };
   curTheme = th;
   curLevel = lv;
   steps = build(cur, lv);
@@ -224,7 +226,6 @@ function lancerSeance(d, th, lv) {
   } catch (e) {
     logErr("stockage", e);
   }
-  pending = draw(theme, eq, recent);
   ensureAudio();
   reset();
   header();

@@ -24,6 +24,7 @@ test('aucune séance sélectionnée à l’ouverture, ni au retour après une s�
   await page.locator('#goBtn').click();
   await expect(page.locator('#vTimer')).toBeVisible();
   await expect(page.locator('#rond')).toHaveCount(0);
+  await page.click('#play');
   // Simple retour : la séance en cours attend, mais rien n'est sélectionné
   await page.click('#logo');
   await rienDeChoisi(page);
