@@ -666,7 +666,7 @@ html[data-vue="prog"] #hTitle {
   display: none;
 }
 #themes .on .pFig {
-  color: var(--orange);
+  color: #121212;
 }
 .th-full {
   --tf: var(--c-sable);
@@ -701,8 +701,30 @@ html[data-vue="prog"] #hTitle {
   background: var(--ink);
   color: var(--onink);
 }
+/* Tuile choisie : le rond reste derrière la figurine, en orange, et la suit quand la flèche s'ouvre */
+#themes button {
+  isolation: isolate;
+}
 #themes button:before {
   content: none;
+}
+#themes button.on:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -11px;
+  right: -7px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: var(--c-choisi);
+  transition: right 0.45s var(--ease);
+}
+#themes button.ouvert:before {
+  right: calc(28% - 9px);
+}
+#themes button:last-child:nth-child(odd).ouvert:before {
+  right: calc(24% - 5px);
 }
 #themes button > b {
   margin-top: auto;
@@ -731,6 +753,9 @@ html[data-vue="prog"] #hTitle {
   right: 8px;
   width: 46px;
   height: 46px;
+}
+#themes .th-stretch.ouvert .pFig {
+  right: calc(28% + 13px);
 }
 
 @media (max-width: 385px) {

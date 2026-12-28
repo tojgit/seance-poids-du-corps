@@ -89,6 +89,7 @@
   --c-prune: #573046;
   --c-brume: #265059;
   --c-lilas: #443a66;
+  --c-choisi: #f6a04d;
 }
 * {
   box-sizing: border-box;
@@ -606,6 +607,7 @@ html[data-ui="light"] {
   --c-prune: #e0bccb;
   --c-brume: #b9dcdf;
   --c-lilas: #d0c6e8;
+  --c-choisi: #e8701a;
   --orangeT: #c23a26;
 }
 .wrap {
