@@ -88,7 +88,7 @@ function applyData(d) {
     } catch (e) {
       logErr("stockage", e);
     }
-    pending = draw(theme, eq, recent);
+    pending = tirageDe(theme);
   } finally {
     applying = false;
   }

@@ -78,6 +78,7 @@ test('« Ma séance », programme et historique posent la même question', async
   await expect(page.locator('#vTimer')).toBeVisible();
   // Ligne 3 du détail : étape 4, après la mise en place
   expect((await etat(page)).idx).toBe(3);
+  await page.click('#play');
 
   await page.evaluate(s => {
     localStorage.setItem('pdc-hist', JSON.stringify([s]));

@@ -179,8 +179,8 @@ function redoSession(e) {
   siSeanceLibre(() => {
     if (THEMES[e.theme]) theme = e.theme;
     if (LEVELS[e.level]) level = e.level;
-    pending = { ...draw(theme, eq, recent), circuit: keys, warn: false };
-    launch();
+    pending = tirageDe(theme);
+    launch({ ...draw(theme, eq, recent), circuit: keys, warn: false });
     show("timer");
   });
 }

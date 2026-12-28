@@ -77,6 +77,7 @@ test('accueil : programme et séance libre ne sont jamais affichés ensemble', a
   await page.evaluate(() => {
     launch();
     show('timer');
+    start();
     show('choose');
   });
   await expect(page.locator('#modeBar')).toBeHidden();
@@ -248,6 +249,7 @@ test('une étape en cours est reprise après une actualisation', async ({ page }
   await page.evaluate(() => {
     progLancerEtape();
     go(8);
+    start();
   });
   await page.reload();
   await expect(page.locator('#hSub')).toContainText('Étape 5 sur 16');

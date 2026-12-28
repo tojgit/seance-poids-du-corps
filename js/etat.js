@@ -179,8 +179,52 @@ const ZONE_OF = {
   stAbdos: "Mobilité & étirements",
 };
 const zoneOf = k => ZONE_OF[k] || (typeof PILATES_ZONES !== "undefined" && PILATES_ZONES[k]) || "Autre";
-let cur = draw(theme, eq, recent),
-  pending = cur;
+// Tirage de chaque thème : il reste le même tant qu'on ne touche pas « Autre combinaison » et que la séance n'est pas faite,
+// même si on change de thème ou si on ferme l'appli
+const CLE_TIRAGES = "pdc-tirages";
+let TIRAGES = {};
+try {
+  TIRAGES = JSON.parse(localStorage.getItem(CLE_TIRAGES) || "{}") || {};
+} catch (e) {
+  logErr("stockage", e);
+}
+function garderTirage(th, d) {
+  TIRAGES[th] = { circuit: d.circuit, warm: d.warm, cool: d.cool };
+  try {
+    localStorage.setItem(CLE_TIRAGES, JSON.stringify(TIRAGES));
+  } catch (e) {
+    logErr("stockage", e);
+  }
+  return d;
+}
+// Tirage gardé pour ce thème. Matériel décoché ou exercice exclu : seuls les exercices devenus impossibles sont remplacés
+function tirageDe(th) {
+  const t = TIRAGES[th];
+  if (!t || !["circuit", "warm", "cool"].every(p => Array.isArray(t[p]) && t[p].length)) return garderTirage(th, draw(th, eq, recent));
+  const possible = k => EX[k] && !EXCL.has(k) && (!EX[k].eq || eq[EX[k].eq]),
+    complet = t.circuit.length === THEMES[th].slots.length,
+    gardes = new Set(t.circuit.filter(possible));
+  const d = draw(th, eq, recent, EXCL, (creneau, i, used) => {
+    // Un créneau resté vide décale les suivants : on cherche alors l'exercice gardé qui lui convient
+    const k = complet ? t.circuit[i] : t.circuit.find(x => gardes.has(x) && !used.has(x) && creneau.includes(x));
+    return gardes.has(k) && !used.has(k) ? k : pick(creneau, new Set([...used, ...gardes]), eq, recent);
+  });
+  if (t.warm.every(possible)) d.warm = t.warm;
+  // Les étirements suivent les muscles du circuit : ils ne changent qu'avec lui
+  if (t.cool.every(possible) && d.circuit.join() === t.circuit.join()) d.cool = t.cool;
+  return garderTirage(th, d);
+}
+// Séance faite : la prochaine de ce thème aura d'autres exercices. Un programme ou un « Refaire » ne touche pas au tirage
+function renouvelerTirage() {
+  const t = TIRAGES[curTheme];
+  if (cur.prog || !t || t.circuit.join() !== cur.circuit.join()) return;
+  delete TIRAGES[curTheme];
+  const d = tirageDe(curTheme);
+  if (curTheme === theme) pending = d;
+}
+// `pending` : séance choisie à l'accueil. `cur` : séance du minuteur, toujours une copie
+let pending = tirageDe(theme),
+  cur = { ...pending };
 let steps = build(cur, level),
   TOTAL = totalOf(steps);
 const LOAD_Q = { doux: 0.25, normal: 0.4, intense: 0.9 };
@@ -207,7 +251,9 @@ let idx = 0,
   wake = null,
   finished = false,
   lastWhole = null,
-  lancee = false;
+  lancee = false,
+  // Le chrono a tourné au moins une fois : seule une séance démarrée peut être reprise
+  demarree = false;
 
 const fmt = s => {
   s = Math.max(0, Math.ceil(s));
@@ -766,7 +812,7 @@ function vib(p) {
 const CLE_EN_COURS = "pdc-en-cours";
 let dernierSave = 0;
 function sauverEnCours() {
-  if (!lancee || finished || bonus) {
+  if (!lancee || !demarree || finished || bonus) {
     effacerEnCours();
     return;
   }
@@ -784,6 +830,12 @@ function effacerEnCours() {
   try {
     localStorage.removeItem(CLE_EN_COURS);
   } catch (e) {}
+}
+// On quitte le minuteur sans avoir touché ▶ : la séance n'a pas commencé, il n'y a rien à reprendre
+function oublierNonDemarree() {
+  if (!lancee || demarree || finished || bonus) return;
+  lancee = false;
+  effacerEnCours();
 }
 function restaurerEnCours() {
   try {
@@ -809,7 +861,7 @@ function restaurerEnCours() {
     TOTAL = totalOf(steps);
     idx = Math.min(steps.length - 1, Math.max(0, d.idx | 0));
     left = +d.left > 0 ? Math.min(steps[idx].dur, +d.left) : steps[idx].dur;
-    lancee = true;
+    lancee = demarree = true;
     return true;
   } catch (e) {
     logErr("stockage", e);
@@ -901,7 +953,7 @@ function start() {
   if (finished) reset();
   ensureAudio();
   if (idx === 0 && left >= steps[0].dur - 0.5) setTimeout(() => playVoice("_go", "C'est parti"), 150);
-  running = true;
+  running = demarree = true;
   lastTick = performance.now();
   clearInterval(timer);
   timer = setInterval(loop, 100);
@@ -947,6 +999,7 @@ function finish() {
   $("doneBox").classList.remove("hidden");
   pendingSess = { theme: curTheme, level: curLevel, dur: TOTAL, ex: cur.circuit.map(k => EX[k].name), keys: cur.circuit.slice() };
   progValider(1);
+  renouvelerTirage();
   progFinRendre();
   $("doneTitre").textContent = "Séance terminée";
   $("stopBtn").classList.add("hidden");
@@ -1055,6 +1108,7 @@ function terminerTot(fait) {
   $("doneBox").classList.remove("hidden");
   $("stopBtn").classList.add("hidden");
   progValider(TOTAL ? fait / TOTAL : 0);
+  renouvelerTirage();
   progFinRendre();
   $("doneTitre").textContent = "Séance arrêtée";
   $("etirBtn").classList.add("hidden");
