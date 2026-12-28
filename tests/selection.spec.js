@@ -31,6 +31,8 @@ test('aucune séance sélectionnée à l’ouverture, ni au retour après une s�
   await page.click('#stopBtn');
   await page.locator('.stopSheet [data-s]:not([data-s="garder"]):not([data-s="continuer"])').click();
   await rienDeChoisi(page);
+  // js/retour.js remet l'historique au niveau de l'accueil 60 ms après le geste : recharger pendant ce retour l'annulerait
+  await expect.poll(() => page.evaluate(() => (history.state && history.state.niveau) || 0)).toBe(0);
   await page.reload();
   await rienDeChoisi(page);
 });
