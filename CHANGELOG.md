@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.42.0
+
+- Séance libre : le thème choisi garde un rond derrière sa figurine, en orange (plus foncé en thème clair, pour que le titre reste lisible).
+- Quand la flèche s'ouvre, la figurine et son rond glissent avec elle au lieu de sauter d'un coup.
+- Étirements & gainage doux : la figurine ne disparaît plus sous la flèche.
+
 ## 1.41.0
 
 - Accueil : plus aucune séance ne reste sélectionnée quand on y revient (séance arrêtée, terminée, mise en pause ou simple retour), ni à l'ouverture de l'appli. Le niveau et le matériel sont gardés.
