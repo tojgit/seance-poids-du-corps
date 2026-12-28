@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.44.0
+
+- Minuteur : le haut-parleur ouvre un réglage du son. Trois volumes pour les bips et la voix (Normal, Fort, Très fort), avec un essai à chaque choix.
+- Android : option « Baisser la musique ». La musique des autres applis baisse pendant les annonces et le décompte, puis remonte.
+
 ## 1.43.0
 
 - « Reprendre ta séance » n'apparaît que si la séance a vraiment démarré (▶ touché). Ouvrir un exercice depuis « Ma séance » puis revenir en arrière ne compte plus comme une séance lancée.

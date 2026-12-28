@@ -365,6 +365,7 @@ function tickUI() {
 }
 function beep(f = 880, d = 0.12, v = 0.25) {
   if (!$("optSound").checked || !actx) return;
+  baisserMusique(d + 1.2);
   try {
     const o = actx.createOscillator(),
       g = actx.createGain();
@@ -372,7 +373,7 @@ function beep(f = 880, d = 0.12, v = 0.25) {
     o.type = "sine";
     g.gain.setValueAtTime(v, actx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
-    o.connect(g).connect(actx.destination);
+    o.connect(g).connect(sortieSon());
     o.start();
     o.stop(actx.currentTime + d);
   } catch (e) {
@@ -477,10 +478,11 @@ function chargerPack(id) {
   phrasesConnues().forEach(t => chargerPhrase(id, t));
 }
 function jouerSon(b) {
+  baisserMusique(b.duration + 1);
   try {
     const src = actx.createBufferSource();
     src.buffer = b;
-    src.connect(actx.destination);
+    src.connect(sortieSon());
     src.start();
     return true;
   } catch (e) {
@@ -681,19 +683,7 @@ function ensureAudio() {
 }
 function playVoice(key, text) {
   if (!$("optVoice").checked) return;
-  if (VOIX_CHOIX === "@origine" && actx && vbuf[key]) {
-    try {
-      const src = actx.createBufferSource(),
-        g = actx.createGain();
-      g.gain.value = 1;
-      src.buffer = vbuf[key];
-      src.connect(g).connect(actx.destination);
-      src.start();
-      return;
-    } catch (e) {
-      logErr("app", e);
-    }
-  }
+  if (VOIX_CHOIX === "@origine" && actx && vbuf[key] && jouerSon(vbuf[key])) return;
   say(text);
 }
 function say(t) {
@@ -703,6 +693,7 @@ function say(t) {
 }
 function synthese(t) {
   if (!("speechSynthesis" in window)) return;
+  baisserMusique(3);
   try {
     const u = new SpeechSynthesisUtterance(t);
     u.lang = "fr-FR";
@@ -907,6 +898,8 @@ function loop() {
   const w = Math.ceil(left);
   if (w !== lastWhole) {
     lastWhole = w;
+    // La musique baisse juste avant l'annonce et le décompte, pour qu'on entende aussi leur début
+    if ((w === 7 && steps[idx].dur > 8) || w === 4) baisserMusique(1.5);
     if (w <= 3 && w >= 1) beep(660, 0.1);
     if (w === 6 && steps[idx].dur > 8) announceNext();
     rappelSouffle(w);
@@ -965,6 +958,7 @@ function start() {
 function pause() {
   running = false;
   clearInterval(timer);
+  rendreMusique();
   if (lancee && !finished) sauverEnCours();
   try {
     speechSynthesis.cancel();
@@ -1165,19 +1159,6 @@ $("voixSel").onchange = () => {
   }
   ensureAudio();
   pickVoice();
-};
-const PHRASE_TEST = "Inspire par le nez, les côtes s'ouvrent. Expire par la bouche, le nombril rentre.";
-$("voixTest").onclick = async () => {
-  ensureAudio();
-  const was = $("optVoice").checked;
-  $("optVoice").checked = true;
-  try {
-    speechSynthesis.cancel();
-  } catch (e) {}
-  // Voix enregistrée pas encore chargée : on charge la phrase de test tout de suite
-  if (voixPack() && actx) await chargerPhrase(voixPack(), PHRASE_TEST);
-  say(PHRASE_TEST);
-  $("optVoice").checked = was;
 };
 $("voixAide").onclick = () => {
   const n = $("voixNote"),
