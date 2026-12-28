@@ -14,7 +14,7 @@ Le projet est partagé avec les autres applis du Tiroir des Habitudes ; seules l
 
 `emails/connexion.html` est à coller dans les deux modèles « Magic link or OTP » (comptes existants) et « Confirm sign up » (nouveaux comptes) du tableau de bord, Authentication > Emails. Objet : « Ta connexion au Tiroir des Habitudes ».
 
-Le modèle est partagé avec Fléchettes et Score de jeux : il choisit le nom et le logo d'après l'adresse de retour ; les trois applis ont un champ pour recopier le code. L'aperçu du tableau de bord n'exécute pas les parties entre accolades ; elles sont remplacées à l'envoi.
+Le modèle est partagé avec Fléchettes, Score de jeux et C’était quand ? : il choisit le nom et le logo d'après l'adresse de retour ; les quatre applis ont un champ pour recopier le code. L'aperçu du tableau de bord n'exécute pas les parties entre accolades ; elles sont remplacées à l'envoi.
 
 ## Rappels de séance
 
