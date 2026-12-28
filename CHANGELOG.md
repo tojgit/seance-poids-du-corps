@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.44.0
+
+- Minuteur : le haut-parleur ouvre un réglage du son. Trois volumes pour les bips et la voix (Normal, Fort, Très fort), avec un essai à chaque choix.
+- Android : option « Baisser la musique ». La musique des autres applis baisse pendant les annonces et le décompte, puis remonte.
+
 ## 1.42.0
 
 - Séance libre : le thème choisi garde un rond derrière sa figurine, en orange (plus foncé en thème clair, pour que le titre reste lisible).

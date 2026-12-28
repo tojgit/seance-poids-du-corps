@@ -987,3 +987,117 @@ html:not([data-ui="light"]) .sons .opts input:checked + span {
     opacity: 0.3;
   }
 }
+
+/* Réglage du son : volume de l'appli et musique des autres applis */
+.sonPan {
+  background: var(--card);
+  border-radius: 19px;
+  padding: 12px;
+  margin-top: 4px;
+  animation: rise 0.3s var(--ease);
+}
+.sonTitre,
+.sonMus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font:
+    600 14px/1.25 Figtree,
+    sans-serif;
+  color: var(--txt);
+}
+.sonTitre b,
+.sonMus b {
+  font-weight: 600;
+}
+.sonTitre button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  font:
+    600 13px Figtree,
+    sans-serif;
+  color: var(--txt);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.sonNiv {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+  padding: 4px;
+  background: var(--seg);
+  border-radius: 16px;
+}
+.sonNiv button {
+  min-height: 42px;
+  padding: 0;
+  font:
+    600 14px Figtree,
+    sans-serif;
+  color: var(--mut);
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.sonNiv button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--onink);
+}
+.sonMus {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.sonMus.hidden {
+  display: none;
+}
+.sonMus small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mut);
+}
+.sonMus input {
+  flex: none;
+  appearance: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--mutc);
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.sonMus input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.25s var(--ease);
+}
+.sonMus input:checked {
+  background: var(--orange);
+}
+.sonMus input:checked::before {
+  transform: translateX(20px);
+}
+.sonPan :is(button, input):focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}

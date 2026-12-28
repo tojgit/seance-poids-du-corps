@@ -158,11 +158,12 @@ function finFete() {
 }
 function finSynthe() {
   if (!$("optSound").checked || !actx) return;
+  baisserMusique(4.5);
   try {
     const t = actx.currentTime + 1.15,
       out = actx.createGain();
     out.gain.value = 1.3;
-    out.connect(actx.destination);
+    out.connect(sortieSon());
     [174.61, 261.63, 329.63, 392, 440].forEach(fr => {
       [
         ["sawtooth", -6, 0.02],
