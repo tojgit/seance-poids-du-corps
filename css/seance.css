@@ -1101,3 +1101,57 @@ html:not([data-ui="light"]) .sons .opts input:checked + span {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
 }
+
+/* Personnage 3D (js/perso.js) : scène de nuit dans les deux thèmes, pour que le néon ressorte */
+.figTour {
+  display: none;
+}
+.fig.en3d {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(90% 70% at 50% 78%, #17203c, #0a0c16 75%);
+}
+.fig.en3d svg {
+  display: none;
+}
+.perso {
+  display: block;
+  width: 100%;
+  aspect-ratio: 125 / 108;
+}
+.perso.autreCote {
+  transform: scaleX(-1);
+}
+.mini.en3d {
+  padding: 0 0 22px;
+  color: #c3cad8;
+  outline: 1px solid rgba(110, 150, 220, 0.22);
+  outline-offset: -1px;
+}
+.mini.en3d span {
+  position: absolute;
+  bottom: 7px;
+}
+.mini .perso {
+  aspect-ratio: 10 / 9;
+}
+.sheet .fig.en3d {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.sheet .perso {
+  aspect-ratio: auto;
+  height: min(46vh, 340px);
+  margin-bottom: 26px;
+}
+.sheet .en3d .figTour {
+  display: block;
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 600 11px Figtree;
+  color: #9aa4b8;
+  pointer-events: none;
+}

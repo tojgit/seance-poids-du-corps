@@ -14,6 +14,7 @@ L'appli n'a besoin d'aucun outil pour tourner : le navigateur charge directement
 - `js/` : le code, un fichier par sujet. Ce sont de simples scripts qui partagent leurs variables, chargés dans l'ordre de `index.html`
 - `sounds/` : voix de guidage (mp3). `sounds/voix/lea` et `sounds/voix/pierre` : une phrase par fichier, nommé d'après le texte (`cleVoix`)
 - `fonts/` : Archivo et Figtree (licence OFL)
+- `js/perso*.js` : personnage 3D des mouvements (corps tiré de MakeHuman, licence CC0 ; moteur maison)
 - `vendor/supabase.js` : bibliothèque de connexion, générée par `npm run vendor`
 - `manifest.webmanifest`, `icon-*.png`, `captures/` : installation sur téléphone
 - `sw.js` : mode hors ligne et réception des rappels

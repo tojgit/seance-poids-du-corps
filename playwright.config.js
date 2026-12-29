@@ -9,6 +9,8 @@ module.exports = defineConfig({
     serviceWorkers: 'block',
     // Chrome système si présent (poste local), sinon le Chromium fourni par Playwright (CI)
     launchOptions: {
+      // Le personnage 3D est dessiné sans carte graphique pendant les tests
+      args: ['--enable-unsafe-swiftshader'],
       executablePath:
         process.env.CHROME_PATH || (require('fs').existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined),
     },
