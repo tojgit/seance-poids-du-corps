@@ -1,5 +1,5 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE = "seances-1.45.0-8bf92bf72e";
+const CACHE = "seances-1.46.0-811fa992a8";
 // Les voix ont leur propre cache, gardé d'une version à l'autre : son nom ne change que si un son change (build.js)
 const SONS = "sons-dc24ab8a2f";
 const ASSETS = [
@@ -155,7 +155,7 @@ async function afficherRappel(d) {
   const prog = await etapeProgramme();
   if (prog) d = prog;
   const [icon, badge] = await Promise.all([imageNotif("icon-192.png"), imageNotif("badge-96.png")]);
-  return self.registration.showNotification(d.titre || "Séances poids du corps", {
+  return self.registration.showNotification(d.titre || "Pompes et compagnie", {
     body: d.corps || "C'est l'heure de ta séance.",
     icon,
     badge,

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.46.0
+
+- L'appli s'appelle maintenant « Pompes et compagnie » (« Pompes & Cie » sous l'icône du téléphone). Même adresse, mêmes séances, même historique : rien à refaire. Une appli déjà installée peut garder l'ancien nom sous son icône un moment.
+- Cartes à partager, rappels et e-mail de connexion : nouveau nom.
+
 ## 1.45.0
 
 - Les mouvements sont montrés par un personnage en 3D, style néon, à la place du bonhomme en bâtons. Les 130 exercices ont été refaits un par un, avec leur matériel (chaise, mur, haltères, kettlebell, élastique, barre), et les muscles qui travaillent s'allument en orange.

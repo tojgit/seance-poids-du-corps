@@ -1,4 +1,6 @@
-# Séances poids du corps
+# Pompes et compagnie
+
+Auparavant « Séances poids du corps » (nom changé le 30/12/2026). Nom court sous l'icône : Pompes & Cie. Le dépôt et l'adresse gardent l'ancien nom, pour que personne ne perde ses données.
 
 Appli web (PWA) de séances de poids du corps : minuteur guidé à la voix, thèmes, programmes, matériel, historique et trophées.
 En ligne sur https://seances.tiroirdeshabitudes.com
