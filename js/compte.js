@@ -164,13 +164,15 @@ function showToast(msg, duree = 2600) {
 // Invitation à créer un compte, en deux temps :
 // - avant la première séance, une simple ligne en bas de l'accueil, qui ne cache rien et ne revient pas une fois fermée ;
 // - une fois la première séance enregistrée, la fenêtre, au retour à l'accueil ou à l'ouverture suivante.
-// « Plus tard », la croix ou un appui à côté la masquent pendant 7 jours,
-// comme dans les autres applis du Tiroir des Habitudes (Fléchettes, Score de jeux).
-const WELCOME_DELAI_JOURS = 7;
+//   Elle prévient que les séances ne sont que sur cet appareil.
+// « Plus tard », la croix ou un appui à côté la masquent une semaine, puis deux, puis un mois à chaque fois,
+// comme dans les autres applis du Tiroir des Habitudes.
+const WELCOME_DELAIS_JOURS = [7, 14, 30];
 function welcomeReportee() {
   try {
     const t = +localStorage.getItem("pdc-welcome-reporte");
-    return !!t && Date.now() - t < WELCOME_DELAI_JOURS * 864e5;
+    const n = +localStorage.getItem("pdc-welcome-nb") || 1;
+    return !!t && Date.now() - t < WELCOME_DELAIS_JOURS[Math.min(n, WELCOME_DELAIS_JOURS.length) - 1] * 864e5;
   } catch (e) {
     return false;
   }
@@ -185,8 +187,12 @@ function inviteFermee() {
   }
 }
 function showWelcome() {
-  if (sbUser || compteInjoignable || welcomeReportee() || (typeof DEMANDE_INSTALL !== "undefined" && DEMANDE_INSTALL)) return;
-  $("wTitre").textContent = histLocal().length === 1 ? "Première séance faite. Garde-la !" : "Garde tout sur tous tes appareils";
+  // Sans réseau, on ne pourrait pas créer de compte : ce sera pour une prochaine fois
+  if (sbUser || compteInjoignable || !navigator.onLine || welcomeReportee() || (typeof DEMANDE_INSTALL !== "undefined" && DEMANDE_INSTALL))
+    return;
+  const n = histLocal().length;
+  $("wTitre").textContent = n === 1 ? "Première séance faite. Garde-la !" : "Tes séances ne sont que sur cet appareil";
+  $("wNb").textContent = n > 1 ? `tes ${n} séances` : "ta séance";
   $("invite").classList.add("hidden");
   $("welcome").classList.remove("hidden");
 }
@@ -223,6 +229,7 @@ function hideWelcome() {
 function laterWelcome() {
   try {
     localStorage.setItem("pdc-welcome-reporte", String(Date.now()));
+    localStorage.setItem("pdc-welcome-nb", String((+localStorage.getItem("pdc-welcome-nb") || 0) + 1));
   } catch (e) {}
   hideWelcome();
 }

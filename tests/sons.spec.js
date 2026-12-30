@@ -142,28 +142,33 @@ test.describe('sur Android', () => {
     await expect(page.locator('#optMusique')).toBeChecked();
   });
 
-  test('décompte : la musique reste basse de la première annonce au dernier bip', async ({ page }) => {
-    const trous = await page.evaluate(async () => {
-      SON.musique = true;
-      launch();
-      show('timer');
-      go(2);
-      start();
-      left = 7.5;
-      lastWhole = null;
-      const i = idx,
-        out = [];
-      let commence = false;
-      while (idx === i) {
-        await new Promise(r => setTimeout(r, 50));
-        commence = commence || left < 6.8;
-        if (commence && performance.now() > musiqueJusqua) out.push(left);
-      }
-      pause();
-      return out;
+  // Une annonce courte, ou qui ne part pas, ne laisse pas non plus la musique remonter avant les bips
+  for (const annonce of [true, false])
+    test(`décompte : la musique reste basse de la première annonce au dernier bip${annonce ? '' : ', même sans annonce'}`, async ({
+      page,
+    }) => {
+      if (!annonce) await page.evaluate(() => (window.announceNext = () => {}));
+      const trous = await page.evaluate(async () => {
+        SON.musique = true;
+        launch();
+        show('timer');
+        go(2);
+        start();
+        left = 7.5;
+        lastWhole = null;
+        const i = idx,
+          out = [];
+        let commence = false;
+        while (idx === i) {
+          await new Promise(r => setTimeout(r, 50));
+          commence = commence || left < 6.8;
+          if (commence && performance.now() > musiqueJusqua) out.push(left);
+        }
+        pause();
+        return out;
+      });
+      expect(trous).toEqual([]);
     });
-    expect(trous).toEqual([]);
-  });
 
   test('le réglage du son tient dans un petit écran', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.47.0
+
+- Sans compte, la fenêtre qui propose d'en créer un dit maintenant clairement le risque : les séances ne sont que sur cet appareil, et peuvent être perdues avec lui. Elle indique combien de séances sont concernées.
+- « Plus tard » la fait revenir après une semaine, puis deux semaines, puis une fois par mois. Elle ne s'affiche pas sans réseau, ni pendant une séance.
+- Android, option « Baisser la musique » : la musique ne remonte plus un court instant entre l'annonce et les derniers bips.
+
 ## 1.46.0
 
 - L'appli s'appelle maintenant « Pompes et compagnie » (« Pompes & Cie » sous l'icône du téléphone). Même adresse, mêmes séances, même historique : rien à refaire. Une appli déjà installée peut garder l'ancien nom sous son icône un moment.

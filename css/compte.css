@@ -50,10 +50,9 @@
   margin: 0 0 8px;
   text-transform: uppercase;
 }
-.wcard ul {
-  padding-left: 18px;
-  color: var(--mut);
+.wcard .wPerte {
   margin: 6px 0 10px;
+  line-height: 1.45;
 }
 .wcard input {
   width: 100%;

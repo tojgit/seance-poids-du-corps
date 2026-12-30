@@ -215,3 +215,42 @@ test('conseil de prudence : en séance libre et dans un programme', async ({ pag
   await page.evaluate(() => openProg('fiche', 'reprise'));
   await expect(page.locator('#vProg .prudence')).toContainText("avis d'un médecin");
 });
+
+test('sans compte : le rappel dit ce qui peut être perdu, et revient de moins en moins souvent', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('pdc-hist')) return;
+    const s = i => ({
+      id: 'h' + i,
+      date: '2026-12-0' + i + 'T10:00:00.000Z',
+      theme: 'haut',
+      level: 'normal',
+      dur: 600,
+      ex: ['Pompes'],
+      keys: ['pompes'],
+    });
+    localStorage.setItem('pdc-hist', JSON.stringify([s(1), s(2), s(3)]));
+  });
+  const il_y_a = jours => page.evaluate(j => localStorage.setItem('pdc-welcome-reporte', String(Date.now() - j * 864e5)), jours);
+  const ouvrir = async () => {
+    await page.reload();
+    await page.waitForFunction(() => authPret);
+  };
+  const fenetre = page.locator('#welcome');
+  await page.goto('/');
+  await expect(fenetre).toBeVisible();
+  await expect(fenetre).toContainText('risques de perdre tes 3 séances');
+  for (const [avant, apres] of [
+    [6, 8],
+    [13, 15],
+    [29, 31],
+    [29, 31],
+  ]) {
+    await page.locator('#wLater').click();
+    await il_y_a(avant);
+    await ouvrir();
+    await expect(fenetre).toBeHidden();
+    await il_y_a(apres);
+    await ouvrir();
+    await expect(fenetre).toBeVisible();
+  }
+});
