@@ -483,7 +483,6 @@ const PERSO_MOUV = (() => {
     );
   const crA = dos({ ...roulé(6) }, tete, plie()),
     crB = dos({ ...roulé(34, 44) }, tete, plie());
-  const mainsTibia = (x, y) => ({ p: [x, y, 0.16], e: [0, 0, 1], d: [0.1, 0.5, -0.8], n: [0.9, -0.4, 0], c: -10 });
 
   // ---- Assis (visage vers +z)
   const as = (o, h, f) => deux({ P: [0, 0.115, -0.32], ...pen(0), ...o }, h, f);
