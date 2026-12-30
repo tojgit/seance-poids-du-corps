@@ -5,6 +5,7 @@
 - Les mouvements sont montrés par un personnage en 3D, style néon, à la place du bonhomme en bâtons. Les 130 exercices ont été refaits un par un, avec leur matériel (chaise, mur, haltères, kettlebell, élastique, barre), et les muscles qui travaillent s'allument en orange.
 - Fiche du mouvement : le personnage est en grand et tourne avec le doigt, pour voir la position sous tous les angles.
 - Exercices à deux côtés : au changement de côté, le personnage change de côté lui aussi.
+- Pilates : « Étirement d'une jambe » et « Étirement des deux jambes » s'appellent maintenant « Abdos : une jambe tendue » et « Abdos : deux jambes tendues », parce qu'ils font travailler le ventre.
 - Marche hors connexion. Sur un téléphone trop ancien pour la 3D, les bâtons restent affichés.
 
 ## 1.44.0
