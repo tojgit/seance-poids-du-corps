@@ -978,7 +978,9 @@ let curAnim = "squat",
   shownProp = null;
 function drawFig(t) {
   const A = ANIM[curAnim];
-  if (A) {
+  if (typeof drawPerso === "function" && drawPerso(t)) {
+    // Le personnage 3D montre le mouvement (js/perso.js)
+  } else if (A) {
     if (shownProp !== curAnim) {
       shownProp = curAnim;
       const ph = (A.prop || []).map(l => `<line class="pr" x1="${l[0]}" y1="${l[1] + 3}" x2="${l[2]}" y2="${l[3] + 3}"/>`).join("");

@@ -69,7 +69,7 @@ Object.assign(EX, {
     souffle: "Inspire pour rouler en arrière, expire pour revenir en équilibre.",
   },
   etirementJambe: {
-    name: "Étirement d'une jambe",
+    name: "Abdos : une jambe tendue",
     desc: "Allongé, tête et épaules décollées. Ramène un genou vers la poitrine, mains sur le tibia, l'autre jambe tendue en diagonale. Change de jambe en alternant de façon fluide.",
     cues: ["Le haut du dos reste décollé", "Bas du dos collé au sol", "Jambe tendue à la hauteur qui garde le dos stable"],
     easy: "Tête posée, jambe tendue plus haute",
@@ -77,7 +77,7 @@ Object.assign(EX, {
     souffle: "Inspire sur deux changements de jambe, expire sur les deux suivants.",
   },
   etirementDouble: {
-    name: "Étirement des deux jambes",
+    name: "Abdos : deux jambes tendues",
     desc: "Allongé, tête et épaules décollées, genoux vers la poitrine, mains sur les tibias. Tends en même temps bras et jambes en diagonale, fais un cercle avec les bras, puis ramène les genoux et les mains.",
     cues: ["Le centre reste immobile", "Tends loin, sans creuser le dos", "Le regard reste sur le ventre"],
     easy: "Jambes tendues vers le plafond",

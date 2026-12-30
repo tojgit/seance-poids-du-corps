@@ -146,6 +146,8 @@ test('Connexion par code : demande, code faux, appli rechargée entre-temps, pui
   await expect(page.locator('#acc .accMoi')).toHaveText('c@test.fr');
   await expect(page.locator('#toast')).toContainText('Connecté en tant que c@test.fr');
   expect(await page.evaluate(() => localStorage.getItem('pdc-code'))).toBeNull();
+  // js/retour.js recale l'historique du navigateur (le volet est ouvert : un cran). Recharger pendant ce temps peut sortir de l'appli
+  await page.waitForFunction(() => history.state && history.state.niveau === 1);
   await page.reload();
   await expect(page.locator('#accBtn')).toHaveClass(/on/);
 });
