@@ -101,7 +101,7 @@ const PersoMoteur = CORPS => {
         let ch = v.sub(cib, O[a]),
           L = v.len(ch);
         const cd = v.norm(ch);
-        L = Math.min(L, (l1 + l2) * 0.9985);
+        L = Math.min(L, (l1 + l2) * 0.9995);
         const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L),
           y = Math.sqrt(Math.max(0, l1 * l1 - x * x));
         const pp = v.norm(v.sub(pole, v.mul(cd, v.dot(pole, cd))));
@@ -196,7 +196,7 @@ const PersoMoteur = CORPS => {
           if (libre(s)) {
             const f = { ...p["f" + s] };
             delete f.b;
-            f.a = v.add(x.h, v.mul(v.norm(v.sub(x.a, x.h)), LJ * 0.993));
+            f.a = v.add(x.h, v.mul(v.norm(v.sub(x.a, x.h)), LJ * 0.9995));
             p["f" + s] = f;
           } else poses.push(s);
         }
@@ -257,6 +257,13 @@ const PersoMoteur = CORPS => {
           delete f.b;
           p[F] = f;
         });
+      // Jambe tendue et libre : elle garde sa longueur entre deux poses
+      ps.forEach((p, i) => {
+        const h = qs[i].O["thigh_" + s],
+          a = p[F].a;
+        if (!op.pieds && a && (a[1] > 0.2 || (p.P[1] < 0.2 && Math.abs(v.norm(p.u)[1]) < 0.35)) && v.len(v.sub(a, h)) > 0.93 * LJ)
+          p[F] = { ...p[F], arc: h };
+      });
       if (ps.some(p => p[F].t))
         ps.forEach(p => {
           if (!p[F].t) p[F] = { ...p[F], t: p[F].d, tn: p[F].n };
@@ -357,15 +364,17 @@ const PersoMoteur = CORPS => {
     if (!a || !b) return a;
     const o = {};
     for (const c in a) o[c] = c in b ? melange(a[c], b[c], k) : a[c];
+    // Membre tendu : la main ou la cheville tourne autour de l'épaule ou de la hanche, sans plier au passage
     if (a.arc && b.arc) {
-      const x = v.sub(a.p, a.arc),
-        y = v.sub(b.p, b.arc),
+      const c = a.a ? "a" : "p",
+        x = v.sub(a[c], a.arc),
+        y = v.sub(b[c], b.arc),
         l = v.len(x) + (v.len(y) - v.len(x)) * k,
         X = v.norm(x),
         Y = v.norm(y),
         g = Math.acos(Math.max(-1, Math.min(1, v.dot(X, Y))));
-      if (g > 0.05 && g < 3.05)
-        o.p = v.add(a.arc, v.mul(v.add(v.mul(X, Math.sin((1 - k) * g)), v.mul(Y, Math.sin(k * g))), l / Math.sin(g)));
+      if (g > (a.a ? 0.15 : 0.05) && g < 3.05)
+        o[c] = v.add(o.arc, v.mul(v.add(v.mul(X, Math.sin((1 - k) * g)), v.mul(Y, Math.sin(k * g))), l / Math.sin(g)));
     }
     return o;
   };
@@ -380,7 +389,7 @@ const PersoMoteur = CORPS => {
       x -= c.tient || 0;
       if (x < c.va) {
         const k = x / c.va,
-          q = c.lin ? k : k * k * (3 - 2 * k);
+          q = c.lin ? k : k * k * (3 - 2 * k) + (c.pas ? k * (1 - k) * (1 - k) : 0) - (n.pas ? k * k * (1 - k) : 0); // « pas » : pose de passage, sans arrêt
         return melange(c.pose, n.pose, q);
       }
       x -= c.va;

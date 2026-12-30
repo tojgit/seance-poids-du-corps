@@ -233,6 +233,8 @@ const PERSO_MOUV = (() => {
     hf: [0, -S(t), C(t)],
   });
   const K = (...a) => a.map(([pose, va, tient]) => ({ pose, va, tient: tient || 0 }));
+  // Pose de passage : le mouvement la traverse sans s'arrêter
+  const pas = (pose, va) => ({ pose, va, tient: 0, pas: 1 });
   const ar = (a, b, va = 1, ta = 0.15, tb = 0.25, vb = va) => K([a, va, ta], [b, vb, tb]);
   const tour = (n, T, fn) => Array.from({ length: n }, (_, i) => ({ pose: fn((i / n) * 2 * Math.PI), va: T / n, tient: 0, lin: 1 }));
   const CAM = {
@@ -679,7 +681,13 @@ const PERSO_MOUV = (() => {
   );
 
   // Haltères, kettlebell, élastique
-  E("swing", K([swB, 0.55, 0.05], [swH, 0.65, 0.05]), cam("debout", { y: 1.05 }), { fess: 1, isch: 0.9, lomb: 0.6 }, { obj: kb2 });
+  E(
+    "swing",
+    K([swB, 0.55, 0.05], [swH, 0.65, 0.05]),
+    cam("debout", { y: 1.05 }),
+    { fess: 1, isch: 0.9, lomb: 0.6 },
+    { obj: kb2, opt: { arc: 1 } },
+  );
   E(
     "gobletSquat",
     ar(deb({}, goblet, pSq), accroupi(0.42, -0.17, 22, 16, goblet, { ...pSqB, k: [0.55, 0.1, 1] }), 1.2),
@@ -960,8 +968,8 @@ const PERSO_MOUV = (() => {
   E(
     "pompesLarges",
     ar(
-      mains(poH, { ...paume(0.42, 0.42, 0.2), e: [1, 0.3, -0.5] }),
-      mains(m(poB, {}), { ...paume(0.42, 0.42, 0.2), e: [1, 0.8, -0.3] }),
+      mains(poH, { ...paume(0.39, 0.42, 0.2), e: [1, 0.3, -0.5] }),
+      mains(m(poB, {}), { ...paume(0.39, 0.42, 0.2), e: [1, 0.8, -0.3] }),
       1.1,
     ),
     cam("ventre", { y: 0.75 }),
@@ -1166,10 +1174,15 @@ const PERSO_MOUV = (() => {
   );
   E("demiBurpees", K([cr, 0.45, 0.15], [poH, 0.45, 0.15]), V, { abdo: 0.9, quad: 0.8, delt: 0.6 });
   const dB = m(deb({ P: [0, 0.905, -0.15] }, { ...bBas, p: [0.265, 0.875, -0.11] }, pied(0.13, -0.05)), {}),
-    saut = monte(deb({ P: [0, 0.95, -0.12] }, bHaut, pointe(0.12, -0.05)), 0.2);
+    saut = monte(deb({ P: [0, 0.95, -0.12] }, bHaut, pointe(0.12, -0.05)), 0.2),
+    dBm = deb(
+      { P: [0, 0.92, -0.14] },
+      { in: "chest", p: [0.62, 0.27, 0.12], e: [0, -0.3, -1], d: [1, 0, 0], n: [0, -1, 0] },
+      pointe(0.125, -0.05),
+    );
   E(
     "burpees",
-    K([dB, 0.6, 0.1], [cr, 0.4, 0.08], [poH, 0.4, 0.15], [cr, 0.45, 0.08], [saut, 0.35, 0.03]),
+    K([dB, 0.6, 0.1], [cr, 0.4, 0.08], [poH, 0.4, 0.15], [cr, 0.45, 0.08], [saut, 0.2, 0.03]).concat(pas(dBm, 0.2)),
     cam("long", { y: 1.0, d: 5.8, c: [0, 0.95, -0.05] }),
     { quad: 1, pec: 0.7, delt: 0.7, abdo: 0.6 },
   );
@@ -1237,6 +1250,7 @@ const PERSO_MOUV = (() => {
     ).map((c, i) => ({ ...c, lin: i % 4 ? 1 : 0 })),
     cam("ventre", { y: 0.75, p: 0.5 }),
     { dos: 1, delt: 0.8 },
+    { opt: { arc: 1 } },
   );
   const yy = y => ve(vH, { p: [0.6, y * 1.4, 1.15], e: [1, 0, -0.4], d: [0.4, 0, 1], n: [-1, 0, 0.4] });
   E("superY", ar(yy(0.14), yy(0.38), 1, 0.2, 0.8), cam("ventre", { y: 0.75, p: 0.36 }), { dos: 1, delt: 0.8 });
@@ -1307,10 +1321,46 @@ const PERSO_MOUV = (() => {
       cf: [-0.85, -0.45, -0.25],
       hu: [-0.1, -0.35, 0.93],
       hf: [-1, -0.2, 0],
-      hl: { p: [-0.42, 0.05, 0.22], e: [0, 0.2, 1], d: [-1, 0, -0.1], n: [0, 1, 0] },
+      hl: { p: [-0.42, 0.05, 0.22], e: [0, 0.3, 1], d: [-1, 0, -0.1], n: [0, 1, 0] },
       hr: { p: [-0.24, 0.05, 0.6], e: [-1, 0.7, 0] },
     });
-  E("aiguille", ar(ai1, ai2, 1.8, 0.6, 1), cam("quatre", { y: 0.6, d: 4.2, c: [0, 0.45, 0.05] }), { dos: 1, obl: 0.7 });
+  // Le bras descend par le côté, puis passe sous la poitrine
+  const aiC = m(q4, {
+      cf: [0.6, -0.8, 0.1],
+      hf: [0.6, -0.6, 0.2],
+      hl: { p: [0.6, 0.72, 0.42], e: [0, 0.2, -1], d: [1, -0.1, 0], n: [-0.1, -1, 0] },
+    }),
+    aiB = m(q4, {
+      cf: [0.05, -1, 0.1],
+      hf: [0, -0.95, 0.2],
+      hl: { p: [0.3, 0.13, 0.4], e: [1, 0.4, -0.4], d: [-0.4, -0.9, 0], n: [-0.9, 0.4, 0] },
+    }),
+    aiD = m(q4, {
+      P: [0, 0.465, -0.01],
+      u: [0, -0.1, 0.99],
+      f: [-0.05, -0.99, -0.1],
+      cu: [0, -0.2, 0.97],
+      cf: [-0.35, -0.9, -0.15],
+      hu: [0, -0.15, 0.98],
+      hf: [-0.4, -0.85, 0],
+      hl: { p: [-0.1, 0.07, 0.3], e: [0.8, 0, 0.8], d: [-1, -0.1, 0], n: [-0.1, 1, 0] },
+      hr: { p: [-0.21, 0.05, 0.5], e: [-1, 0.6, 0] },
+    });
+  E(
+    "aiguille",
+    [
+      { pose: ai1, va: 0.7, tient: 0.6 },
+      pas(aiC, 0.6),
+      pas(aiB, 0.5),
+      pas(aiD, 0.7),
+      { pose: ai2, va: 0.7, tient: 1 },
+      pas(aiD, 0.5),
+      pas(aiB, 0.6),
+      pas(aiC, 0.7),
+    ],
+    cam("quatre", { y: 0.6, d: 4.2, c: [0, 0.45, 0.05] }),
+    { dos: 1, obl: 0.7 },
+  );
   const fb = (z, y) =>
     m(deux({ P: [0, y, z], ...pen(-2, -6, -6) }, { ...bHaut, p: [0.12, 0.95, 0] }, pied()), {
       fl: { ...pied(0.11, 0.5, 0), k: [0, 0.3, 1] },
@@ -1325,7 +1375,7 @@ const PERSO_MOUV = (() => {
   E(
     "pigeon",
     ar(
-      pg(12, 6, { p: [0.24, 0.06, 0.27], e: [0.4, 0, -1], d: [0.1, -0.13, 1], n: [0, -1, -0.1], c: 14 }),
+      pg(24, 20, { p: [0.27, 0.06, 0.34], e: [0.4, 0, -1], d: [0.1, -0.13, 1], n: [0, -1, -0.1], c: 14 }),
       pg(64, 76, { p: [0.17, 0.05, 0.78], e: [1, 0.4, 0], d: [0, 0, 1], n: [0, -1, 0], c: 12 }),
       2,
       0.6,
@@ -1413,7 +1463,13 @@ const PERSO_MOUV = (() => {
   const auPlaf = { p: [-0.33, 0.6, 0.18], e: [0, 0, 1], d: [0, 1, 0], n: [0, 0, -1] },
     dbA = dos({}, auPlaf, table()),
     dbB = m(dbA, { hr: { p: [-1.2, 0.22, 0.19], d: [-1, 0.2, 0], n: [0, 0, -1] }, fl: tendu(8, -0.1) });
-  E("deadBug", K([dbA, 1.1, 0.15], [dbB, 1.1, 0.3], [dbA, 1.1, 0.15], [invZ(dbB), 1.1, 0.3]), petit({ w: 1.6, c: [0.08, 0.3, 0] }), M.gain);
+  E(
+    "deadBug",
+    K([dbA, 1.1, 0.15], [dbB, 1.1, 0.3], [dbA, 1.1, 0.15], [invZ(dbB), 1.1, 0.3]),
+    petit({ w: 1.6, c: [0.08, 0.3, 0] }),
+    M.gain,
+    { opt: { arc: 1 } },
+  );
   const holl = (a, b) =>
     dos({ ...roulé(20, 28) }, { p: [-1.15, a + 0.16, 0.19], e: [0, 0, 1], d: [-0.95, 0.35, 0], n: [0, 0, -1] }, pointé(b));
   E("hollow", ar(holl(0.42, 14), holl(0.43, 16), 1.6), petit({ w: 1.7, c: [0.08, 0.26, 0] }), { abdo: 1 });
@@ -1445,31 +1501,44 @@ const PERSO_MOUV = (() => {
     petit({ c: [0.15, 0.42, 0] }),
     { abdo: 0.8, quad: 0.7, add: 0.6 },
   );
-  const ejA = m(dos({ ...roulé(32, 42) }, mainsTibia(0.17, 0.47), table()), {
-    fr: { a: [0.3, 0.45, 0.09], d: [0.8, 0.6, 0], n: [-0.6, 0.8, 0], k: [-1, 1, 0] },
-    fl: pointé(26, -0.08),
-    hl: { p: [0.1, 0.52, 0.03], e: [0, 0.2, -1], d: [0.5, 0.3, 0.8], n: [0.5, -0.8, 0], c: -10 },
+  // Bas du dos au sol, épaules décollées ; genou au-dessus de la poitrine, tibia à l'horizontale
+  const rePil = roulé(24, 40),
+    genouP = (z = 0.09) => ({ a: [0.36, 0.46, z], d: [1, 0.12, 0], n: [-0.12, 1, 0], k: [-1, 0.6, 0] }),
+    mainTib = { p: [0.1, 0.535, 0.155], e: [0, -0.3, 1], d: [0.75, -0.1, -0.65], n: [-0.1, -1, -0.1], c: 30 };
+  const ejA = m(dos({ ...rePil }, mainTib, genouP()), {
+    fl: pointé(28, -0.08),
+    hl: { p: [-0.02, 0.51, 0.0], e: [0, -0.3, -1], d: [0.6, 0.1, 0.75], n: [0.1, -1, 0], c: 22 },
   });
-  E("etirementJambe", alt(ejA, 0.7, 0.2), DO, { abdo: 1 });
-  const edA = dos({ ...roulé(32, 42) }, mainsTibia(0.16, 0.45), {
-      a: [0.28, 0.43, 0.08],
-      d: [0.8, 0.6, 0],
-      n: [-0.6, 0.8, 0],
-      k: [-1, 1, 0],
-    }),
-    edB = dos({ ...roulé(30, 38) }, { p: [-0.9, 1.0, 0.2], e: [0, 0, 1], d: [-0.8, 0.6, 0], n: [0, 0, -1] }, pointé(38)),
-    edC = dos(
-      { ...roulé(31, 40) },
-      { p: [-0.2, 0.36, 0.66], e: [-1, -0.3, 0.2], d: [0.2, 0, 1], n: [0, -1, 0] },
-      { ...table(0.08), a: [0.48, 0.52, 0.08] },
+  // Au changement de jambe, les mains passent au-dessus des genoux
+  const ejM = m(dos({ ...rePil }, { ...mainTib, p: [0.05, 0.63, 0.12] }, { ...genouP(), a: [0.5, 0.5, 0.09] }), {});
+  E(
+    "etirementJambe",
+    [{ pose: ejA, va: 0.4, tient: 0.45 }, pas(ejM, 0.4), { pose: invZ(ejA), va: 0.4, tient: 0.45 }, pas(ejM, 0.4)],
+    petit({ y: 0.25, p: 0.2, c: [0.15, 0.3, 0] }),
+    { abdo: 1 },
+    { opt: { mains: 1 } },
+  );
+  const edA = dos({ ...rePil }, { ...mainTib, p: [0.1, 0.53, 0.18], e: [0, 0, 1] }, genouP(0.08)),
+    edB = dos({ ...rePil }, { p: [-0.72, 0.62, 0.2], e: [0, 0.2, 1], d: [-0.8, 0.6, 0], n: [0.6, 0.8, 0] }, pointé(38)),
+    edC = dos({ ...rePil }, { p: [-0.38, 0.4, 0.75], e: [-0.6, -0.6, 0.2], d: [0.1, 0.2, 1], n: [1, 0.3, 0] }, pointé(40)),
+    edD = dos(
+      { ...rePil },
+      { p: [0.12, 0.36, 0.4], e: [-0.4, -0.4, 1], d: [0.9, 0.2, -0.1], n: [0, 0.1, -1] },
+      { ...genouP(0.08), a: [0.55, 0.52, 0.08], d: [0.85, 0.5, 0], n: [-0.5, 0.85, 0] },
     );
-  E("etirementDouble", K([edA, 0.9, 0.2], [edB, 0.7, 0.35], [edC, 0.7]), petit({ c: [0.12, 0.33, 0] }), { abdo: 1 });
+  E(
+    "etirementDouble",
+    K([edA, 1, 0.4], [edB, 0.6, 0.6], [edC, 0.6], [edD, 0.6]),
+    petit({ y: 0.3, p: 0.24, c: [0.12, 0.33, 0] }),
+    { abdo: 1 },
+    { opt: { arc: 1, mains: 1 } },
+  );
   const cis = m(
     dos({ ...roulé(32, 44) }, { p: [0.02, 0.66, 0.15], e: [0, -0.3, 1], d: [0.3, 0.7, -0.4], n: [0.6, 0, -0.6], c: -20 }, pointé(96)),
     { hl: { p: [0.02, 0.62, 0.02], e: [0, -0.2, -1], d: [0.3, 0.7, 0.4], n: [0.6, 0, 0.6], c: -20 }, fl: pointé(32, -0.07) },
   );
   E("ciseaux", alt(cis, 0.7, 0.25), petit({ c: [0.15, 0.4, 0] }), { abdo: 1, isch: 0.6 });
-  const ce = y => dos({ ...roulé(30, 40) }, { p: [0.09, y, 0.25], e: [0, 0.3, 1], d: [1, 0, 0], n: [0, -1, 0] }, pointé(44));
+  const ce = y => dos({ ...roulé(30, 40) }, { p: [0.2, y, 0.25], e: [0, 0.3, 1], d: [1, 0, 0], n: [0, -1, 0] }, pointé(44));
   E("cent", ar(ce(0.17), ce(0.27), 0.22, 0, 0), petit({ c: [0.12, 0.3, 0] }), { abdo: 1 });
   const ro0 = dos({}, { p: [-1.03, 0.09, 0.19], e: [0, 0, 1], d: [-1, 0, 0], n: [0, 1, 0] }, tendu(0, 0.08)),
     ro1 = dos(
@@ -1594,13 +1663,14 @@ const PERSO_MOUV = (() => {
     { tri: 1, delt: 0.6, pec: 0.5 },
     { obj: [chaise(0, -0.4)] },
   );
+  // Bras tendus : épaules au-dessus des mains. En bas : coudes pliés à angle droit, pointés vers l'arrière
   const ds = (y, a) =>
     deux(
-      { P: [0, y, -0.02], ...pen(a, a, a + 8) },
-      { p: [0.21, 0.055, -0.22], e: [0.2, 0.2, -1], d: [0, -0.13, 1], n: [0, -1, -0.13], c: 14 },
-      pied(0.12, 0.55, 0),
+      { P: [0, y, -0.02], ...pen(-a, -a + 4, -a + 28) },
+      { p: [0.21, 0.055, -0.31], e: [0.12, 0.15, -1], d: [0, -0.13, 1], n: [0, -1, -0.13], c: 14 },
+      pied(0.12, 0.62, 0),
     );
-  E("dipsSol", ar(ds(0.24, -12), ds(0.13, -22), 0.9), cam("assis", { d: 3.9 }), { tri: 1, delt: 0.5 });
+  E("dipsSol", ar(ds(0.22, 41), ds(0.115, 50), 1, 0.3, 0.3), cam("assis", { y: 1.25, p: 0.16, d: 3.9 }), { tri: 1, delt: 0.5 });
   const rt = s =>
     m(
       as({ P: [0, 0.115, -0.22], ...pen(-32, -24, -6), cf: [s * 0.9, 0.35, 0.9], cu: [0, 0.92, -0.42], hf: [s * 0.6, 0.05, 1] }, bDevant, {
@@ -1611,16 +1681,18 @@ const PERSO_MOUV = (() => {
       }),
       {
         hl: {
-          p: [0.3 * s + 0.045, 0.3 - Math.abs(s) * 0.04, 0.04],
-          e: [1, -0.2, -0.3],
-          d: [0.2 * s, -0.8, 0.5],
+          in: "chest",
+          p: [0.16 * s + 0.045, 0.14 - Math.abs(s) * 0.12, 0.42 - Math.abs(s) * 0.03],
+          e: [1, -0.7, -0.2],
+          d: [0, -0.75, 0.65],
           n: [-1, 0, 0],
           c: POING,
         },
         hr: {
-          p: [0.3 * s - 0.045, 0.3 - Math.abs(s) * 0.04, 0.04],
-          e: [-1, -0.2, -0.3],
-          d: [0.2 * s, -0.8, 0.5],
+          in: "chest",
+          p: [0.16 * s - 0.045, 0.14 - Math.abs(s) * 0.12, 0.42 - Math.abs(s) * 0.03],
+          e: [-1, -0.7, -0.2],
+          d: [0, -0.75, 0.65],
           n: [1, 0, 0],
           c: POING,
         },
@@ -1628,7 +1700,7 @@ const PERSO_MOUV = (() => {
     );
   E(
     "russianTwist",
-    K([rt(1), 0.45, 0.15], [rt(0), 0.45], [rt(-1), 0.45, 0.15], [rt(0), 0.45]),
+    [{ pose: rt(1), va: 0.45, tient: 0.2 }, pas(rt(0), 0.45), { pose: rt(-1), va: 0.45, tient: 0.2 }, pas(rt(0), 0.45)],
     cam("assis", { y: 0.6, d: 3.6 }),
     { obl: 1, abdo: 0.8 },
     { obj: kb2 },
@@ -1698,6 +1770,7 @@ const PERSO_MOUV = (() => {
     ),
     cam("assis", { y: 0.6, p: 0.3 }),
     { obl: 1, dos: 0.7, isch: 0.6 },
+    { opt: { arc: 1 } },
   );
   E("spineTwist", POSES.spineTwist.cles, cam("assis", { y: 0.75, w: 1.3, p: 0.3 }), { obl: 1, lomb: 0.7, dos: 0.4 });
   const siF = {
