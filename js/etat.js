@@ -899,7 +899,9 @@ function loop() {
   if (w !== lastWhole) {
     lastWhole = w;
     // La musique baisse juste avant l'annonce et le décompte, pour qu'on entende aussi leur début
-    if ((w === 7 && steps[idx].dur > 8) || w === 4) baisserMusique(1.5);
+    // De 7 à 4 s, elle reste basse même si l'annonce est courte : sinon elle remonterait un instant avant les bips
+    if (w === 7 && steps[idx].dur > 8) baisserMusique(3.5);
+    else if (w === 4) baisserMusique(1.5);
     if (w <= 3 && w >= 1) beep(660, 0.1);
     if (w === 6 && steps[idx].dur > 8) announceNext();
     rappelSouffle(w);
