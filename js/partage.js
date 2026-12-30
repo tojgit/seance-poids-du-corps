@@ -11,7 +11,7 @@ const CARTE = {
   largeur: 1080,
   hauteur: 1350, // format portrait
   titre: "Séance terminée",
-  signature: "Séances poids du corps",
+  signature: "Pompes et compagnie",
   // Les 3 images proposées au partage (on swipe de l'une à l'autre), dans l'ordre affiché
   styles: [
     ["affiche", "Affiche"],
