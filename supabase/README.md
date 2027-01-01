@@ -4,9 +4,9 @@ Le projet est partagé avec les autres applis du Tiroir des Habitudes ; seules l
 
 | Table | Contenu | Qui y accède |
 | --- | --- | --- |
-| `profiles` | Réglages, programme, trophées et objectif d'un compte (une ligne par compte) | Le compte lui-même |
+| `profiles` | Réglages, programme, trophées, objectif et éclair du jour (registre des gains et des objets) d'un compte (une ligne par compte) | Le compte lui-même |
 | `seances` | Historique (une ligne par séance) | Le compte lui-même |
-| `rappels` | Abonnement aux notifications, jours et heure (une ligne par appareil, sans lien avec un compte) | Les fonctions serveur seulement |
+| `rappels` | Abonnement aux notifications, jours et heure, rappel de l'éclair du jour (une ligne par appareil, sans lien avec un compte) | Les fonctions serveur seulement |
 
 - `schema-compte.sql` : tables `profiles` et `seances`, règles d'accès et suppression du compte.
 
@@ -19,7 +19,7 @@ Le modèle est partagé avec Fléchettes, Score de jeux et C’était quand ? : 
 ## Rappels de séance
 
 - `migrations/` : SQL appliqué sur le projet (table `rappels`, fonction `rappels_config`, tâche pg_cron `rappels-seances`).
-- `functions/rappels` : appelée par l'appli (enregistrer, supprimer, fait, essai). Déployée sans vérification JWT (la clé publishable n'est pas un JWT) ; elle valide elle-même les entrées.
-- `functions/envoi-rappels` : appelée toutes les 15 min par pg_cron avec l'en-tête `x-cle` (secret `rappels_cron` du vault).
+- `functions/rappels` : appelée par l'appli (enregistrer, supprimer, fait, eclair, essai). Déployée sans vérification JWT (la clé publishable n'est pas un JWT) ; elle valide elle-même les entrées.
+- `functions/envoi-rappels` : appelée toutes les 15 min par pg_cron avec l'en-tête `x-cle` (secret `rappels_cron` du vault). `regles.ts` décide quoi envoyer : une notification par jour au plus, séance ou éclair.
 - `push.ts` est copié à l'identique dans les deux dossiers (une fonction = un dossier au déploiement).
 - Les clés VAPID sont dans le vault Supabase. La clé publique est aussi dans `js/rappels.js` (RAP_VAPID) : si on change de clés, il faut mettre à jour les deux, et les abonnements existants sont à refaire.

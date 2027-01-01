@@ -269,7 +269,7 @@ const pauseFaite = () => (sideDone && aCotes(steps[idx]) ? PAUSE_COTE - Math.max
 function nextLabel(i) {
   for (let j = i + 1; j < steps.length; j++) {
     const s = steps[j];
-    if (s.type !== "rest") return EX[s.ex].name + " · " + s.dur + " s";
+    if (s.type !== "rest") return (mystereCache(s.ex, i) ? "Surprise" : EX[s.ex].name) + " · " + s.dur + " s";
   }
   return "Fin de séance";
 }
@@ -286,6 +286,13 @@ function header() {
   $("souffleOpt").classList.toggle("hidden", !(THEMES[curTheme] && THEMES[curTheme].souffle));
   if (bonus) {
     etirEntete();
+    return;
+  }
+  if (cur.defi || cur.mystere) {
+    titreSeance(
+      cur.defi ? "Défi minute" : "Séance mystère",
+      cur.defi ? `${EX[cur.defi].name} · 60 secondes` : `Niveau ${LEVELS[curLevel].name.toLowerCase()} · ${enMinutes(TOTAL)}`,
+    );
     return;
   }
   const pr = cur && cur.prog && progDe(cur.prog.id);
@@ -311,7 +318,9 @@ function render() {
   $("ring").classList.remove("pauseCote");
   document.documentElement.style.setProperty("--acc", `var(${COLORS[s.type]})`);
   $("phase").textContent = s.label + (s.round ? ` · Tour ${s.round}/${L.rounds}` : "");
-  const isRest = s.type === "rest" || s.type === "prep";
+  const isRest = s.type === "rest" || s.type === "prep",
+    surprise = mystereCache(s.ex, idx);
+  $("miniBtn").classList.toggle("cachee", surprise);
   $("name").textContent = isRest ? (s.type === "prep" ? "C'est parti !" : "Respire") : e.name;
   const avec = e.eq ? " · avec " + EQUIP[e.eq].toLowerCase() : "";
   const sides = e.sides && !isRest ? " · ↔ change de côté à mi-temps" : "";
@@ -319,7 +328,7 @@ function render() {
   $("sub").textContent = souffleTxt
     ? souffleTxt + sides
     : isRest
-      ? "Prochain : " + e.name + avec + (e.sides ? " · 2 côtés" : "")
+      ? "Prochain : " + (surprise ? "surprise" + avec : e.name + avec + (e.sides ? " · 2 côtés" : ""))
       : s.type === "flow"
         ? "Respire lentement, sans forcer" + sides
         : (s.type === "work"
@@ -336,7 +345,7 @@ function render() {
   $("howTitle").textContent = isRest ? "Prochain mouvement : " + e.name : "Le mouvement";
   $("desc").textContent = e.desc;
   $("sheetName").textContent = e.name;
-  $("miniLbl").textContent = isRest ? "À suivre · détails ⤢" : "Détails ⤢";
+  $("miniLbl").textContent = surprise ? "Encore un peu de patience" : isRest ? "À suivre · détails ⤢" : "Détails ⤢";
   curAnim = s.ex;
   $("demo").href =
     "https://www.youtube.com/results?search_query=" + encodeURIComponent(e.name + " exercice poids du corps bonne technique");
@@ -715,7 +724,7 @@ const spoken = k =>
     .trim();
 function announceNext() {
   const n = steps[idx + 1];
-  if (n && n.type !== "rest") annonceExercice(n);
+  if (n && !mystereCache(n.ex, idx) && n.type !== "rest") annonceExercice(n);
 }
 // Nom de l'exercice, puis « Avec changement de côté » s'il se fait d'un côté puis de l'autre
 function dureeVoix(key, text) {
@@ -925,6 +934,7 @@ function loop() {
       vib(t === "work" ? [200, 80, 200] : 300);
       render();
       annonceEtirements();
+      mystereAnnonce();
     } else {
       finish();
       return;
@@ -982,6 +992,10 @@ function finish() {
     etirFin();
     return;
   }
+  if (cur.defi) {
+    defiFin();
+    return;
+  }
   pause();
   finished = true;
   left = 0;
@@ -1017,7 +1031,7 @@ function arreterSeance() {
   fond.innerHTML = `<div class="sheet stopSheet" role="dialog" aria-label="Arrêter la séance">
     <h3>Arrêter la séance ?</h3><p>Tu en es à ${min} min, étape ${idx + 1}/${steps.length}.</p>
     <div class="stopCh">
-      ${fait >= 60 ? `<button data-s="garder">Terminer et enregistrer<small>Les ${min} min faites vont dans ton historique</small></button>` : ""}
+      ${fait >= 60 && !cur.defi ? `<button data-s="garder">Terminer et enregistrer<small>Les ${min} min faites vont dans ton historique</small></button>` : ""}
       <button data-s="jeter">Arrêter sans enregistrer<small>Rien n'est gardé, retour au choix de séance</small></button>
       <button data-s="continuer">Continuer la séance</button>
     </div></div>`;
@@ -1054,7 +1068,7 @@ function siSeanceLibre(demarrer) {
   const avant = running;
   pause();
   const min = Math.round(tempsFait() / 60),
-    nom = bonus ? "Étirements en plus" : THEMES[curTheme].name,
+    nom = bonus ? "Étirements en plus" : cur.defi ? "Défi minute" : cur.mystere ? "Séance mystère" : THEMES[curTheme].name,
     perte = bonus
       ? pendingSess
         ? "La séance d'avant est enregistrée dans ton historique"
@@ -1129,7 +1143,10 @@ function go(i) {
   left = steps[idx].dur;
   lastWhole = null;
   render();
-  if (running && idx > avant) annonceEtirements();
+  if (running && idx > avant) {
+    annonceEtirements();
+    mystereAnnonce();
+  }
 }
 
 try {
@@ -1169,6 +1186,7 @@ $("voixAide").onclick = () => {
 };
 remplirVoix();
 function openSheet() {
+  if (mystereCache(steps[idx].ex, idx)) return;
   $("sheet").classList.add("open");
   $("howCard").scrollTop = 0;
 }

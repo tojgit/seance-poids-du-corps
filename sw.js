@@ -1,5 +1,5 @@
 // Le numéro de cache (CACHE) est généré par scripts/build.js : ne pas le modifier à la main.
-const CACHE = "seances-1.47.0-bf6e082ddb";
+const CACHE = "seances-1.48.0-956f156275";
 // Les voix ont leur propre cache, gardé d'une version à l'autre : son nom ne change que si un son change (build.js)
 const SONS = "sons-dc24ab8a2f";
 const ASSETS = [
@@ -14,7 +14,9 @@ const ASSETS = [
   "vendor/supabase.js",
   "css/accueil.css",
   "css/base.css",
+  "css/boutique.css",
   "css/compte.css",
+  "css/eclair.css",
   "css/fin.css",
   "css/historique.css",
   "css/lancement.css",
@@ -25,9 +27,13 @@ const ASSETS = [
   "css/trophees.css",
   "js/animations.js",
   "js/app.js",
+  "js/boutique.js",
   "js/choix.js",
   "js/compte.js",
+  "js/defis.js",
+  "js/eclair.js",
   "js/etat.js",
+  "js/etincelles.js",
   "js/etirements.js",
   "js/exercices.js",
   "js/fin.js",
@@ -152,14 +158,16 @@ async function etapeProgramme() {
   }
 }
 async function afficherRappel(d) {
-  const prog = await etapeProgramme();
+  const eclair = d.type === "eclair",
+    prog = eclair ? null : await etapeProgramme(),
+    aussi = d.eclair ? " Ton éclair du jour t'attend aussi." : "";
   if (prog) d = prog;
   const [icon, badge] = await Promise.all([imageNotif("icon-192.png"), imageNotif("badge-96.png")]);
   return self.registration.showNotification(d.titre || "Pompes et compagnie", {
-    body: d.corps || "C'est l'heure de ta séance.",
+    body: (d.corps || "C'est l'heure de ta séance.") + aussi,
     icon,
     badge,
-    tag: "rappel-seance",
+    tag: eclair ? "rappel-eclair" : "rappel-seance",
     renotify: true,
     data: { url: prog ? "./?programme" : "./", programme: !!prog },
   });

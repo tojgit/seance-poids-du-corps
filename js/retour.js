@@ -11,7 +11,7 @@
     else if (visible("vProg")) n = progVue === "trophees" ? 3 : progVue === "fiche" && PROG.id && PROG.id !== progVu ? 2 : 1;
     else if (["vTimer", "vPlan", "vHist", "vPriv"].some(visible)) n = 1;
     else if ($("volet").dataset.ouvert === "1") n = 1;
-    return n + fenetres().length;
+    return n + (bouOuverte() ? 1 : 0) + fenetres().length;
   }
   // Ferme ce qui est devant, avec les mêmes effets que le bouton de l'écran
   function reculer() {
@@ -20,7 +20,8 @@
       f.click();
       return;
     }
-    if (visible("vStats")) $("statsBack").click();
+    if (bouOuverte()) bouFermer();
+    else if (visible("vStats")) $("statsBack").click();
     else if (visible("vProg")) $("vProg").querySelector(".retour").click();
     else if (visible("vTimer")) {
       // Séance en cours : elle se met en pause et « Reprendre » l'attend à l'accueil. Bilan pas encore validé : la séance est enregistrée.

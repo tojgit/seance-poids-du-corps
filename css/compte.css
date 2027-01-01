@@ -884,3 +884,10 @@ a.optL:active {
     transform: translate(-50%, 16px);
   }
 }
+
+/* Rappel de l'éclair du jour, sous les rappels de séance */
+.rapEcl {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 14px;
+}

@@ -290,6 +290,7 @@ function draw(th, eq, recent, ex = EXCL, choix = null) {
 // Rythme d'une séance : celui de l'étape de programme (d.regle, voir programmes.js), sinon celui du niveau
 const regleDe = (d, lv) => (d && d.regle ? { ...LEVELS[lv], ...d.regle } : LEVELS[lv]);
 function build(d, lv) {
+  if (d.defi) return defiSteps(d.defi);
   const L = regleDe(d, lv),
     c = d.circuit,
     st = [];

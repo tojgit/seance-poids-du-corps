@@ -20,14 +20,20 @@ export const MESSAGES = [
   ["Petit rappel", "Tu avais prévu une séance aujourd'hui. Un tour et tu verras."],
   ["Ton tapis t'attend", "Une séance aujourd'hui, et ta semaine est sur les rails."],
 ];
+// Éclair du jour (js/eclair.js)
+export const MESSAGES_ECLAIR = [
+  ["Ton éclair du jour t'attend", "Une seconde pour le charger, et ta série continue."],
+  ["Un éclair à prendre", "Garde le doigt dessus : tes watts montent, et ta série aussi."],
+  ["Pense à ton éclair", "Il est encore éteint aujourd'hui. Une seconde suffit."],
+];
 
 type Ligne = { endpoint: string; p256dh: string; auth: string };
 // Renvoie "ok", "parti" (abonnement expiré, à supprimer) ou "erreur"
-export async function envoyer(l: Ligne, titre: string, corps: string) {
+export async function envoyer(l: Ligne, titre: string, corps: string, plus: Record<string, unknown> = {}) {
   await lireConfig();
   try {
     await webpush.sendNotification({ endpoint: l.endpoint, keys: { p256dh: l.p256dh, auth: l.auth } },
-      JSON.stringify({ titre, corps }), { TTL: 3600, urgency: "normal" });
+      JSON.stringify({ titre, corps, ...plus }), { TTL: 3600, urgency: "normal" });
     return "ok";
   } catch (e) {
     const code = (e as { statusCode?: number }).statusCode;

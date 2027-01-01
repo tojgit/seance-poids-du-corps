@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.48.0
+
+- Nouveau : l'éclair du jour, à côté du logo. Garde le doigt dessus moins d'une seconde pour le charger : il rapporte 5 watts, et 30 le septième jour d'affilée. Une séance enregistrée en rapporte 40, un trophée 50.
+- Un jour oublié ne remet pas la série à zéro : chaque séance recharge une pile de secours (deux au maximum), qui couvre l'oubli. Sans pile, la série revient au dernier palier de sept jours. Les watts et le record ne se perdent jamais.
+- La boutique, en touchant l'éclair chargé : couleurs du personnage, décors, gestes de victoire, étincelles, ton du coach. Tout s'essaie avant d'être pris. Ni argent, ni hasard.
+- Deux bonus à jouer : la séance mystère, dont les exercices se découvrent un par un, et le défi minute, un seul mouvement pendant 60 secondes avec son record.
+- Rappel de l'éclair, désactivé au départ : à l'heure choisie, seulement s'il n'est pas encore pris, et jamais plus d'une notification par jour. Il s'arrête après cinq rappels sans réponse.
+- Le personnage 3D est en gris au premier lancement. Qui avait déjà l'appli garde les couleurs néon.
+- Avec un compte, watts, série et objets se retrouvent sur tous les appareils.
+
 ## 1.47.0
 
 - Sans compte, la fenêtre qui propose d'en créer un dit maintenant clairement le risque : les séances ne sont que sur cet appareil, et peuvent être perdues avec lui. Elle indique combien de séances sont concernées.
