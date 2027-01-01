@@ -1,12 +1,13 @@
 // 1.20.0 : rappels de séance. Le réglage (jours, heure) reste sur le téléphone (pdc-rappels) et
 // l'abonnement Web Push est confié à la fonction Supabase « rappels », qui seule écrit dans la table public.rappels.
+// 1.48.0 : ecl et eclMin, rappel de l'éclair du jour (js/eclair.js), dans la même ligne de la table.
 // La fonction « envoi-rappels » (pg_cron, toutes les 15 min) envoie le rappel ; le service worker l'affiche (sw.js).
 const RAP_VAPID = "BEB_OrcGKrVi-AEkNM_HxeMoSYbtc5SvoMLRtUqj9J_dzwb8mE5Je0iMDYfxA-G3-b_DYKw3Qe42tWLoKYCWWvA";
 const RAP_URL = SB_URL + "/functions/v1/rappels";
 const RAP_NOMS = ["D", "L", "M", "M", "J", "V", "S"],
   RAP_LONGS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"],
   RAP_ORDRE = [1, 2, 3, 4, 5, 6, 0];
-let RAP = { actif: false, jours: [1, 3, 5], min: 18 * 60 + 30 };
+let RAP = { actif: false, jours: [1, 3, 5], min: 18 * 60 + 30, ecl: false, eclMin: 19 * 60 };
 try {
   Object.assign(RAP, JSON.parse(localStorage.getItem("pdc-rappels") || "{}"));
 } catch (e) {}
@@ -43,8 +44,11 @@ function rapMaj() {
   ).join("");
   $("rapH").textContent = rapHH(RAP.min);
   const l = RAP_ORDRE.filter(d => RAP.jours.includes(d));
+  const ecl = RAP.ecl ? `éclair à <i>${rapHH(RAP.eclMin)}</i>` : "";
   $("rapResume").innerHTML = !RAP.actif
-    ? "Désactivés"
+    ? ecl
+      ? "Éclair" + ecl.slice(6)
+      : "Désactivés"
     : !l.length
       ? "Choisis au moins un jour"
       : (l.length === 7
@@ -54,10 +58,25 @@ function rapMaj() {
             : l.map(d => RAP_LONGS[d]).join(", ")) +
         " à <i>" +
         rapHH(RAP.min) +
-        "</i>";
+        "</i>" +
+        (ecl && " · " + ecl);
   $("rapInter").setAttribute("aria-checked", RAP.actif);
   $("rapReglage").classList.toggle("off", !RAP.actif);
+  $("rapEclH").textContent = rapHH(RAP.eclMin);
+  $("rapEclReglage").classList.toggle("off", !RAP.ecl);
+  for (const id of ["rapEclInter", "bRap"]) $(id).setAttribute("aria-checked", RAP.ecl);
+  $("bRapTxt").textContent = `À ${rapHH(RAP.eclMin)}, si tu ne l'as pas encore pris. L'heure se change dans Compte, « Mes rappels ».`;
 }
+// Ce que le serveur doit savoir de ce téléphone
+const rapLigne = sub => ({
+  action: "enregistrer",
+  sub: sub.toJSON(),
+  jours: RAP.jours,
+  minute: RAP.min,
+  actif: RAP.actif,
+  eclair: { actif: RAP.ecl, minute: RAP.eclMin, pris: ECL.j[eclJour()] ? eclJour() : null },
+  tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Paris",
+});
 let rapT = 0;
 // Enregistre le réglage sur le téléphone, puis sur le serveur (un peu après le dernier changement)
 function rapSauver() {
@@ -71,20 +90,14 @@ function rapSauver() {
 async function rapEnvoyer() {
   if (!rapPossible()) return;
   try {
-    const sub = await rapAbonnement(RAP.actif);
+    const sub = await rapAbonnement(RAP.actif || RAP.ecl);
     if (!sub) return;
-    if (!RAP.actif) {
+    if (!RAP.actif && !RAP.ecl) {
       await rapAppel({ action: "supprimer", endpoint: sub.endpoint });
       $("rapEtat").textContent = "";
       return;
     }
-    await rapAppel({
-      action: "enregistrer",
-      sub: sub.toJSON(),
-      jours: RAP.jours,
-      minute: RAP.min,
-      tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Paris",
-    });
+    await rapAppel(rapLigne(sub));
     $("rapEtat").textContent = "";
   } catch (e) {
     logErr("rappels", e);
@@ -98,7 +111,7 @@ function rapEchec(e, msg) {
     $("rapEtat").textContent = msg;
     return;
   }
-  RAP.actif = false;
+  RAP.actif = RAP.ecl = false;
   try {
     localStorage.setItem("pdc-rappels", JSON.stringify(RAP));
   } catch (err) {}
@@ -130,6 +143,24 @@ $("rapInter").onclick = async () => {
   RAP.actif = !RAP.actif;
   rapSauver();
 };
+// Éclair du jour : même interrupteur dans « Mes rappels » et en bas de la boutique
+for (const id of ["rapEclInter", "bRap"])
+  $(id).onclick = async () => {
+    if (!RAP.ecl && !(await rapActiver())) {
+      if (id === "bRap") $("bRapTxt").textContent = $("rapEtat").textContent;
+      return;
+    }
+    RAP.ecl = !RAP.ecl;
+    rapSauver();
+  };
+for (const [id, d] of [
+  ["rapEclMoins", -15],
+  ["rapEclPlus", 15],
+])
+  $(id).onclick = () => {
+    RAP.eclMin = (RAP.eclMin + d + 1440) % 1440;
+    rapSauver();
+  };
 $("rapJours").onclick = e => {
   const b = e.target.closest("[data-d]");
   if (!b) return;
@@ -167,13 +198,7 @@ $("rapTest").onclick = async () => {
     }
     clearTimeout(rapT);
     const sub = await rapAbonnement(true);
-    await rapAppel({
-      action: "enregistrer",
-      sub: sub.toJSON(),
-      jours: RAP.jours,
-      minute: RAP.min,
-      tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Paris",
-    });
+    await rapAppel(rapLigne(sub));
     const r = await rapAppel({ action: "essai", endpoint: sub.endpoint });
     $("rapEtat").textContent = r.ok
       ? "Rappel d'essai envoyé : il arrive dans quelques secondes."
@@ -185,12 +210,13 @@ $("rapTest").onclick = async () => {
   b.disabled = false;
 };
 // Séance faite aujourd'hui : pas de rappel ce jour-là
-function rapSeanceFaite() {
-  if (!RAP.actif || !rapPossible()) return;
-  const d = new Date(),
-    jour = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const rapSeanceFaite = () => rapDire("fait");
+// Éclair pris : pas de rappel non plus, et le compte des rappels restés sans réponse repart de zéro
+const rapEclairPris = () => rapDire("eclair");
+function rapDire(action) {
+  if (!(RAP.actif || RAP.ecl) || !rapPossible()) return;
   rapAbonnement(false)
-    .then(sub => sub && rapAppel({ action: "fait", endpoint: sub.endpoint, jour }))
+    .then(sub => sub && rapAppel({ action, endpoint: sub.endpoint, jour: eclJour() }))
     .catch(e => logErr("rappels", e));
 }
 rapMaj();

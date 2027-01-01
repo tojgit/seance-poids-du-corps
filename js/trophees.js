@@ -496,6 +496,7 @@ function tropheesDetail(id) {
 let troFile = [],
   troMontre = false;
 function tropheesPopup(ids, delai) {
+  eclTrophees(ids);
   troFile.push(...ids);
   setTimeout(troSuivant, delai || 0);
 }

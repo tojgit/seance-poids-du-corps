@@ -22,7 +22,7 @@ async function getSB() {
   return sb;
 }
 function snapshot() {
-  return { mat: MAT, excl: [...EXCL], eq, theme, level, prog: PROG, tro: TRO, but: objectif(), ts: { ...TS } };
+  return { mat: MAT, excl: [...EXCL], eq, theme, level, prog: PROG, tro: TRO, but: objectif(), ecl: ECL, ts: { ...TS } };
 }
 function cloudSave() {
   if (!sbUser || applying) return;
@@ -74,6 +74,7 @@ function applyData(d) {
       progAppliquer(d.prog);
     }
     tropheesFusion(d.tro);
+    eclFusion(d.ecl, rts.ecl);
     // Objectif de minutes par semaine (Mes stats)
     if (rts.but && newer("but") && +d.but > 0) {
       TS.but = rts.but;
@@ -120,6 +121,7 @@ function claimLocal(uid) {
     TS = {};
     PROG = progLire(null);
     TRO = {};
+    eclOublier();
   }
   try {
     localStorage.setItem("pdc-owner", uid);

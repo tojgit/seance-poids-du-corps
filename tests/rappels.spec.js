@@ -22,16 +22,16 @@ async function preparer(page, context) {
   // La première visite ne recharge plus la page : il suffit que le service worker ait pris le contrôle
   await page.waitForFunction(() => navigator.serviceWorker.controller && document.readyState === 'complete');
 
-  const envoyer = () =>
+  const envoyer = d =>
     cdp.send('ServiceWorker.deliverPushMessage', {
       origin: 'http://127.0.0.1:8123',
       registrationId,
-      data: JSON.stringify({ titre: 'Petit rappel', corps: 'Tu avais prévu une séance.' }),
+      data: JSON.stringify({ titre: 'Petit rappel', corps: 'Tu avais prévu une séance.', ...d }),
     });
   // Envoie le rappel et rend ce qui est affiché. Chrome oublie une notification si on demande la liste pendant
   // qu'elle s'affiche : on lit donc une seule fois, un peu après l'envoi, et on renvoie le rappel si besoin.
-  return async () => {
-    await envoyer();
+  return async d => {
+    await envoyer(d);
     await page.waitForTimeout(1000);
     return lireNotif(page);
   };
@@ -98,4 +98,26 @@ test('toucher le rappel ouvre la fiche du programme', async ({ page }) => {
     progDepuisRappel();
   });
   await expect(page.locator('#vTimer')).toBeVisible();
+});
+
+test('rappel de l’éclair : son propre message, même avec un programme ; celui de séance en parle aussi', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.setItem('pdc-welcome-reporte', String(Date.now())));
+  const envoyer = await preparer(page, context);
+  await page.evaluate(() => {
+    PROG = { ...PROG, id: 'ventre', fait: [new Date().toISOString()] };
+    progSauver();
+    return progNoteFile;
+  });
+  let n;
+  await expect
+    .poll(async () => (n = await envoyer({ type: 'seance', eclair: true }))?.titre, { timeout: 10000 })
+    .toBe('Ventre solide : étape 2 sur 12');
+  expect(n.corps).toMatch(/Ton éclair du jour t'attend aussi\.$/);
+  await page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).forEach(x => x.close()));
+  await expect
+    .poll(async () => (n = await envoyer({ type: 'eclair', titre: 'Un éclair à prendre', corps: 'Garde le doigt dessus.' }))?.titre, {
+      timeout: 10000,
+    })
+    .toBe('Un éclair à prendre');
+  expect(n).toMatchObject({ corps: 'Garde le doigt dessus.', url: './' });
 });

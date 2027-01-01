@@ -229,7 +229,7 @@ function lancerSeance(d, th, lv) {
   ensureAudio();
   reset();
   header();
-  plan(cur);
+  if (!cur.defi) plan(cur);
 }
 
 // ================= DÉTAIL =================

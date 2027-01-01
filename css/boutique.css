@@ -1,0 +1,557 @@
+/* La boutique de l'éclair du jour (js/boutique.js) : une vitrine de nuit dans les deux thèmes, un rayon entier par écran */
+#bout {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #0d101e;
+  color: #f6f5f1;
+  display: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#bout.vu {
+  display: block;
+  animation: bouMonte 0.4s var(--ease);
+}
+@keyframes bouMonte {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+#bout button {
+  font-family: inherit;
+}
+#bout button:focus-visible {
+  outline: 3px solid #6fc3ff;
+  outline-offset: 2px;
+}
+.bIn {
+  max-width: 520px;
+  margin: auto;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+.bouScene {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #141829;
+  box-shadow: 0 12px 24px -12px #05070f;
+  padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+}
+.sTop {
+  position: absolute;
+  z-index: 3;
+  left: 14px;
+  right: 14px;
+  top: max(8px, env(safe-area-inset-top));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.sTop .rond {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #282e47e0;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.solde {
+  font: 800 27px/1 var(--fd);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 8px #0b0e1b;
+}
+.solde small {
+  font: 600 14px Figtree;
+  color: #c9cbd6;
+}
+.solde svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--ec);
+}
+#bScene {
+  height: clamp(132px, 20vh, 200px);
+  margin: calc(-1 * max(8px, env(safe-area-inset-top))) -14px 0;
+}
+#bScene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 70%, #ffe9a6cc, #ffb52e33 40%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+#bScene.gagne::after {
+  animation: bouEclat 0.9s ease-out;
+}
+@keyframes bouEclat {
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#bulle {
+  position: absolute;
+  z-index: 1;
+  top: 50px;
+  left: 10px;
+  width: 36%;
+  max-width: 230px;
+  margin: 0;
+  background: #f6f5f1;
+  color: #141829;
+  border-radius: 16px 16px 16px 4px;
+  padding: 7px 9px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+#surp {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  bottom: 10px;
+  font: 800 16px var(--fd);
+  background: #141829;
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+#bulle[hidden],
+#surp[hidden],
+#achat[hidden] {
+  display: none;
+}
+#bScene.devoile :is(#surp, .perso) {
+  animation: bouDevoile 1.1s ease-out;
+}
+@keyframes bouDevoile {
+  0%,
+  45% {
+    filter: blur(14px) brightness(0.35);
+  }
+  100% {
+    filter: none;
+  }
+}
+.sSerie {
+  position: relative;
+  height: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #c9cbd6;
+}
+.sSerie:has(#achat:not([hidden])) > :not(#achat) {
+  visibility: hidden;
+}
+.sSerie b {
+  color: #fff;
+  font: 800 16px var(--fd);
+}
+#eclSerie {
+  white-space: nowrap;
+}
+#eclSerie small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.2;
+}
+#bSem {
+  flex: 1;
+}
+#bSem .eclSem {
+  margin: 0;
+  gap: 4px;
+}
+#bSem .eclSem i {
+  height: 7px;
+}
+.piles {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.pile {
+  width: 24px;
+  height: 13px;
+  border: 2px solid #7f859e;
+  border-radius: 4px;
+  position: relative;
+  padding: 1.5px;
+}
+.pile::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 2.5px;
+  width: 2.5px;
+  height: 4px;
+  background: #7f859e;
+  border-radius: 0 2px 2px 0;
+}
+.pile.ok::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: #4fdba1;
+}
+/* Le bouton d'achat prend la place de la série */
+#achat {
+  position: absolute;
+  inset: 3px 0 auto;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ec);
+  color: #141829;
+  font: 800 16px var(--fd);
+  padding: 0 12px;
+  cursor: pointer;
+  animation: bouEntre 0.35s var(--ease);
+}
+html[data-eclair="rose"] #achat {
+  background: var(--ec2);
+}
+#achat.non {
+  background: #343b5c;
+  color: #f6f5f1;
+}
+#bout #achat.fait {
+  background: #6fe3ad;
+  color: #141829;
+}
+@keyframes bouEntre {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+#onglets {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 4px;
+  margin: 4px -4px 0;
+}
+#onglets button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #c9cbd6;
+  font: 700 15px Figtree;
+  padding: 0 6px;
+  cursor: pointer;
+}
+#onglets button[aria-selected="true"] {
+  background: #f6f5f1;
+  color: #141829;
+}
+
+/* Articles */
+.rayon {
+  padding: 11px 14px 0;
+}
+.rayon h2 {
+  font: 800 16px/1.2 var(--fd);
+  margin: 0;
+  color: #f6f5f1;
+}
+.objs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 7px;
+}
+.obj {
+  position: relative;
+  border: 0;
+  border-radius: 15px;
+  background: #1b2036;
+  color: #f6f5f1;
+  padding: 0 0 7px;
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  transition: transform 0.25s var(--ease);
+}
+.obj:active {
+  transform: scale(0.96);
+}
+.obj::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  border: 2.5px solid transparent;
+  transition: border-color 0.2s;
+  pointer-events: none;
+}
+.obj[aria-pressed="true"]::after {
+  border-color: var(--ec);
+}
+.obj .vue {
+  display: block;
+  position: relative;
+  aspect-ratio: 3/2;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 75%, #39446e, #1c2340 70%);
+  margin-bottom: 6px;
+}
+.vue > svg,
+.vue > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.obj > b {
+  display: block;
+  font: 700 13.5px/1.2 Figtree;
+  padding: 0 8px;
+  letter-spacing: -0.01em;
+}
+.obj .px {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  padding: 0 8px;
+  min-height: 17px;
+  margin-top: 1px;
+  color: #b9bdcf;
+}
+.obj .px.porte {
+  color: #6fe3ad;
+  font-weight: 700;
+}
+.obj .px.prix {
+  color: var(--ec2);
+  font-weight: 700;
+}
+.px svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.part {
+  flex: 1;
+  height: 5px;
+  border-radius: 5px;
+  background: #353c5c;
+  margin-left: 6px;
+  overflow: hidden;
+}
+.part i {
+  display: block;
+  height: 100%;
+  background: var(--ec);
+  border-radius: 5px;
+}
+.bouTeinte {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.vue svg.grand {
+  inset: 16%;
+  width: 68%;
+  height: 68%;
+  filter: drop-shadow(0 0 12px var(--c));
+}
+.grand path {
+  fill: color-mix(in srgb, var(--c) 32%, transparent);
+  stroke: var(--c);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.vue q {
+  quotes: none;
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-56%);
+  background: #f6f5f1;
+  color: #141829;
+  border-radius: 16px 16px 16px 3px;
+  padding: 8px 4px;
+  font: 700 13px/1.15 var(--fd);
+  text-align: center;
+}
+.vue q.pote {
+  background: #ffd76b;
+  transform: translateY(-56%) rotate(-4deg);
+}
+.vue q.sergent {
+  background: #e8432f;
+  color: #fff;
+  text-transform: uppercase;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 900;
+}
+.ann2 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 4px solid var(--ec);
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 16px var(--ech),
+    inset 0 0 16px var(--ech);
+}
+.v-mystere img {
+  filter: brightness(0) opacity(0.75) blur(1px);
+}
+.vue em {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 900 42px var(--fd);
+  color: #ffe9a6;
+  text-shadow: 0 0 22px #ffb52e;
+}
+.vue em.mn {
+  inset: 5px 5px auto auto;
+  font-size: 13px;
+  background: #ffe9a6;
+  color: #141829;
+  border-radius: 99px;
+  padding: 2px 7px;
+  text-shadow: none;
+}
+.gpile {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54%;
+  height: 44%;
+  transform: translate(-54%, -50%);
+  border: 3px solid #d5d9e8;
+  border-radius: 9px;
+  padding: 3px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.gpile::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  top: 30%;
+  width: 4px;
+  height: 40%;
+  background: #d5d9e8;
+  border-radius: 0 4px 4px 0;
+}
+.gpile i {
+  background: #4fdba1;
+  border-radius: 4px;
+  box-shadow: 0 0 12px #1fbd86;
+}
+.gpile i:last-child {
+  animation: bouCharge 1.6s steps(1) infinite;
+}
+@keyframes bouCharge {
+  50% {
+    opacity: 0.15;
+  }
+}
+.r-geste .objs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.r-geste .obj .vue {
+  aspect-ratio: 1;
+}
+.r-geste .obj > b {
+  font-size: 13px;
+  padding: 0 6px;
+  line-height: 1.15;
+  min-height: 30px;
+}
+.r-geste .obj .px {
+  padding: 0 6px;
+}
+.r-geste .part {
+  display: none;
+}
+.r-eclair .obj .vue {
+  aspect-ratio: 5/2;
+}
+.r-bonus .obj > b {
+  font-size: 13px;
+  padding: 0 6px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.r-bonus .obj .px {
+  padding: 0 6px;
+}
+
+/* Rappel de l'éclair, le même réglage que dans « Mes rappels » */
+.bRap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 14px 0;
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: #1b2036;
+}
+.bRap span {
+  flex: 1;
+}
+.bRap b {
+  display: block;
+  font: 700 15px Figtree;
+}
+.bRap small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #b9bdcf;
+  margin-top: 2px;
+}
+.bRap .rapInter {
+  background: #454d6e;
+}
+.bRap .rapInter[aria-checked="true"] {
+  background: var(--ec);
+}
+@media (prefers-reduced-motion: reduce) {
+  #bout.vu,
+  #bScene.gagne::after,
+  #bScene.devoile :is(#surp, .perso),
+  .gpile i:last-child,
+  #achat,
+  .obj {
+    animation: none !important;
+    transition: none !important;
+  }
+}

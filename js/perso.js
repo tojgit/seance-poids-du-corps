@@ -1,7 +1,8 @@
 // Personnage 3D : montre le mouvement à la place du petit bonhomme en bâtons, qui reste en secours (téléphone sans WebGL2, fichiers absents).
 // Une seule image 3D pour toute l'appli : elle passe de la vignette du minuteur à la fiche du mouvement.
-const PERSO = { moteur: null, scene: null, canvas: null, ex: null, cam: null, tour: 0, vu: 0, pret: false };
-// Teintes du style Néon : corps en lumière (linéaire), tapis en couleur d'écran
+// vitrines : autres scènes où il apparaît, prioritaires quand elles sont à l'écran (boutique, fin de séance) : {boite, mouv, debut}
+const PERSO = { vitrines: {}, moteur: null, scene: null, canvas: null, ex: null, cam: null, tour: 0, vu: 0, pret: false };
+// Teintes du style Néon (les autres sont dans js/boutique.js) : corps en lumière (linéaire), tapis en couleur d'écran
 const PERSO_NEON = {
   peau: [0.0023, 0.0033, 0.0098],
   bas: [1, 0.0432, 0.2255],
@@ -59,18 +60,23 @@ function demarrerPerso() {
 const persoEn3d = on => document.querySelectorAll(".fig").forEach(f => f.classList.toggle("en3d", on));
 // Dessine l'image courante ; renvoie faux si le personnage n'est pas disponible (les bâtons prennent le relais)
 function drawPerso(t) {
-  const M = PERSO.pret && PERSO_MOUV[curAnim];
+  const V = PERSO.pret && [PERSO.vitrines.bout, PERSO.vitrines.fin].find(v => v && v.boite.clientWidth),
+    mouv = V ? V.mouv : curAnim,
+    M = PERSO.pret && PERSO_MOUV[mouv];
   if (!M) {
     if (PERSO.pret) persoEn3d(false);
     return false;
   }
   if (document.hidden || t - PERSO.vu < 30) return true;
   const fiche = $("sheet").classList.contains("open"),
-    boite = (fiche ? $("fig") : $("figMini")).parentElement,
+    boite = V ? V.boite : (fiche ? $("fig") : $("figMini")).parentElement,
     c = PERSO.canvas;
   if (!boite.classList.contains("en3d")) persoEn3d(true);
   if (c.parentElement !== boite) {
-    boite.prepend(c);
+    // Devant le décor, derrière le reste
+    const d = boite.querySelector(":scope > .decor");
+    if (d) d.after(c);
+    else boite.prepend(c);
     PERSO.tour = 0;
   }
   const l = c.clientWidth,
@@ -86,18 +92,18 @@ function drawPerso(t) {
       c.height = H;
       PERSO.cam = null;
     }
-    if (PERSO.ex !== curAnim) {
-      PERSO.ex = curAnim;
-      PERSO.debut = t;
+    if (PERSO.ex !== mouv || (V && PERSO.debut !== V.debut)) {
+      PERSO.ex = mouv;
+      PERSO.debut = V ? V.debut : t;
       PERSO.cam = null;
       PERSO.tour = 0;
       PERSO.scene.muscles(M.muscles);
     }
     PERSO.cam ||= PERSO.moteur.cadrer(M, L / H, M.cam.y + PERSO.tour);
     // Deuxième côté : le mouvement passe de l'autre côté, comme dans un miroir
-    c.classList.toggle("autreCote", !fiche && sideDone && !!EX[curAnim].sides);
-    const s = (t - PERSO.debut) / 1000;
-    PERSO.scene.dessiner(PERSO.moteur.aLInstant(M, s), PERSO.cam, PERSO_NEON, M.obj, s);
+    c.classList.toggle("autreCote", !V && !fiche && sideDone && !!EX[curAnim].sides);
+    const s = Math.max(0, t - PERSO.debut) / 1000;
+    PERSO.scene.dessiner(PERSO.moteur.aLInstant(M, s), PERSO.cam, bouTeintes(), M.obj, s);
   } catch (e) {
     logErr("personnage", e);
     PERSO.pret = false;
@@ -107,12 +113,11 @@ function drawPerso(t) {
   }
   return true;
 }
-// Fiche du mouvement : le doigt fait tourner le personnage
-{
-  const boite = $("fig").parentElement;
+// Fiche du mouvement, boutique et fin de séance : le doigt fait tourner le personnage
+for (const boite of [$("fig").parentElement, $("bScene"), $("finScene")]) {
   let x0 = null;
   boite.addEventListener("pointerdown", e => {
-    if (!boite.classList.contains("en3d")) return;
+    if (!PERSO.pret || PERSO.canvas.parentElement !== boite) return;
     x0 = e.clientX;
     boite.setPointerCapture(e.pointerId);
   });

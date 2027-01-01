@@ -144,6 +144,10 @@ $("bilanSave").onclick = () => {
     note: $("gNote").value.trim().slice(0, 500),
   };
   tropheesMaj();
+  const avant = histLocal()
+    .map(x => x.date || "")
+    .sort()
+    .pop();
   const arr = histAll();
   arr.unshift(e);
   saveHistLocal(arr);
@@ -152,10 +156,12 @@ $("bilanSave").onclick = () => {
   pendingSess = null;
   derniereSeance = e;
   $("partageFin").classList.remove("hidden");
+  const gain = eclSeance(avant);
   tropheesFin(tropheesMaj(), true);
   $("bilan").classList.add("hidden");
   $("bilanOk").classList.remove("hidden");
   $("doneBox").classList.add("bilanFait");
+  bouVictoire(gain);
 };
 $("bilanSkip").onclick = () => {
   tropheesFin([], false);
@@ -164,6 +170,7 @@ $("bilanSkip").onclick = () => {
   $("partageFin").classList.add("hidden");
   $("bilan").classList.add("hidden");
   $("bilanOk").classList.remove("hidden");
+  $("finVic").classList.add("hidden");
   $("doneBox").classList.add("bilanFait");
 };
 $("histBack").onclick = () => show("choose");
