@@ -24,7 +24,7 @@ html[data-eclair="cyan"] {
   padding: 0;
   cursor: pointer;
   flex: none;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -48,26 +48,6 @@ html[data-eclair="cyan"] {
   fill: var(--ec);
   opacity: 0;
 }
-#ecl .tour {
-  fill: none;
-  stroke: var(--ec);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 120;
-  stroke-dashoffset: 120;
-  transform: rotate(-90deg);
-  transform-origin: 50% 50%;
-}
-#ecl.charge .tour {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.9s linear;
-}
-#ecl.charge .tube {
-  stroke: var(--ec);
-}
-#ecl.charge svg {
-  animation: eclTremble 0.12s linear infinite;
-}
 #ecl.on .tube {
   stroke: var(--ec);
 }
@@ -78,22 +58,8 @@ html[data-eclair="cyan"] {
   filter: drop-shadow(0 0 5px var(--ech));
 }
 /* Il se signale à l'accueil seulement : rien ne bouge pendant une séance */
-html:not([data-vue="timer"]) #ecl:not(.on, .charge) svg {
+html:not([data-vue="timer"]) #ecl:not(.on) svg {
   animation: eclAppel 3.6s ease-in-out infinite;
-}
-#ecl.flash::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 3px solid var(--ec);
-  animation: eclOnde 0.7s ease-out forwards;
-  pointer-events: none;
-}
-@keyframes eclTremble {
-  50% {
-    transform: translate(0.7px, -0.6px);
-  }
 }
 @keyframes eclAppel {
   0%,
@@ -106,12 +72,6 @@ html:not([data-vue="timer"]) #ecl:not(.on, .charge) svg {
   }
   94% {
     transform: rotate(7deg);
-  }
-}
-@keyframes eclOnde {
-  to {
-    transform: scale(2.1);
-    opacity: 0;
   }
 }
 
@@ -140,6 +100,71 @@ html:not([data-vue="timer"]) #ecl:not(.on, .charge) svg {
 }
 #eclMot b {
   font: 800 19px/1.1 var(--fd);
+}
+/* L'éclair du jour en grand : le tube se dessine, puis s'allume */
+.eclGros {
+  display: block;
+  width: 132px;
+  height: 132px;
+  margin: 2px auto 6px;
+}
+.eclGros svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.eclGros path {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.eclGros .plein {
+  fill: var(--ec);
+  opacity: 0.38;
+  animation: eclPlein 1s ease-out both;
+}
+.eclGros .tube {
+  fill: none;
+  stroke: var(--ec2);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 5px var(--ech)) drop-shadow(0 0 16px var(--ech));
+  animation: eclTube 0.75s ease-in-out both;
+}
+#eclMot:has(.eclGros) {
+  text-align: center;
+  padding-bottom: 18px;
+}
+#eclMot:has(.eclGros) b {
+  font-size: 30px;
+}
+@keyframes eclTube {
+  0%,
+  20% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes eclPlein {
+  0%,
+  30% {
+    opacity: 0.8;
+  }
+  50%,
+  65% {
+    opacity: 0.18;
+  }
+  72% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.25;
+  }
+  88% {
+    opacity: 0.9;
+  }
 }
 #eclMot p {
   font-size: 14px;
@@ -367,6 +392,7 @@ html:not([data-vue="timer"]) #ecl:not(.on, .charge) svg {
 }
 @media (prefers-reduced-motion: reduce) {
   #ecl svg,
+  .eclGros path,
   .eclSem i,
   .eclAnneau {
     animation: none !important;

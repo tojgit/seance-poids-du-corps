@@ -17,22 +17,26 @@ const jour = n => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 const jours = l => Object.fromEntries(l.map(n => [jour(n), 5]));
-const appuyer = async (page, ms) => {
-  const b = await page.locator('#ecl').boundingBox();
-  await page.mouse.move(b.x + 20, b.y + 20);
-  await page.mouse.down();
-  await page.waitForTimeout(ms);
-  await page.mouse.up();
-};
-
-test('éclair : un appui trop court ne charge rien, le doigt gardé dessus rapporte 5 watts, une fois par jour', async ({ page }) => {
+test('éclair : un toucher rapporte 5 watts, une fois par jour, et l’éclair s’allume en grand', async ({ page }) => {
   await ouvrir(page);
-  await appuyer(page, 200);
-  await expect(page.locator('#eclMot')).toContainText('Presque');
-  expect(await page.evaluate(() => eclWatts())).toBe(40);
-  await appuyer(page, 1100);
+  await page.click('#ecl');
   await expect(page.locator('#eclMot')).toContainText('+5 watts');
+  await expect(page.locator('#eclMot .eclGros')).toBeVisible();
+  // Il part bien du petit éclair de l'en-tête
+  const ecart = await page.evaluate(() => {
+    const gros = document.querySelector('.eclGros');
+    eclEnvol();
+    $('eclMot').style.transition = 'none';
+    gros.getAnimations().forEach(a => (a.pause(), (a.currentTime = 0)));
+    const g = gros.getBoundingClientRect(),
+      e = $('ecl').getBoundingClientRect();
+    return Math.hypot(g.x + g.width / 2 - e.x - e.width / 2, g.y + g.height / 2 - e.y - e.height / 2);
+  });
+  expect(ecart).toBeLessThan(25);
+  // Un deuxième toucher dans la foulée n'ouvre pas la boutique par surprise
+  await page.click('#ecl');
   await expect(page.locator('#bout')).toBeHidden();
+  await page.waitForTimeout(1000);
   // Déjà pris : toucher l'éclair ouvre la boutique, la touche retour la ferme
   await page.click('#ecl');
   await expect(page.locator('#bout')).toBeVisible();
@@ -52,7 +56,7 @@ test('éclair : le clavier suffit', async ({ page }) => {
 
 test('éclair : septième jour, piles de secours et paliers', async ({ page }) => {
   await ouvrir(page, { 'pdc-eclair': { j: jours([1, 2, 3, 4, 5, 6]) } });
-  await appuyer(page, 1100);
+  await page.click('#ecl');
   await expect(page.locator('#eclMot')).toContainText('+30 watts');
   const serie = j =>
     page.evaluate(d => {

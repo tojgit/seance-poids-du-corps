@@ -1,4 +1,4 @@
-// 1.48.0 : l'éclair du jour. À côté du logo, on garde le doigt dessus moins d'une seconde pour gagner des watts,
+// 1.48.0 : l'éclair du jour. À côté du logo, un toucher par jour suffit pour gagner des watts,
 // dépensés dans la boutique (js/boutique.js). Rien n'est perdu en cas d'oubli, sauf la série, que les piles de secours protègent.
 // ECL est un registre : ce qui a été gagné et pris, jamais un solde. Deux appareils se réunissent donc sans rien perdre.
 //   j {jour: watts de l'éclair}   s {jour: watts de la séance}   t {trophée: watts}   a {objet: prix payé}
@@ -6,7 +6,8 @@
 const ECL_GAIN = { bienvenue: 40, jour: 5, septieme: 30, seance: 40, retour: 20, trophee: 50 },
   ECL_PILES = 2,
   ECL_RETOUR_JOURS = 7,
-  ECL_CHARGE_MS = 900,
+  // Après la prise : un deuxième toucher trop rapide n'ouvre pas la boutique par surprise
+  ECL_CALME_MS = 900,
   ECL_DEPART = { perso: "simple", eclair: "jaune", fete: "anneau", coach: "calme", decor: "studio", geste: "etoile" };
 const eclJour = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -147,96 +148,76 @@ function eclAfficher() {
   b.classList.toggle("on", pris);
   b.setAttribute(
     "aria-label",
-    pris
-      ? `Éclair du jour chargé. ${eclWatts()} watts. Ouvrir la boutique`
-      : "Éclair du jour : garde le doigt dessus pour le charger et gagner des watts",
+    pris ? `Éclair du jour pris. ${eclWatts()} watts. Ouvrir la boutique` : "Éclair du jour : touche-le pour gagner des watts",
   );
   if (typeof bouAfficher === "function") bouAfficher();
 }
 let eclMotT = 0;
-function eclDire(titre, texte, semaine, duree = 3400) {
+function eclDire(titre, texte, semaine, duree, gros) {
   const m = $("eclMot"),
     h = document.querySelector("header").getBoundingClientRect();
-  m.innerHTML = `<b>${titre}</b><p>${texte}</p>${semaine || ""}`;
+  m.innerHTML = `${gros ? `<div class="eclGros" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="plein" d="${BOU_ECLAIR}"/><path class="tube" pathLength="1" d="${BOU_ECLAIR}"/></svg></div>` : ""}<b>${titre}</b><p>${texte}</p>${semaine || ""}`;
   m.style.top = Math.max(0, h.bottom) + 10 + "px";
   m.classList.add("vu");
+  if (gros) eclEnvol();
   clearTimeout(eclMotT);
   eclMotT = setTimeout(() => m.classList.remove("vu"), duree);
 }
 
 // ---------- Le geste ----------
-{
-  const b = $("ecl");
-  let attente = 0,
-    chargeFaite = false,
-    appuye = false;
-  const charger = () => {
-    attente = 0;
-    chargeFaite = true;
-    b.classList.remove("charge");
-    const premier = !Object.keys(ECL.j).length,
-      auj = eclJour(),
-      oubli = eclBilan().oubli;
-    ECL.j[auj] = ECL_GAIN.jour;
-    const B = eclBilan(),
-      reste = 7 - (B.serie % 7);
-    if (reste === 7) ECL.j[auj] = ECL_GAIN.septieme;
-    vib(60);
-    b.classList.add("flash");
-    setTimeout(() => b.classList.remove("flash"), 750);
-    eclSauver();
-    if (typeof rapEclairPris === "function") rapEclairPris();
-    eclDire(
-      `+${ECL.j[auj]} watts`,
-      premier
-        ? `Et ${ECL_GAIN.bienvenue} watts de bienvenue. Touche l'éclair pour ouvrir la boutique.`
-        : (oubli
-            ? oubli.chute
-              ? B.serie > 1
-                ? "Jour oublié : ta série reprend au dernier palier. "
-                : "Jour oublié : ta série repart. Tes watts restent. "
-              : "Une pile de secours a couvert ton oubli. "
-            : "") +
-            (reste === 7
-              ? `Semaine complète. ${eclJours(B.serie)} d'affilée !`
-              : `${eclJours(B.serie)} de suite. Encore ${eclJours(reste)} pour +30.`),
-      eclSemaine(B, true),
-      premier || oubli ? 5200 : 3400,
-    );
-  };
-  const presser = () => {
-    chargeFaite = false;
-    if (ECL.j[eclJour()] || attente) return;
-    b.classList.add("charge");
-    vib([12, 90, 12, 80, 14, 70, 16, 60, 18, 50, 20]);
-    attente = setTimeout(charger, ECL_CHARGE_MS);
-  };
-  const lacher = () => {
-    if (!attente) return;
-    clearTimeout(attente);
-    attente = 0;
-    b.classList.remove("charge");
-    vib(0);
-    eclDire("Presque !", "Garde le doigt sur l'éclair jusqu'à ce qu'il s'allume.", "", 2200);
-  };
-  b.addEventListener("pointerdown", e => {
-    if (e.button) return;
-    appuye = true;
-    try {
-      b.setPointerCapture(e.pointerId);
-    } catch (x) {}
-    presser();
-  });
-  for (const t of ["pointerup", "pointercancel"]) b.addEventListener(t, lacher);
-  b.addEventListener("contextmenu", e => e.preventDefault());
-  b.addEventListener("click", () => {
-    // Clavier ou lecteur d'écran : pas de doigt à garder appuyé, la touche suffit
-    if (!appuye && !ECL.j[eclJour()]) presser();
-    else if (chargeFaite) chargeFaite = false;
-    else if (ECL.j[eclJour()]) bouOuvrir();
-    appuye = false;
-  });
+// Le doigt cache le petit éclair : il s'envole donc au milieu de l'écran, où il s'allume en grand
+function eclEnvol() {
+  const gros = $("eclMot").querySelector(".eclGros");
+  if (!gros || finCalme()) return;
+  // Position d'arrivée mesurée sans la glissade du message, qui commence au même moment
+  const de = $("ecl").getBoundingClientRect(),
+    m = $("eclMot"),
+    x = m.offsetLeft - m.offsetWidth / 2 + gros.offsetLeft + gros.offsetWidth / 2,
+    y = m.offsetTop + gros.offsetTop + gros.offsetHeight / 2;
+  gros.animate(
+    [
+      { transform: `translate(${de.left + de.width / 2 - x}px, ${de.top + de.height / 2 - y}px) scale(${26 / gros.offsetWidth})` },
+      { transform: "none" },
+    ],
+    { duration: 420, easing: "cubic-bezier(0.3, 1.25, 0.5, 1)" },
+  );
 }
+let eclPrisA = 0;
+function eclPrendre() {
+  eclPrisA = Date.now();
+  const premier = !Object.keys(ECL.j).length,
+    auj = eclJour(),
+    oubli = eclBilan().oubli;
+  ECL.j[auj] = ECL_GAIN.jour;
+  const B = eclBilan(),
+    reste = 7 - (B.serie % 7);
+  if (reste === 7) ECL.j[auj] = ECL_GAIN.septieme;
+  vib([14, 260, 60]);
+  eclSauver();
+  if (typeof rapEclairPris === "function") rapEclairPris();
+  eclDire(
+    `+${ECL.j[auj]} watts`,
+    premier
+      ? `Et ${ECL_GAIN.bienvenue} watts de bienvenue. Touche l'éclair pour ouvrir la boutique.`
+      : (oubli
+          ? oubli.chute
+            ? B.serie > 1
+              ? "Jour oublié : ta série reprend au dernier palier. "
+              : "Jour oublié : ta série repart. Tes watts restent. "
+            : "Une pile de secours a couvert ton oubli. "
+          : "") +
+          (reste === 7
+            ? `Semaine complète. ${eclJours(B.serie)} d'affilée !`
+            : `${eclJours(B.serie)} de suite. Encore ${eclJours(reste)} pour +30.`),
+    eclSemaine(B, true),
+    premier || oubli ? 5600 : 3800,
+    true,
+  );
+}
+$("ecl").onclick = () => {
+  if (!ECL.j[eclJour()]) eclPrendre();
+  else if (Date.now() - eclPrisA > ECL_CALME_MS) bouOuvrir();
+};
 // Appli restée ouverte pendant la nuit : l'éclair du nouveau jour attend
 document.addEventListener("visibilitychange", () => document.hidden || eclAfficher());
 eclAfficher();

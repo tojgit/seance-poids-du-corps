@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.48.1
+
+- L'éclair du jour se prend d'un simple toucher, sans garder le doigt appuyé. Il s'envole au milieu de l'écran et s'allume en grand : on voit tout de suite qu'il est pris.
+
 ## 1.48.0
 
 - Nouveau : l'éclair du jour, à côté du logo. Garde le doigt dessus moins d'une seconde pour le charger : il rapporte 5 watts, et 30 le septième jour d'affilée. Une séance enregistrée en rapporte 40, un trophée 50.
