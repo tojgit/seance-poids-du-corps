@@ -125,6 +125,8 @@ test.describe('sur Android', () => {
     await page.locator('#optMusique').click();
     await expect.poll(() => page.evaluate(() => window.lus.length)).toBeGreaterThan(0);
     const r = await page.evaluate(async () => {
+      // L'essai du son lancé par la case doit se taire : sa voix, en retard sur une machine lente, ajouterait un fichier
+      essaiSon++;
       rendreMusique();
       window.lus.length = 0;
       baisserMusique(30);
