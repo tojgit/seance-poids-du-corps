@@ -23,7 +23,7 @@ export const MESSAGES = [
 // Éclair du jour (js/eclair.js)
 export const MESSAGES_ECLAIR = [
   ["Ton éclair du jour t'attend", "Une seconde pour le charger, et ta série continue."],
-  ["Un éclair à prendre", "Garde le doigt dessus : tes watts montent, et ta série aussi."],
+  ["Un éclair à prendre", "Touche-le : tes watts montent, et ta série aussi."],
   ["Pense à ton éclair", "Il est encore éteint aujourd'hui. Une seconde suffit."],
 ];
 
